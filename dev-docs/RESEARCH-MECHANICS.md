@@ -171,7 +171,7 @@ Events such as "hit at x, y" drive sparks and screen shake. Drawing never change
 
 ### Rules for the core
 
-1. **Integer state.** Store positions in sub-units, for example 1/256 of an art pixel. Avoid `Math.sin` and similar functions in the fight: their exact results may differ between browsers.
+1. **Integer state.** Store positions in sub-units, for example 1/256 of a world unit. Avoid `Math.sin` and similar functions in the fight: their exact results may differ between browsers.
 2. **Input in, state out.** The same start state and inputs always give the same fight. Use a seeded random generator.
 3. **Small, plain state** that is easy to copy.
 

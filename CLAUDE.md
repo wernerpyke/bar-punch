@@ -12,12 +12,12 @@ Do not invent mechanics. Where the brief is silent, ask.
 
 ## Current state and next steps
 
-Status (2026-12-27): initial research is done. There is no code yet. The user is filling in `dev-docs/BRIEF.md`. Update this section as the project moves on.
+Status (2026-12-27): initial research is done. There is no code yet. The user is filling in `dev-docs/BRIEF.md`. **Do not write code before the brief is complete.** Update this section as the project moves on.
 
 Read in this order:
 1. `dev-docs/BRIEF.md`: the user's design. Where it differs from the research or this file, the brief wins.
 2. `dev-docs/RESEARCH-MECHANICS.md`: section 10 (rhythm) and section 11 (network play) first. The earlier sections are general background.
-3. `dev-docs/RESEARCH-GRAPHICS.md`: rig, pixel look, portrait layout, phone limits.
+3. `dev-docs/RESEARCH-GRAPHICS.md`: rig, visual style, portrait layout, phone limits.
 4. `dev-docs/adr/TECH.md`: decisions made.
 
 When the brief is ready:
@@ -30,10 +30,10 @@ When the brief is ready:
 ## Requirements
 
 1. Runs in the browser, optimised for **portrait mode on iOS and Android**.
-2. Simple 2D graphics, inspired by pixel art.
+2. Simple 2D graphics in an angular style: flat, faceted polygons with a large head (`adr-t6`). Not pixel art.
 3. Good support for fighting game mechanics: hitboxes, hurtboxes, windup (startup), cooldown (recovery) and related concepts.
 
-Graphics constraint: **no hand-drawn sprite frames**, and no physics (`adr-t2`).
+Graphics constraint: **no full-character sprite frames**. Characters are body-part sprites posed by a jointed rig (`adr-t4`) and deformed in code (`adr-t8`). PixiJS draws them (`adr-t7`). No physics (`adr-t2`).
 
 ## Design direction
 
@@ -53,8 +53,7 @@ Not decided. Do not treat a research recommendation as a decision.
 
 | Decision | Recommendation | Source |
 |---|---|---|
-| Renderer | Canvas 2D, no game framework | `dev-docs/RESEARCH-GRAPHICS.md` |
-| Character graphics | Jointed rig with keyed poses | `dev-docs/RESEARCH-GRAPHICS.md` |
+| Format of the body parts | SVG files, turned into images at load | `dev-docs/RESEARCH-GRAPHICS.md`, section 3 |
 | Simulation model | Fixed 60 Hz tick, integer state, moves as data | `dev-docs/RESEARCH-MECHANICS.md` |
 | Preparation for network play | Three rules in the fight code, no network code | `dev-docs/RESEARCH-MECHANICS.md`, section 11 |
 | Mechanics and controls | Waiting for the user | `dev-docs/BRIEF.md` |
@@ -83,6 +82,8 @@ Create a folder or file when it is first needed.
 | `dev-docs/adr/` | Decision records, one file per topic | Contributors |
 | `dev-scripts/` | Wrapper scripts for build, test, lint and run | Contributors |
 | `src/`, `assets/` | The game | |
+
+`input/` holds the user's reference art. It is ignored by git, because the repository is public and the art has third-party licences. Do not commit it or copy its files into the game.
 
 Do not create a `notes/` folder.
 

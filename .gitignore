@@ -31,3 +31,6 @@ Thumbs.db
 
 # Claude Code local config
 .claude/
+
+# Local reference art: third-party licences, never commit
+/input/

@@ -12,8 +12,9 @@ Status: **template, not filled in yet.** Change this line to "ready" when you ar
 
 ## Already decided
 
-- Browser game, portrait mode, iOS and Android. TypeScript. No physics.
-- Simple pixel-style graphics, drawn from code. No sprite frames.
+- Browser game, portrait mode, iOS and Android. TypeScript and PixiJS. No physics.
+- Angular visual style: flat, faceted polygons with a large head. Not pixel art. Characters are body-part sprites posed by a jointed rig. Code can skew, stretch, squash and dent the parts, for example a head that is punched. No full-character frames.
+- Claude makes one default character first, from simple polygons. Characters can be stocky. Exact proportions are set in play testing.
 - One player against the computer, at least at first.
 - The game plays like a rhythm game and is simple to learn. No complex multi-button combos.
 - The beat starts at 120 BPM and speeds up as part of the difficulty.
@@ -175,7 +176,7 @@ Suggestion: one opponent in the first version.
 
 **10.1 Which visual style?** Flat silhouettes, chunky cartoon bodies, or closer to realistic proportions? Links or images help.
 
-Answer:
+Answer: Decided. The angular style and large head of `input/Example_Visual_Style` (`adr-t6`).
 
 **10.2 Are there colours you want or want to avoid?**
 
