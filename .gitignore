@@ -1,0 +1,33 @@
+# Dependencies (the lock file IS committed)
+node_modules/
+
+# Build and test output
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+*.log
+.cache/
+
+# Environment variables and local certificates (HTTPS testing on phones)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDE / Editor
+.vscode/
+.idea/
+.obsidian/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+._*
+Thumbs.db
+
+# Claude Code local config
+.claude/
