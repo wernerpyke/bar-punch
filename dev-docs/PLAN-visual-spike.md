@@ -1,0 +1,193 @@
+# Plan: visual spike
+
+Date: 2026-12-27. Status: approved. **Steps 1 to 3 are built, and the user has given the go-ahead for step 4, which is next.** Still open: see "Start here".
+
+## Start here (next session)
+
+1. Read "Findings from steps 1 to 3", below step 3. Then do step 4.
+2. `./dev-scripts/run.sh` starts the game. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
+3. The screenshot script was temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Step 8 decides the permanent tool.
+
+Open points:
+- **Phone size:** the user tested in Chrome with an iPhone 16 emulator, and it looked the same as desktop Chrome. The real iPhone 16e in Safari is not checked. `/?measure` shows the sizes. At an estimated 390 by 663, the stage gets 390 points and the controls 221.
+- **Donnie's origin** (question 1 below) is settled for the spike: the user decided on 2026-12-27 that our version is far enough from the original. Ask again before a public release. Every push still needs the user's OK.
+
+## Goal
+
+Show one fighter, built from polygon parts on our own rig, moving in a rough bar on an iPhone 16e. There are no fight rules.
+
+The spike must answer:
+1. Does Donnie work as flat, angular polygons?
+2. Are the poses clear at phone size, above all parry against block?
+3. Do stretch, squash and dents add impact, or do they look like rubber?
+4. Can the player feel the beat from the bob alone?
+5. Do the square stage and the controls fit on the phone?
+
+Design source: `brief/VISUALS.md`, section V. Decisions: `adr-t1` to `adr-t8`.
+
+## Decisions for the user
+
+| # | Question | Recommendation |
+|---|---|---|
+| 1 | **Donnie's origin is unknown**, and the repository is public. How close do we stay? | Draw our own polygons, but keep his build, clothes and poses for the spike. Before a public release, change his hair, colours and name. Do not push the character before you have decided |
+| 2 | Lint tool | **Biome.** The usual `typescript-eslint` 8.77.0 does not support the current TypeScript (7.1.2). It supports versions below 6.1 |
+| 3 | What do we keep after the spike? | Keep the rig, poses, parts and drawing code if they are good. Delete the test panel and the scripted scenes |
+
+The user approved the plan without separate answers, so the work follows the recommendations. Question 1 was then settled for the spike: our Donnie is far enough from the original.
+
+## The character
+
+Taken from the `donnie` sprites:
+
+| Feature | In the sprite | In our version |
+|---|---|---|
+| Head | About 40% of the height, wide, no neck | The same. Slider |
+| Hair | Black bowl cut with a pale shine line | One block with 2 or 3 facets, and a shine strip |
+| Face | Narrow eyes, frown, blunt jaw, large ear | Angular. Four expressions: neutral, attacking, hurt, knocked out |
+| Torso | Wide, dark navy shirt, belly forward | One faceted block. It can squash |
+| Tie | White, swings with the body | Its own part, which follows the body a few frames late |
+| Arms | Upper arm mostly hidden by the sleeve. Very large forearm and fist | Short upper arm, thick forearm, large fist. Sliders |
+| Legs | Short, wide, white trousers, wide stance | Thigh, and shin with shoe |
+
+**Parts (15):** head, face, torso, tie, hips, and for each side an upper arm, forearm, hand, thigh, and shin with shoe. The hand has two images: fist and open palm. The face has four.
+
+**Risk:** black hair and a navy shirt can disappear in a dim room. Keep the wall behind the fighters mid-toned. If that is not enough, add a thin light rim outside the dark outline.
+
+The opponent is the same character with a red shirt and brown trousers.
+
+## Poses
+
+| Move | Reference | Notes |
+|---|---|---|
+| Idle | `donnie/idle` | Wide guard. The bob follows the beat |
+| Walk forward, walk back | `donnie/walk` | 4 key poses, eased. Walking back is not only the forward walk in reverse: the guard is higher |
+| Punch | `donnie/super_attack` | Frame 0 to 3 windup, 4 smear, 5 to 8 follow-through. The best reference we have |
+| Kick | `Kick_Still`, and the raised knee in `super_attack_1` | Donnie has no kick. Short legs need a strong body lean |
+| Advance and retreat attacks | None | The same upper body as punch and kick, with other legs and lean (V5) |
+| Block | `donnie/block`, frames 1, 2, 6 and 7 | Forearms in front of the face |
+| Parry | None | Open palm slaps aside, body leans in (V4). The silhouette must be wide where the block is closed |
+| Hit in the head | `donnie/hit`, frame 1 | Head dents and skews |
+| Hit in the body | `donnie/hit`, frame 5 | Folds forward, torso squashes |
+| Knockout | `Falling`, `Lose` in the assembled example | Impact, airborne, landing, still |
+
+First timing guesses, in ticks of 1/60 s. One beat at 120 BPM is 30 ticks.
+
+| Move | Windup | Stretch | Hit, held | Recovery | Total |
+|---|---|---|---|---|---|
+| Punch | 10 | 2 | 6 | 12 | 30 |
+| Kick | 14 | 2 | 6 | 18 | 40 |
+
+These are for judging the look. The combat brief will set the real timing.
+
+## Structure
+
+```mermaid
+flowchart LR
+  Data["Character data<br/>parts, sizes, poses, moves"] --> Rig["Rig<br/>pure maths, no PixiJS"]
+  Clock["Clock<br/>tick, beat, tempo"] --> Rig
+  Rig --> View["PixiJS view<br/>parts, outline, head mesh"]
+  Stage["Stage<br/>layers, camera"] --> View
+  Panel["Test panel and<br/>touch buttons"] --> Clock
+  Panel --> Rig
+```
+
+| Folder | Contents | Kept? |
+|---|---|---|
+| `src/rig/` | Transforms with skew, two-bone IK, poses, moves, deformation. Must not import PixiJS | Yes |
+| `src/characters/donnie/` | SVG parts, sizes, poses and moves as data | Yes |
+| `src/render/` | PixiJS: textures from SVG, outline, head mesh, camera, layers, effects | Yes |
+| `src/spike/` | Test panel, pose sheet, scripted scenes | No |
+
+Rules:
+- The same tick, tempo and settings always give the same picture. There are no hidden timers and no physics. Sweat, stars and the tooth follow a fixed path calculated from the tick.
+- The camera, dents and stretch only affect drawing.
+
+## Steps
+
+Each step can be run and looked at. **Stop** means that the user looks before work continues.
+
+### 1. Project setup
+- Vite 8, TypeScript 7 (strict), PixiJS 8, Vitest 5, Biome 2.
+- `dev-scripts/`: run, test, lint, build. `docs/README.md`: quick start, and how to open the game on the phone.
+- The page shows the layout from 2.4: bars, square stage, four buttons.
+- **Check:** open it on the iPhone 16e over the local network. Measure the space left with the Safari bars visible. The screen is 390 points wide, so the stage takes 390 points of height.
+
+### 2. Rig
+- Bones, transforms, two-bone IK, pose sampling, draw order. A stick figure shows the result.
+- **Tests:** limb lengths stay constant without stretch, feet stay planted, elbows bend the right way, an unreachable target does not break the maths, and mirroring works for the opponent. Prove that each test can fail.
+
+### 3. Donnie, standing still
+- Draw the SVG parts. Add the outline behind the whole body, the four faces and the opponent's colours.
+- A **pose sheet** page shows the main pose of every move, at phone size and enlarged.
+- **Stop 1: approve the character, the proportions and the poses.** This is the cheapest moment to change them.
+
+**Findings from steps 1 to 3.** These differ from the plan above, or add to it:
+- **Sleeve and arm** (the user's feedback at stop 1): the sleeve was drawn over the forearm and reached the elbow. Now the sleeve ends above the elbow, the elbow is bare, and the forearm is in front. Keep this order when parts are redrawn.
+- The shin and shoe stay one part. The rig shears it, so that the sole stays flat when the shin tilts.
+- The outline is drawn around three groups, not once around the whole body: far arm, body, near arm. Without this, a fist in front of the face or shirt disappears. A kicking leg is a fourth group.
+- A kick stretches the leg by 40%, because Donnie's legs are too short to reach past his body. The user has not commented on it.
+- Tests check that every hand and foot target is within reach, and that no shoe goes through the floor. Run them after every pose change: they found errors that were hard to see.
+
+**Drawing order (z-order).** The rig already has one: `drawOrder()` in `src/rig/skeleton.ts`.
+
+| Level | What sets it | Now |
+|---|---|---|
+| Inside a limb | Fixed | Upper arm, forearm, hand |
+| Between limbs and body | Fixed default | Far arm, far leg, near leg, hips, torso, tie, head, face, near arm |
+| Exceptions | Two switches in the pose | `farArmInFront` (block, parry), `nearLegInFront` (kicks) |
+
+- The order changes at once on a key pose. It is never blended.
+- Do not add a z number for each part. It would allow broken limbs, and the outline depends on the groups.
+- If a pose needs a limb between body parts (for example a hand behind the head but in front of the torso), or a third switch, replace the switches with one setting per limb: `behind`, `middle` or `front`. A limb always stays together. Step 5 is the likely moment.
+
+### 4. Movement
+- Beat clock with a tempo slider, idle bob, walking, punch, kick, and the advance and retreat attacks.
+- The touch buttons play the moves. Holding a direction and pressing punch gives the advance or retreat attack.
+- Test panel: choose a move, slow motion, single step, proportion sliders.
+
+### 5. Deformation and reactions
+- First check if the reactions need a new drawing order (see "Drawing order", after step 3).
+- Stretch and squash of limbs, smear, head dent (mesh), body squash, late-moving tie. A switch turns deformation off.
+- Block, parry, both hit reactions and the knockout. Sweat, spit, stars and the flying tooth.
+- **Scripted scenes** for two fighters: a punch that hits, is blocked, or is parried and countered, and a knockout. These are fixed sequences, not fight rules.
+- **Tests:** full extension is never shown before the hit tick, and the dent returns to zero.
+
+### 6. The bar
+- A room of 240 by 180 units in three layers: back wall, counter and stools, floor. Rough polygons.
+- Mucky fishing-village dive with a pirate feel: lanterns, nets, barrels, bottles, a porthole, a stuffed fish.
+- The camera follows the midpoint and stops at the walls. The layers move at different speeds. Lanterns or floor pulse softly with the beat (10.3).
+- **Stop 2: test on the iPhone 16e** with the questions below.
+
+### 7. Finish
+- Record the results: update `RESEARCH-GRAPHICS.md`, `brief/VISUALS.md` and `CLAUDE.md`, and add decision records.
+- Delete `src/spike/` parts that are no longer needed.
+
+### 8. Testing and screenshot tools
+Decide on a long-lived approach for this project. Steps 1 to 3 used a temporary script outside the repository: `playwright-core` with headless Chromium.
+- **Screenshots.** Compare a `dev-scripts/shot.sh` in this project with other options. The model is `~/Dark/bevy/dev-scripts/shot.sh`: put the game in an exact state, take the picture, and crop it. Here the page address could set the move, tick and tempo, because the same settings always give the same picture.
+- **Picture comparison.** Decide if tests should compare pictures with approved ones, or if a person or Claude looks at them.
+- **Browsers.** Decide what to check in Chromium, in Playwright's WebKit, and only on a real phone. WebKit on a computer is not Safari on an iPhone.
+- **Proof that tests can fail.** Decide if a script should break the code on purpose, as in steps 2 and 3, or if this stays manual.
+- Give the user a recommendation with the cost of each option. Record the decision as an ADR, and describe the tools in `docs/README.md`.
+- Then delete this plan.
+
+## Phone test (stop 2)
+
+The user holds the phone, so the user does this test.
+
+1. Without the panel, name each move as it plays. Which are unclear?
+2. Can you tell a parry from a block at once?
+3. Tap along with the bob at 120, 150 and 180 BPM. Where does it stop working?
+4. Compare the punch with deformation on and off. Which is better, and is it too much?
+5. Are the buttons comfortable? Do thumbs hide anything?
+6. Does it run smoothly? The panel shows the frame time.
+
+## Not included
+
+Fight rules, damage, input timing, a computer opponent, menus, sound, final art, and an editor for poses.
+
+## Limits of this test
+
+- Only one phone is tested. Android is not covered, although it is a requirement.
+- The iPhone 16e is a recent phone. Good speed there does not prove good speed on older phones.
+- Over the local network the page uses plain HTTP. Features that need HTTPS, such as keeping the screen awake, cannot be tested this way.

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Bar Punch (working title, from the folder name) is a stand-alone 2D fighting game for the browser. It plays like a rhythm game: accurate parries and attack sequences on a beat. References are [FOOTSIES](https://hifight.github.io/footsies/) and Street Fighter, but it is not a FOOTSIES clone.
+Bar Fight! Punch! (the folder and repository are named `bar_punch` and `bar-punch`) is a stand-alone 2D fighting game for the browser. It plays like a rhythm game: accurate parries and attack sequences on a beat. References are [FOOTSIES](https://hifight.github.io/footsies/) and Street Fighter, but it is not a FOOTSIES clone.
 
 This project is one game. It is not a reusable engine: do not add a shared kit, plugin system or generic layer for possible future games.
 
@@ -12,19 +12,23 @@ Do not invent mechanics. Where the brief is silent, ask.
 
 ## Current state and next steps
 
-Status (2026-12-27): initial research is done. There is no code yet. The user is filling in `dev-docs/BRIEF.md`. **Do not write code before the brief is complete.** Update this section as the project moves on.
+Status (2026-12-27): initial research is done. The user is filling in the brief, in `dev-docs/brief/`, one file at a time. **Visuals come first:** a spike for the look and the character animation is in progress. Its plan is `dev-docs/PLAN-visual-spike.md`. Steps 1 to 3 are built (project setup, rig, Donnie standing still). The user has given the go-ahead for step 4 (movement), which is next. Start with "Start here" in the plan. `docs/README.md` has the commands. Update this section as the project moves on.
 
 Read in this order:
-1. `dev-docs/BRIEF.md`: the user's design. Where it differs from the research or this file, the brief wins.
+1. `dev-docs/brief/README.md`: the index of the user's design. Where it differs from the research or this file, the brief wins.
 2. `dev-docs/RESEARCH-MECHANICS.md`: section 10 (rhythm) and section 11 (network play) first. The earlier sections are general background.
 3. `dev-docs/RESEARCH-GRAPHICS.md`: rig, visual style, portrait layout, phone limits.
 4. `dev-docs/adr/TECH.md`: decisions made.
 
-When the brief is ready:
+For the visual spike:
+1. Follow `dev-docs/PLAN-visual-spike.md`. Stop for the user where it says so.
+2. Do not build fight rules in the spike.
+
+When the whole brief is ready:
 1. Check it for gaps and conflicts. Ask about those only, in rounds of up to four questions, each with a recommendation. In the brief, `default` accepts the suggestion and `later` means leave it open.
 2. Ask the user to settle the open decisions below. Record each as an ADR.
 3. Write the agreed design to `dev-docs/SPEC.md`. It then replaces the brief as the reference for the rules.
-4. Write `dev-docs/PLAN-first-playable.md`, in small steps that can each be run. Show it to the user before writing code. Start with a spike on a real phone (`RESEARCH-GRAPHICS.md`, section 8).
+4. Write `dev-docs/PLAN-first-playable.md`, in small steps that can each be run. Show it to the user before writing code. Use the results of the visual spike.
 5. Create `dev-docs/ROADMAP.md` for everything left for later.
 
 ## Requirements
@@ -56,7 +60,7 @@ Not decided. Do not treat a research recommendation as a decision.
 | Format of the body parts | SVG files, turned into images at load | `dev-docs/RESEARCH-GRAPHICS.md`, section 3 |
 | Simulation model | Fixed 60 Hz tick, integer state, moves as data | `dev-docs/RESEARCH-MECHANICS.md` |
 | Preparation for network play | Three rules in the fight code, no network code | `dev-docs/RESEARCH-MECHANICS.md`, section 11 |
-| Mechanics and controls | Waiting for the user | `dev-docs/BRIEF.md` |
+| Mechanics | Waiting for the user | `dev-docs/brief/COMBAT.md` |
 
 When the user decides, record an ADR and remove the row.
 

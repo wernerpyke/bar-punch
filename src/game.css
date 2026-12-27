@@ -1,0 +1,122 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #17130f;
+  color: #f1e3c4;
+  font-family: system-ui, sans-serif;
+}
+
+/* The stage is a square as wide as the screen. It shrinks only if the controls would not fit. */
+#game {
+  --bars: 52px;
+  --controls: 150px;
+  --stage: min(
+    100vw,
+    100dvh -
+    var(--bars) -
+    var(--controls) -
+    env(safe-area-inset-top) -
+    env(safe-area-inset-bottom)
+  );
+  display: grid;
+  grid-template-rows: var(--bars) var(--stage) minmax(var(--controls), 1fr);
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#bars {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 0 12px;
+}
+
+.fighter {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+}
+
+.bar {
+  height: 12px;
+  border: 2px solid #000;
+}
+
+.health {
+  background: #c8452f;
+}
+
+.stamina {
+  width: 70%;
+  height: 8px;
+  background: #d9a441;
+}
+
+.fighter:last-child .stamina {
+  justify-self: end;
+}
+
+#stage {
+  width: var(--stage);
+  height: var(--stage);
+  justify-self: center;
+}
+
+#stage canvas {
+  display: block;
+}
+
+#controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.group {
+  display: flex;
+  gap: 12px;
+}
+
+button {
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 3px solid #000;
+  clip-path: polygon(14% 0, 86% 0, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0 86%, 0 14%);
+  background: #5a4632;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  touch-action: none;
+}
+
+button.attack {
+  background: #a33a28;
+}
+
+button:active {
+  filter: brightness(1.4);
+}
+
+#measure {
+  position: fixed;
+  left: 8px;
+  bottom: calc(env(safe-area-inset-bottom) + 4px);
+  margin: 0;
+  font:
+    11px ui-monospace,
+    monospace;
+  pointer-events: none;
+}

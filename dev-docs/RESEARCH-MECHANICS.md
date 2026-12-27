@@ -1,6 +1,6 @@
 # Research: fighting game mechanics
 
-Date: 2026-12-27. Status: open. Waiting for the user's brief (`BRIEF.md`). Section 10 covers the rhythm direction, and takes priority where it differs from the general sections.
+Date: 2026-12-27. Status: open. Waiting for the user's brief (`brief/`). Section 10 covers the rhythm direction, and takes priority where it differs from the general sections.
 
 ## Summary
 
@@ -324,7 +324,18 @@ The rhythm helps: both players share a beat calculated from the tick number, and
 
 ## 12. Open questions
 
-The questions for the user are in `BRIEF.md`.
+The questions for the user are in `brief/COMBAT.md` and `brief/PROGRESSION.md`.
+
+## The user's earlier version (2017)
+
+`input/BarFight Brawler/2d_game/` is a Phaser and JavaScript prototype by the user. Its ideas are useful as background. They are not decisions for this game.
+
+- **States:** idle, approach, attack, retreat, hit. An attack button made the fighter walk towards the opponent, and attack when in range.
+- **Threat box:** a third box beside hitbox and hurtbox. It decided when an attack was close enough to start. The computer opponent could use the same idea.
+- **Stamina and aggression:** stamina fell with attacks and hits, and recovered at rest. Both values set the walking speed and which attacks were available.
+- **Several hits in one attack:** each stage had its own damage, stamina cost and hitbox.
+
+Two things to avoid: attack stages depended on animation frames, and boxes were fractions of a sprite. A comment in the code notes the trouble with sprites that change size on each frame. In this game the fight rules own the timing and the boxes.
 
 ## Sources and limits
 

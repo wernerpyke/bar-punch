@@ -20,6 +20,7 @@ The examples are in `input/`, on the user's computer.
 | `Spine 2D Stickman Fighter Character Asset` | A Spine 3.8.79 project with JSON export | The structure: parts, bones, poses, timing |
 | `Example_Character_Assembled` | 191 finished frames of a block figure (count from its README) | How to divide a body into parts, and strong fight poses |
 | `Example_Visual_Style` | Sheets of a cartoon character, with and without an outline | The look |
+| `BarFight Brawler` | The user's own prototype from 2017, with pixel sprites | Stocky proportions, and the pose set of a similar fighter |
 
 ### Spine stickman
 
@@ -43,13 +44,27 @@ It has about 16 visible parts: head, neck, chest, waist, hips, and for each side
 
 **Proportions:** keep the large head. The body can be stocky, because there is no jump or crouch. In the example, the hat and head take about half of the height and the arms are short. This limits reach, and the fist can hide against the head. Tune head size, arm length and fist size in play testing.
 
+### The user's earlier version
+
+The sprites are in `2d_game/assets/images/sprites/`, and as single frames in `assets/sprites/`.
+
+- **`donnie` is the best proportion reference we have:** a stocky figure with a large head, thick short arms, a shirt and a tie. The head with hair is a bit more than a third of the height. It shows that short arms can still give a readable punch.
+- It has idle, walk, block, hit and two attacks. The body turns strongly in the punch, and a large smear shows the speed.
+- `buta` (a stocky fighter with blades) and `cheerleader` are less relevant.
+- `effects` has a hit burst of six frames. The idea is useful. We can draw our own in angular shapes.
+- `buttons.png` shows arcade buttons, up and pressed. This is a good idea for the touch controls.
+
+The pixel style does not match `adr-t6`, and the frames are whole characters (`adr-t4`). So we use these as references, not as game art.
+
 ### Licences
+
+- The old prototype's sprites, effects and buttons have no licence file. Some file names point to other games or artists (for example Kirby Squeak Squad). Treat them as third-party art.
 
 - The Spine asset says "One license per project is required". Its files must not go into a public repository.
 - The assembled figure's README allows use in projects.
 - The style example has no licence file, so its source and terms are unknown.
 
-Use all three as references only. Draw our own parts. `input/` is in `.gitignore`, because the repository is public.
+Use all of them as references only. Draw our own parts. `input/` is in `.gitignore`, because the repository is public.
 
 ## 2. Options for the rig
 
@@ -215,32 +230,32 @@ A hit flash can use a third set of images in plain white, or a PixiJS filter. Tw
 
 ### Scene layers
 
-From back to front: far background, near background, floor, fighters, effects, controls and score. The backgrounds can move at different speeds (parallax). With a fixed camera there is no scrolling, so parallax would need a small camera movement, for example towards the midpoint between the fighters.
+From back to front: far background, near background, floor, fighters, effects, controls and score. The backgrounds can move at different speeds (parallax). The camera moves from side to side (brief, 2.4), so the layers can use that movement.
 
 ### View size
 
-Measure the world in **units**, not pixels. The stage is 180 units wide and is scaled to fit any screen.
+Measure the world in **units**, not pixels. The view is a square of 180 by 180 units, scaled to fit any screen. The room is 240 units wide: the brief (2.4) gives it a ratio of 4:3.
 
-| Fighter height | Punch reach | Stage at FOOTSIES proportions | Fits in 180? |
+| Fighter height | Punch reach | Stage at FOOTSIES proportions | Camera |
 |---|---|---|---|
-| 48 units | about 32 | about 178 | Yes, with a fixed camera |
-| 64 units | about 43 | about 239 | No, the camera must scroll |
+| 48 units | about 32 | about 178 | Would fit without movement |
+| **64 units** | about 43 | about 239 | **Fits the 240-unit room**, with a moving camera |
 
 The reach assumes a punch of two thirds of body height. A stocky fighter with short arms reaches less, so the stage or the fighter's size may change. Settle this in play testing.
 
-**Start with 48 units and a fixed camera.** On a screen 1080 physical pixels wide, the fighter is 288 pixels tall. That is enough for the facets to show.
+**Start with 64 units and a moving camera.** On a screen 1080 physical pixels wide, the fighter is 384 pixels tall, which leaves room for faces and dents. The camera follows the midpoint between the fighters and stops at the walls. The fighters must not move further apart than one view width, or one of them leaves the screen.
 
 ### Portrait layout
 
-Width is the scarce resource. Height is plentiful.
+The layout is decided in the brief (2.4). The shares are estimates.
 
 | Area | Share of height | Contents |
 |---|---|---|
-| Top | About 10% | Score, guard, timer. Inside the safe area |
-| Middle | About 50% | The fight, with the floor low in this area |
-| Bottom | About 40% | Touch controls. Nothing important under the thumbs |
+| Top | The rest | Health and stamina bars. Inside the safe area |
+| Middle | A square, as wide as the screen. About 45% on a tall phone | The fight |
+| Bottom | About 35 to 40% | Left and right buttons on the left, punch and kick on the right. Nothing important under the thumbs |
 
-Use the spare height above the fighters for a tall bar interior, signs, and large hit effects.
+Use the space above the fighters, inside the square, for lanterns, signs, and large hit effects. Test the layout on a short phone with the browser bars visible: the square and the controls may compete for height.
 
 ## 5. Technology
 
@@ -298,18 +313,18 @@ Also:
 
 ## 8. Suggested next step
 
-Build a small spike before the detailed design. First, the default character in simple polygons, shown still in its main poses, for approval. Then one screen, on a real phone:
+The user wants a **visual spike** first, without fight rules. Its contents are in `brief/VISUALS.md`, question V10. The list below also covers the later spike for the feel of the fight. First, the default character in simple polygons, shown still in its main poses, for approval. Then one screen, on a real phone:
 
-1. Two fighters, 48 units tall, walking and pushing each other.
+1. Two fighters, 64 units tall, walking and pushing each other.
 2. One attack with windup, stretch, smear, hitstop and recovery, and a head that dents when hit.
-3. Three touch controls, and the box overlay.
+3. The four touch controls, and the box overlay.
 4. The idle bob on a beat with an adjustable tempo, and a parry.
 
 It answers the questions that research cannot: does it look good, does the parry feel responsive, which tempo works, and is the fighter the right size?
 
 ## 9. Open questions
 
-The remaining style questions are in `BRIEF.md`, section 10.
+The questions for the user are in `brief/VISUALS.md`, sections 10 and V.
 
 ## Sources and limits
 
