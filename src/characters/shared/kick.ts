@@ -90,6 +90,7 @@ export function kick(guard: Pose, own: KickPoses, step?: KickStep): Move {
     ],
     length: 40,
     loop: false,
+    contact: { tick: 16, limb: 'foot' },
     travel,
   };
 }

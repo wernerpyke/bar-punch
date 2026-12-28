@@ -14,6 +14,7 @@ export const skeleton: Skeleton = {
   // His tie.
   ornament: { joint: { x: 4.5, y: -20, forward: 7, back: -4 }, nearSide: false },
   upperArm: 9,
+  hand: 12,
   forearm: 12.5,
   thigh: 10,
   shin: 12,

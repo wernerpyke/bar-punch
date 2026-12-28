@@ -3,12 +3,16 @@ import type { BeatClock } from '../clock';
 import type { Intent, MoveName, MovePlayer } from '../rig/move-player';
 import { NORMAL, type Proportions } from '../rig/skeleton';
 import { type Fighter, fighters } from './fighters';
+import { intentOf, type Result } from './scene';
 
 interface Actions {
   readonly step: () => void;
   /** Puts the fighter back at the start position. */
+  readonly toStart: () => void;
+  /** Also stops every move and scene. */
   readonly reset: () => void;
-  readonly setFighter: (fighter: Fighter) => void;
+  readonly setLeft: (fighter: Fighter) => void;
+  readonly setRight: (fighter: Fighter) => void;
   readonly setProportions: (proportions: Proportions) => void;
 }
 
@@ -23,6 +27,13 @@ const REPEAT: readonly (readonly [string, MoveName])[] = [
   ['Advance kick', 'advanceKick'],
   ['Retreat kick', 'retreatKick'],
 ];
+const RESULTS: readonly (readonly [string, Result | null])[] = [
+  ['No reaction', null],
+  ['Hit', 'hit'],
+  ['Blocked', 'blocked'],
+  ['Parry and counter', 'parried'],
+  ['Knockout', 'knockout'],
+];
 const SPEEDS = [1, 0.5, 0.25, 0.125];
 
 /** The test panel of the visual spike. Not part of the game. */
@@ -34,6 +45,8 @@ export class Panel {
   private readonly light = document.createElement('span');
   private readonly text = document.createElement('span');
   private repeat: MoveName = 'idle';
+  private result: Result | null = null;
+  private leftAttacks = true;
   private slow = 1;
   private paused = false;
   private lastBeat = 0;
@@ -69,12 +82,26 @@ export class Panel {
 
     this.select('Repeat', REPEAT, (move) => {
       this.repeat = move;
+      actions.reset();
+    });
+    this.select('Result', RESULTS, (result) => {
+      this.result = result;
+      actions.reset();
     });
     this.select(
-      'Fighter',
-      fighters.map((fighter) => [fighter.name, fighter] as const),
-      actions.setFighter,
+      'Attacker',
+      [
+        ['Left', true],
+        ['Right', false],
+      ],
+      (left) => {
+        this.leftAttacks = left;
+        actions.reset();
+      },
     );
+    const characters = fighters.map((fighter) => [fighter.name, fighter] as const);
+    this.select('Left Character', characters, actions.setLeft);
+    this.select('Right Character', characters, actions.setRight);
     this.select(
       'Speed',
       SPEEDS.map((speed) => [speed === 1 ? 'Normal' : `1/${1 / speed}`, speed] as const),
@@ -101,6 +128,13 @@ export class Panel {
 
   get speed(): number {
     return this.paused ? 0 : this.slow;
+  }
+
+  /** The scene that is chosen. Null when there is no attack or no result. */
+  get scene(): { intent: Intent; result: Result; leftAttacks: boolean } | null {
+    const intent = intentOf(this.repeat);
+    if (!intent || !this.result) return null;
+    return { intent, result: this.result, leftAttacks: this.leftAttacks };
   }
 
   /** Adds the repeated move, unless the player does something. Call once in each tick. */
@@ -131,7 +165,7 @@ export class Panel {
   /** Starts from the same place each time, so that he never stops at a wall or the opponent. */
   private repeatStep(start: boolean, direction: 1 | -1): Intent {
     if (!start || !this.player.free) return { direction: 0, attack: null };
-    this.actions.reset();
+    this.actions.toStart();
     return { direction, attack: this.repeat.endsWith('Kick') ? 'kick' : 'punch' };
   }
 

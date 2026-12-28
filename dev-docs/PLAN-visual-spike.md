@@ -1,10 +1,10 @@
 # Plan: visual spike
 
-Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4.1, 4A, 4B, 4.2 and 4.3 are built. The user now looks at the advance and retreat attacks.** Step 5 follows. Still open: see "Start here".
+Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4.1, 4A, 4B, 4.2, 4.3 and 5.1 are built. The user now looks at the reactions and scenes.** Steps 5.2 and 5.3 follow. Still open: see "Start here".
 
 ## Start here (next session)
 
-1. Read "Findings from steps 1 to 3", below step 3, and step 4. Then do step 5.
+1. Read "Findings from steps 1 to 3", below step 3, and step 4. Then do step 5.2.
 2. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
 3. The screenshot script was temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Step 8 decides the permanent tool.
 
@@ -232,12 +232,31 @@ Findings from 4.3:
 - `src/characters/donnie/poses.ts` still has the step 3 poses. Step 5 needs block, parry, hits and knockout from it. Delete the idle, walk, punch, advance and retreat poses there when the pose sheet no longer needs them.
 
 ### 5. Deformation and reactions
+- **No hitboxes, hurtboxes or pushboxes yet** (the user's decision, 2026-12-28). They come with the fight rules, after the combat brief and the balance template (step 7). Step 5 prepares two things for them:
+  - **A contact point for each attack:** the hit tick, and the place of the fist or foot. Effects and dents use it now. Later it is the start for the hitbox.
+  - **Reactions start from a simple event,** for example "hit in the head at this tick". Now a scene sends it. Later the fight rules send the same event.
 - First check if the reactions need a new drawing order (see "Drawing order", after step 3).
 - Stretch and squash of limbs, smear, head dent (mesh), body squash, late-moving tie. A switch turns deformation off.
 - **The postman's cap flies off in the knockout** (the user's decision, 2026-12-28). The cap is already a separate part with hair under it. It follows a fixed path calculated from the tick, like the tooth.
 - Block, parry, both hit reactions and the knockout. Decide which of these poses all characters can share (left open in `adr-t9`). Sweat, spit, stars and the flying tooth.
 - **Scripted scenes** for two fighters: a punch that hits, is blocked, or is parried and countered, and a knockout. These are fixed sequences, not fight rules.
 - **Tests:** full extension is never shown before the hit tick, and the dent returns to zero.
+
+Step 5 is built in three parts:
+
+| Part | Content | Status |
+|---|---|---|
+| 5.1 | Contact points, reactions, scripted scenes | Built |
+| 5.2 | Stretch, squash, smear, head dent, body squash, late tie, the switch | Next |
+| 5.3 | Sweat, spit, stars, flying tooth, flying cap | |
+
+Findings from 5.1:
+- **All reactions are shared** (`src/characters/shared/reactions.ts`). The poses work on both bodies. Each character sets only the push of a hit, the height when lying, and his own block if he has one.
+- **The postman blocks with his bag as a shield** (the user's request, 2026-12-28). A pose can now lift the ornament away from its joint (`carry`). The bag is 50% larger in the block, so that it reads on a phone (the user asked for more size).
+- **The reactions need no new drawing order inside a fighter.** Between the fighters, a parry is in front of an attack, and an attack is in front of everything else.
+- **Head or body** depends on the height of the attack against the neck. This is only a choice for the picture. Donnie's attacks all land on the body. Only the postman's punch, kick, retreat punch and retreat kick reach Donnie's head. The low sweep also shows the body reaction, because there is no reaction for a leg.
+- **The scenes place the fighters so that the attack lands.** Retreat attacks then start closer than the 42 units that the free movement allows.
+- `src/spike/scene.ts` sends reactions to `MovePlayer.step`. The fight rules will do the same later.
 
 ### 6. The bar
 - A room of 240 by 180 units in three layers: back wall, counter and stools, floor. Rough polygons.

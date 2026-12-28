@@ -125,6 +125,13 @@ describe('applying a pose', () => {
     expect(drawOrder(bag, poses.idle)).toContainEqual(['ornament']);
   });
 
+  it('carries the ornament away from its joint', () => {
+    const rest = applyPose(skeleton, poses.idle).parts.ornament;
+    const held = applyPose(skeleton, { ...poses.idle, carry: { x: 5, y: -8 } }).parts.ornament;
+    expect(held.tx - rest.tx).toBeCloseTo(5);
+    expect(held.ty - rest.ty).toBeCloseTo(-8);
+  });
+
   it('tilts a hat with the head, and keeps a hovering headdress upright above it', () => {
     const wearing = (hovers: boolean, angle: number) => {
       const body = { ...skeleton, headdress: { joint: { x: 0, y: -30 }, hovers } };

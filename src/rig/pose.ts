@@ -64,6 +64,8 @@ export interface Pose {
   readonly face: Face;
   /** Angle of the body ornament, for example a tie. 0 follows the torso. */
   readonly swing: number;
+  /** Lifts the body ornament away from its joint, in units. For example a bag held up as a shield. */
+  readonly carry?: Point;
   readonly nearArm: ArmPose;
   readonly farArm: ArmPose;
   readonly nearLeg: LegPose;
@@ -87,6 +89,12 @@ export interface Key {
 /** A tick, and an angle from hanging straight down. Positive swings back. */
 export type SwingKey = readonly [tick: number, angle: number];
 
+/** The moment and the limb of a hit. The place comes from the pose: see `contactPoint`. */
+export interface Contact {
+  readonly tick: number;
+  readonly limb: 'fist' | 'palm' | 'foot';
+}
+
 export interface Move {
   /** Sorted by tick. The first key is at tick 0. */
   readonly keys: readonly [Key, ...Key[]];
@@ -105,6 +113,9 @@ export interface Move {
    * it, the ornament follows `swing` in the poses. Sorted by tick, and the first is at tick 0.
    */
   readonly swing?: readonly [SwingKey, ...SwingKey[]];
+  readonly contact?: Contact;
+  /** Keeps its last pose for good, for a knockout. It cannot have `travel`. */
+  readonly stays?: boolean;
 }
 
 const eases: Record<Ease, (t: number) => number> = {
@@ -150,6 +161,10 @@ export function mixPose(a: Pose, b: Pose, t: number): Pose {
     twist: mix(a.twist, b.twist, t),
     head: placed(a.head, b.head),
     swing: mix(a.swing, b.swing, t),
+    carry: {
+      x: mix(a.carry?.x ?? 0, b.carry?.x ?? 0, t),
+      y: mix(a.carry?.y ?? 0, b.carry?.y ?? 0, t),
+    },
     nearArm: limb(a.nearArm, b.nearArm),
     farArm: limb(a.farArm, b.farArm),
     nearLeg: limb(a.nearLeg, b.nearLeg),

@@ -1,6 +1,7 @@
 import { type MoveSet, TICKS_PER_BEAT } from '../../rig/move-player';
 import type { Move, Pose } from '../../rig/pose';
 import { kick } from '../shared/kick';
+import { reactions } from '../shared/reactions';
 import { arm, leg, type Pair, walk } from '../shared/walk';
 import { poses } from './poses';
 
@@ -164,6 +165,7 @@ const punch: Move = {
   ],
   length: 30,
   loop: false,
+  contact: { tick: 12, limb: 'fist' },
 };
 
 /** The stamp goes far forward, and the whole body falls into the punch. The rear foot follows. */
@@ -218,6 +220,7 @@ const advancePunch: Move = {
   ],
   length: 36,
   loop: false,
+  contact: { tick: 12, limb: 'fist' },
   travel: ADVANCE,
 };
 
@@ -278,10 +281,12 @@ const retreatPunch: Move = {
   ],
   length: 34,
   loop: false,
+  contact: { tick: 12, limb: 'fist' },
   travel: RETREAT,
 };
 
 export const donnieMoves: MoveSet = {
+  ...reactions(guard, { stagger: 26, lying: 57 }),
   idle,
   walkForward: walk(1, {
     base: guard,

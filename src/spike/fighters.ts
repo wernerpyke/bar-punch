@@ -1,4 +1,4 @@
-import { art as donnieArt } from '../characters/donnie/art';
+import { art as donnieArt, opponentColours } from '../characters/donnie/art';
 import { donnieMoves } from '../characters/donnie/moves';
 import { skeleton as donnie } from '../characters/donnie/skeleton';
 import { art as postmanArt } from '../characters/postman/art';
@@ -13,10 +13,27 @@ export interface Fighter {
   readonly skeleton: Skeleton;
   readonly art: CharacterArt;
   readonly moves: MoveSet;
+  /** Other colours for the right side, so that two of the same fighter look different. */
+  readonly rightColours?: Readonly<Record<string, string>>;
+  /** How far the head, the body and a block come forward, and the height of the neck. */
+  readonly front: Readonly<Record<'hitHead' | 'hitBody' | 'block' | 'neck', number>>;
 }
 
-/** The first one is used at the start, and is also the opponent. */
+/** The first one is on both sides at the start. */
 export const fighters: readonly [Fighter, ...Fighter[]] = [
-  { name: 'Donnie', skeleton: donnie, art: donnieArt, moves: donnieMoves },
-  { name: 'Postman', skeleton: postman, art: postmanArt, moves: postmanMoves },
+  {
+    name: 'Donnie',
+    skeleton: donnie,
+    art: donnieArt,
+    moves: donnieMoves,
+    rightColours: opponentColours,
+    front: { hitHead: 15, hitBody: 16, block: 14, neck: 36.5 },
+  },
+  {
+    name: 'Postman',
+    skeleton: postman,
+    art: postmanArt,
+    moves: postmanMoves,
+    front: { hitHead: 11, hitBody: 8, block: 24, neck: 39.5 },
+  },
 ];

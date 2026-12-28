@@ -34,7 +34,9 @@ The touch buttons work in the same way.
 | Control | What it does |
 |---|---|
 | Repeat | Plays one move again and again. Attacks start on every second beat. Advance and retreat attacks start from the same place each time |
-| Fighter | Chooses the left fighter: Donnie or the postman. The opponent is always Donnie |
+| Result | What the attack in "Repeat" does to the other fighter: hit, blocked, parry and counter, or knockout. The scene starts again about every two seconds. The arrow keys, Z and X do nothing during a scene |
+| Attacker | The left or the right fighter. Choose "Right" to see the left fighter block or fall |
+| Left Character, Right Character | Donnie or the postman, for each side. The keys move the left one |
 | Tempo | Beats per minute. The idle and the walk follow the beat. Attacks have a fixed length |
 | Speed | Slow motion |
 | Pause, Step | Stops the game, and moves it forward by one tick (1/60 s) |

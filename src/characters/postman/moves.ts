@@ -1,6 +1,7 @@
 import { type MoveSet, TICKS_PER_BEAT } from '../../rig/move-player';
 import type { Move, Pose } from '../../rig/pose';
 import { kick } from '../shared/kick';
+import { reactions } from '../shared/reactions';
 import { arm, leg, type Pair, walk } from '../shared/walk';
 
 /**
@@ -134,6 +135,7 @@ const punch: Move = {
   ],
   length: 30,
   loop: false,
+  contact: { tick: 12, limb: 'fist' },
   // Forward as he turns away, far back with the punch, and forward again as he stops.
   swing: [
     [0, REST],
@@ -308,6 +310,7 @@ const advancePunch: Move = {
   ],
   length: 32,
   loop: false,
+  contact: { tick: 12, limb: 'fist' },
   travel: ADVANCE,
   swing: [
     [0, REST],
@@ -374,6 +377,7 @@ const retreatPunch: Move = {
   ],
   length: 30,
   loop: false,
+  contact: { tick: 12, limb: 'fist' },
   travel: RETREAT,
   // The body goes back, so the bag stays in front.
   swing: [
@@ -385,7 +389,24 @@ const retreatPunch: Move = {
   ],
 };
 
+/** He holds up his bag as a shield: the near hand grips the strap, and the far hand is behind it. */
+const shield: Partial<Pose> = {
+  twist: 0,
+  lean: 14,
+  head: { x: 0, y: 2, angle: 12 },
+  carry: { x: 24, y: -16 },
+  // Larger, so that it reads as a shield on a phone.
+  deform: { ornament: { scaleX: 1.5, scaleY: 1.5 } },
+  nearArm: arm([76, -12]),
+  farArm: arm([26, 12]),
+  farArmInFront: false,
+  swing: 0,
+};
+
+const own = reactions(guard, { stagger: 42, lying: 36, block: shield });
+
 export const postmanMoves: MoveSet = {
+  ...own,
   idle,
   walkForward: {
     swing: [

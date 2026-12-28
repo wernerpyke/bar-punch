@@ -16,6 +16,7 @@ export const skeleton: Skeleton = {
   // His cap.
   headdress: { joint: { x: 0, y: -12 }, hovers: false },
   upperArm: 12.5,
+  hand: 9,
   forearm: 14,
   thigh: 13,
   shin: 14,

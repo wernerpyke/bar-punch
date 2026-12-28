@@ -39,6 +39,8 @@ export interface Skeleton {
     readonly hovers: boolean;
   };
   readonly upperArm: number;
+  /** From the wrist to the knuckles. */
+  readonly hand: number;
   readonly forearm: number;
   readonly thigh: number;
   /** From the knee to the sole. */
@@ -119,7 +121,8 @@ export function applyPose(skeleton: Skeleton, pose: Pose, proportions = NORMAL):
   const torso = rotation(pelvis, pose.lean);
   const neck = add(transform(torso, turned(skeleton.neck, twist)), pose.head);
   const head = deformed(rotation(neck, pose.head.angle), scaled(proportions.head));
-  const hanging = transform(torso, turned(skeleton.ornament?.joint ?? skeleton.neck, twist));
+  const joint = transform(torso, turned(skeleton.ornament?.joint ?? skeleton.neck, twist));
+  const hanging = add(joint, pose.carry ?? { x: 0, y: 0 });
   const { joint: hat = { x: 0, y: 0 }, hovers = false } = skeleton.headdress ?? {};
   const size = proportions.head;
   const headdress = hovers

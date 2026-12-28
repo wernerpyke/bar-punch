@@ -1,13 +1,13 @@
 import { Application, Container, Graphics } from 'pixi.js';
-import { opponentColours } from './characters/donnie/art';
 import { BeatClock, TICKS_PER_SECOND } from './clock';
 import { Controls } from './controls';
 import { loadCharacter } from './render/art';
 import { FighterView } from './render/fighter-view';
-import { type Intent, MovePlayer } from './rig/move-player';
+import { type Intent, MovePlayer, type Reaction } from './rig/move-player';
 import { applyPose, legLength, NORMAL, type Proportions, placement } from './rig/skeleton';
 import { type Fighter, fighters } from './spike/fighters';
 import { Panel } from './spike/panel';
+import { SCENE_LENGTH, Scene, STILL } from './spike/scene';
 
 /** The stage shows a square of this many units. A fighter is 64 units high. */
 const VIEW = 180;
@@ -19,7 +19,6 @@ const START_X = 55;
 const OPPONENT_X = 125;
 
 const START_BPM = 120;
-const STILL: Intent = { direction: 0, attack: null };
 const parameters = new URLSearchParams(location.search);
 
 const element = <T extends HTMLElement>(selector: string): T => {
@@ -42,43 +41,90 @@ async function start(): Promise<void> {
   });
   stage.append(app.canvas);
 
-  const world = new Container();
+  const world = new Container({ sortableChildren: true });
   // Plain wall and floor. Step 6 of the spike replaces them with the bar.
   world.addChild(new Graphics().rect(0, FLOOR - 12, VIEW, VIEW).fill(0x4a3929));
   app.stage.addChild(world);
 
   const pixelsPerUnit = (stage.clientWidth * window.devicePixelRatio) / VIEW;
-  const rival = fighters[0];
-  const opponentView = new FighterView(
-    await loadCharacter(rival.art, pixelsPerUnit, opponentColours),
-  );
-  world.addChild(opponentView.container);
-  const playerViews = new Map<Fighter, FighterView>();
-  for (const each of fighters) {
-    const view = new FighterView(await loadCharacter(each.art, pixelsPerUnit));
-    view.container.visible = each === rival;
-    world.addChild(view.container);
-    playerViews.set(each, view);
-  }
-  let fighter: Fighter = rival;
+  /** The views of all fighters for one side. The floor is layer 0. */
+  const loadSide = async (layer: number, colours: (each: Fighter) => Fighter['rightColours']) => {
+    const views = new Map<Fighter, FighterView>();
+    for (const each of fighters) {
+      const view = new FighterView(await loadCharacter(each.art, pixelsPerUnit, colours(each)));
+      view.container.visible = each === fighters[0];
+      view.container.zIndex = layer;
+      world.addChild(view.container);
+      views.set(each, view);
+    }
+    return views;
+  };
+  const showOnly = (views: ReadonlyMap<Fighter, FighterView>, chosen: Fighter) => {
+    for (const [each, { container }] of views) container.visible = each === chosen;
+  };
+  const opponentViews = await loadSide(1, (each) => each.rightColours);
+  const playerViews = await loadSide(2, () => undefined);
+  let fighter: Fighter = fighters[0];
+  let rival: Fighter = fighters[0];
 
   const clock = new BeatClock(START_BPM);
   const player = new MovePlayer(fighter.moves, clock);
   const opponent = new MovePlayer(rival.moves, clock);
   const controls = new Controls();
   let playerX = START_X;
+  let opponentX = OPPONENT_X;
+  let scene: { readonly script: Scene; readonly leftAttacks: boolean; tick: number } | null = null;
   let proportions: Proportions = NORMAL;
 
-  const tick = (intent: Intent) => {
+  const reset = () => {
+    playerX = START_X;
+    opponentX = OPPONENT_X;
+    scene = null;
+    player.reset();
+    opponent.reset();
+  };
+  const movePlayer = (intent: Intent, reaction: Reaction | null = null) => {
+    playerX += (player.step(intent, reaction) * legLength(fighter.skeleton)) / 100;
+  };
+  const moveOpponent = (intent: Intent, reaction: Reaction | null = null) => {
+    opponentX -= (opponent.step(intent, reaction) * legLength(rival.skeleton)) / 100;
+  };
+  const tick = (input: Intent) => {
+    const beat = Math.floor(clock.beat);
     clock.advance();
-    const x = playerX + (player.step(intent) * legLength(fighter.skeleton)) / 100;
-    playerX = Math.min(Math.max(x, EDGE), OPPONENT_X - NEAREST);
-    opponent.step(STILL);
+    const chosen = panel?.scene;
+    if (!chosen) {
+      movePlayer(panel?.intent(input) ?? input);
+      playerX = Math.min(Math.max(playerX, EDGE), OPPONENT_X - NEAREST);
+      moveOpponent(STILL);
+      return;
+    }
+    // A scene starts on a beat, like the attacks that repeat.
+    if (Math.floor(clock.beat) !== beat && (scene?.tick ?? SCENE_LENGTH) >= SCENE_LENGTH) {
+      const pair = chosen.leftAttacks ? ([fighter, rival] as const) : ([rival, fighter] as const);
+      const script = new Scene(...pair, chosen.intent, chosen.result);
+      reset();
+      // Room for the fighter who is pushed back or falls.
+      const room = chosen.result === 'knockout' ? 20 : 8;
+      const middle = VIEW / 2 + (chosen.leftAttacks ? -room : room);
+      playerX = middle - script.distance / 2;
+      opponentX = middle + script.distance / 2;
+      scene = { script, leftAttacks: chosen.leftAttacks, tick: 0 };
+    }
+    const { attacker, defender } = scene?.script.commands(scene.tick++) ?? {};
+    const [left, right] = scene?.leftAttacks ? [attacker, defender] : [defender, attacker];
+    movePlayer(left?.intent ?? STILL, left?.reaction);
+    moveOpponent(right?.intent ?? STILL, right?.reaction);
   };
   const draw = () => {
+    const opponentView = opponentViews.get(rival);
+    // The player is layer 2.
+    if (opponentView) {
+      opponentView.container.zIndex = opponent.priority > player.priority ? 3 : 1;
+    }
     for (const [view, skeleton, { pose }, x, facing] of [
       [playerViews.get(fighter), fighter.skeleton, player, playerX, 1],
-      [opponentView, rival.skeleton, opponent, OPPONENT_X, -1],
+      [opponentView, rival.skeleton, opponent, opponentX, -1],
     ] as const) {
       const rigged = applyPose(skeleton, pose, proportions);
       view?.update(pose, rigged, placement({ x, y: FLOOR }, facing));
@@ -87,14 +133,22 @@ async function start(): Promise<void> {
 
   const panel = parameters.has('panel')
     ? new Panel(clock, player, {
-        step: () => tick(panel?.intent(controls.read()) ?? STILL),
-        reset: () => {
+        step: () => tick(controls.read()),
+        toStart: () => {
           playerX = START_X;
         },
-        setFighter: (chosen) => {
+        reset,
+        setLeft: (chosen) => {
           fighter = chosen;
           player.moves = chosen.moves;
-          for (const [each, { container }] of playerViews) container.visible = each === chosen;
+          reset();
+          showOnly(playerViews, chosen);
+        },
+        setRight: (chosen) => {
+          rival = chosen;
+          opponent.moves = chosen.moves;
+          reset();
+          showOnly(opponentViews, chosen);
         },
         setProportions: (changed) => {
           proportions = changed;
@@ -107,8 +161,7 @@ async function start(): Promise<void> {
   app.ticker.add(({ deltaMS, elapsedMS }) => {
     pending += (deltaMS / 1000) * TICKS_PER_SECOND * (panel?.speed ?? 1);
     for (; pending >= 1; pending--) {
-      const input = controls.read();
-      tick(panel?.intent(input) ?? input);
+      tick(controls.read());
     }
     draw();
     panel?.update(elapsedMS);

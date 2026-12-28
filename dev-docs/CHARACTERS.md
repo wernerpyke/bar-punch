@@ -8,6 +8,7 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 |---|---|
 | The rig, `src/rig/` | Bone lengths and joints, `skeleton.ts` |
 | Foot pattern of the walk, `src/characters/shared/walk.ts` | Body parts, `parts/*.svg` and `art.ts` |
+| Block, parry, hits and knockout, `src/characters/shared/reactions.ts` | How far a hit pushes him, how high he lies, and if he likes, his own block |
 | Order and timing of the kick, `src/characters/shared/kick.ts` | Guard, walk style, punches and kick poses, `moves.ts` |
 
 ## Units
@@ -28,6 +29,8 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 6. **Kick.** Four poses: lift, windup, extension, hit. Short legs may need stretch, as Donnie's do. Long legs do not, except for an extra long reach.
 7. **Advance and retreat attacks.** The punches need their own poses. A kick can use the normal kick with a step and a lean, as Donnie's do. To make characters different, give the kicks their own poses too, and vary the height: the postman sweeps low going forward, and kicks high going back.
 8. **Swing.** Give each move a `swing` for the ornament. Keep it small in the idle (about 7 degrees each way), so that it does not compete with the bob.
+9. **Reactions.** Call `reactions()` with the guard. Give an own block if it shows who the character is: the postman holds up his bag as a shield, with `carry`.
+10. **Contact.** Give each attack its hit tick and its limb. Set the skeleton's `hand` (wrist to knuckles).
 
 `input/Example_Character_Assembled` shows how a body moves. Copy the intent of a pose, not its joint positions.
 

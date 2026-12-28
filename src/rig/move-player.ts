@@ -2,6 +2,8 @@ import type { BeatClock } from '../clock';
 import { type Move, mixPose, type Pose, sampleMove, shifted } from './pose';
 
 export type Attack = 'punch' | 'kick';
+/** What happens to a fighter in a fight. */
+export type Reaction = 'block' | 'parry' | 'hitHead' | 'hitBody' | 'knockout';
 export type MoveName =
   | 'idle'
   | 'walkForward'
@@ -10,7 +12,8 @@ export type MoveName =
   | 'advancePunch'
   | 'retreatPunch'
   | 'advanceKick'
-  | 'retreatKick';
+  | 'retreatKick'
+  | Reaction;
 export type MoveSet = Readonly<Record<MoveName, Move>>;
 
 const ADVANCE = { punch: 'advancePunch', kick: 'advanceKick' } as const;
@@ -35,6 +38,7 @@ export const TICKS_PER_BEAT = 30;
 
 /** Ticks to go from any pose into a new move. */
 const BLEND = 4;
+const BLOWS: ReadonlySet<MoveName> = new Set(['block', 'hitHead', 'hitBody', 'knockout']);
 
 /** Plays the moves of one fighter. The same intents at the same ticks always give the same poses. */
 export class MovePlayer {
@@ -61,10 +65,16 @@ export class MovePlayer {
     return this.current;
   }
 
+  /** The fighter with the higher number is drawn in front: a parry, then an attack. */
+  get priority(): number {
+    if (this.current === 'parry') return 2;
+    return this.moves[this.current].contact ? 1 : 0;
+  }
+
   /** True when a new attack can start. */
   get free(): boolean {
-    const { loop, length } = this.moves[this.current];
-    return loop || this.moveTick >= length;
+    const { loop, length, stays } = this.moves[this.current];
+    return loop || (!stays && this.moveTick >= length);
   }
 
   /** The tick of the current move, on the scale of its keys. */
@@ -73,8 +83,17 @@ export class MovePlayer {
     return loop ? (this.clock.beat * TICKS_PER_BEAT) % length : this.clock.tick - this.started;
   }
 
-  /** Call once after each tick of the clock. Returns how far to move, in percent of the leg length. */
-  step(intent: Intent): number {
+  /** Stands still again, at once. */
+  reset(): void {
+    this.current = 'idle';
+    this.started = Number.NEGATIVE_INFINITY;
+  }
+
+  /**
+   * Call once after each tick of the clock. Returns how far to move, in percent of the leg length. A
+   * reaction stops any move, and its first pose shows in this same tick.
+   */
+  step(intent: Intent, reaction: Reaction | null = null): number {
     const beats = this.clock.beat - this.lastBeat;
     this.lastBeat = this.clock.beat;
 
@@ -82,12 +101,16 @@ export class MovePlayer {
     // The tick that has just passed still belongs to the attack, also when it is the last one.
     const attacked = playing.loop ? 0 : (playing.travel ?? 0) / playing.length;
     // An attack always plays to its end. The fight rules will decide this later.
-    if (this.free) {
+    if (reaction) {
+      this.start(reaction, attacked);
+    } else if (this.free) {
       const next = moveFor(intent);
       if (next !== this.current || !playing.loop) this.start(next, attacked);
     }
     const pose = sampleMove(this.moves[this.current], this.moveTick);
-    const blend = (this.clock.tick - this.started + 1) / (BLEND + 1);
+    // A blow lands at once. Only a parry is his own action, so he moves into it.
+    const sudden = BLOWS.has(this.current);
+    const blend = sudden ? 1 : (this.clock.tick - this.started + 1) / (BLEND + 1);
     this.shown = blend < 1 ? mixPose(this.from, pose, blend) : pose;
 
     const { travel = 0, length, loop } = this.moves[this.current];
