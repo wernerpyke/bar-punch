@@ -1,10 +1,10 @@
 # Plan: visual spike
 
-Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4.1, 4A, 4B and 4.2 are built. The method for new characters is decided (`adr-t9`).** Step 4.3 is next. Still open: see "Start here".
+Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4.1, 4A, 4B, 4.2 and 4.3 are built. The user now looks at the advance and retreat attacks.** Step 5 follows. Still open: see "Start here".
 
 ## Start here (next session)
 
-1. Read "Findings from steps 1 to 3", below step 3, and step 4. Then do step 4.3.
+1. Read "Findings from steps 1 to 3", below step 3, and step 4. Then do step 5.
 2. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
 3. The screenshot script was temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Step 8 decides the permanent tool.
 
@@ -161,7 +161,7 @@ Findings from 4.1:
 - Idle (with the bob), walk forward, walk back and punch, from `Example_Character_Assembled` only: `Idle`, `Forward`, `Backward`, `Punch_Still`.
 - Make new key poses. Do not start from the step 3 poses, because they used Donnie's frames. 4A comes before 4B for the same reason.
 
-Findings from 4A (`src/spike/example-only.ts`):
+Findings from 4A (removed in 4.3, still in git as `src/spike/example-only.ts`):
 - **What transfers directly:** hand positions as a part of the arm length, the order of the foot movements, the lean, and the body moving over the front foot in the punch.
 - **What does not transfer:** the distance between the feet. Donnie's shoes are almost as long as his legs, so his feet must be further apart.
 - **The bob is mostly in the arms:** the fists rise about 5 units while the body drops 1.5. It is lowest exactly on the beat.
@@ -172,9 +172,9 @@ Findings from 4A (`src/spike/example-only.ts`):
 **4B. Combined**
 - The same four moves. `donnie` gives the style, stance, timing and smear. The example gives the body movement: foot lift, weight shift, shoulder turn and back leg.
 
-Findings from 4B (`src/spike/combined.ts`):
+Findings from 4B (now `src/characters/donnie/moves.ts`):
 - **What Donnie's frames added:** a wider stance, the far fist beside the head, elbows out in the walk, toes up before a foot lands, and a new order of poses in the punch: front foot up, stamp, low lunge, arm bends before the body rises.
-- **What stayed the same:** the foot pattern of the walk (`src/spike/walk.ts`), the timing of the bob, and the hit on tick 12. Only style values differ in the walk.
+- **What stayed the same:** the foot pattern of the walk (`src/characters/shared/walk.ts`), the timing of the bob, and the hit on tick 12. Only style values differ in the walk.
 - **Donnie's walk has no guard either.** Our 4B walk back keeps the guard up. That is our own choice, and no reference shows it.
 - The stride is 20 units in 4B and 16 in 4A, so 4B walks 25% faster.
 - The smear between ticks 10 and 12 waits for step 5.
@@ -185,7 +185,7 @@ Result (2026-12-28): both sets are good enough for the user. The work continues 
 
 **4.2 Second body**
 - Play the chosen moves on a rough figure with other proportions: tall and slim, with a small head.
-- The user may want a small, wiry character with long limbs. So this body has a small head, a narrow frame and long arms and legs. The user liked him and his own moves, and asked for the look of a postman, after `input/postman.png` (`src/spike/postman/`).
+- The user may want a small, wiry character with long limbs. So this body has a small head, a narrow frame and long arms and legs. The user liked him and his own moves, and asked for the look of a postman, after `input/postman.png` (`src/characters/postman/`).
 
 Changes to the rig:
 - **Poses are in percent of the limb length:** hands of the arm, feet, hips and walking distance of the leg. Feet are measured from the hip joint, so a narrow body gets a narrow stance.
@@ -209,7 +209,27 @@ Findings from 4.2 (the panel shows the wiry body with Donnie's moves and with hi
 - Advance and retreat attacks for both fighters: hold a direction and press punch or kick. The postman gets his own poses (`adr-t9`).
 - **Keyboard (the user needs this for testing):** all four attacks must work with keys, for example hold the left arrow and press Z for back and punch. The keys exist since 4.1: arrows, Z (punch) and X (kick). One problem to fix: after a slider in the test panel is used, the keys do nothing until the user clicks elsewhere.
 - Test the combinations of held direction and attack, also when both are pressed in the same tick.
-- Write the method for new characters in `dev-docs/`.
+- Write the method for new characters in `dev-docs/`. Done: `dev-docs/CHARACTERS.md`.
+
+Findings from 4.3:
+- **Hits stay on the same tick:** 12 for every punch, 16 for every kick. Only the way back has a different length.
+- **The step attacks move the fighter for good.** He ends where the step took him. Donnie moves 45 to 50% of his leg length, the postman 50 to 60%.
+- **Donnie's kicks needed no new poses.** They use the normal kick with a step and more or less lean. The punches needed their own poses.
+- **The postman's step attacks are his own** (the user's request, 2026-12-28: more distinct from Donnie). Height sets them apart:
+
+| Attack | Postman |
+|---|---|
+| Retreat punch | Leans far back, fist 20 degrees upwards |
+| Advance punch | Torso dives forward, level punch at the height of the hips |
+| Retreat kick | Leans far back, long kick 32 degrees upwards |
+| Advance kick | Squats, low sweep into the shin. The user has approved it |
+
+- **The postman's retreat attacks win on reach** (the user's request): the arm and leg stretch by 35% at the hit. Measured on the drawn shapes, when both attacks start on the same tick and Donnie does the advance punch: Donnie touches the postman from up to 46 (against the punch) or 52 units (against the kick). The postman touches Donnie from up to 60 or 66. Between those distances only the postman hits. Closer than that both hit, and Donnie's punch lands 4 ticks before the kick.
+
+- **Only a direction that is already held, or pressed in the same tick, counts.** A direction pressed just after the attack is ignored. The combat brief must decide if the game is more forgiving.
+- The slider problem is fixed. A list that was used last does not take the arrow keys either.
+- The comparison sets (4A, and the postman with Donnie's moves) are removed. The lasting files are now in `src/characters/`.
+- `src/characters/donnie/poses.ts` still has the step 3 poses. Step 5 needs block, parry, hits and knockout from it. Delete the idle, walk, punch, advance and retreat poses there when the pose sheet no longer needs them.
 
 ### 5. Deformation and reactions
 - First check if the reactions need a new drawing order (see "Drawing order", after step 3).
@@ -228,6 +248,11 @@ Findings from 4.2 (the panel shows the wiry body with Donnie's moves and with hi
 ### 7. Finish
 - Record the results: update `RESEARCH-GRAPHICS.md`, `brief/VISUALS.md` and `CLAUDE.md`, and add decision records.
 - Delete `src/spike/` parts that are no longer needed.
+- **Create a template for balance rules** (the user's request, 2026-12-28). It must make short rules easy to write, compare and test. First example: `Postman's defensive attacks beat Donnie i.t.o. reach`. Points to settle with the user:
+  - What a rule needs, for example: who, which attack, against whom and which attack, on what (reach, speed, height), and by how much.
+  - Where the rules live, and how they relate to `brief/COMBAT.md`.
+  - If a test should check each rule, so that a later pose change cannot break it unnoticed.
+  - Stretch is only visual (`adr-t8`), so a reach rule must also be set in the hitboxes when they exist.
 
 ### 8. Testing and screenshot tools
 Decide on a long-lived approach for this project. Steps 1 to 3 used a temporary script outside the repository: `playwright-core` with headless Chromium.

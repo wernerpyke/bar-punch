@@ -25,10 +25,12 @@ export class Controls {
     }
     window.addEventListener('keydown', (event) => {
       const control = keys[event.code];
-      // The arrows also move the sliders of the test panel.
-      if (control && !event.repeat && !(event.target instanceof HTMLInputElement)) {
-        this.press(control);
-      }
+      if (!control || event.metaKey || event.ctrlKey || event.altKey) return;
+      // The arrows also move a slider of the test panel while it is in use.
+      if (event.target instanceof HTMLInputElement) return;
+      // Otherwise an arrow would also change a list that was used last.
+      event.preventDefault();
+      if (!event.repeat) this.press(control);
     });
     window.addEventListener('keyup', (event) => {
       const control = keys[event.code];

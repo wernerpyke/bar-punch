@@ -12,13 +12,14 @@ Do not invent mechanics. Where the brief is silent, ask.
 
 ## Current state and next steps
 
-Status (2026-12-28): initial research is done. The user is filling in the brief, in `dev-docs/brief/`, one file at a time. **Visuals come first:** a spike for the look and the character animation is in progress. Its plan is `dev-docs/PLAN-visual-spike.md`. Steps 1 to 3 (project setup, rig, Donnie standing still), 4.1 (beat clock, move playback, test panel, kick), 4A (idle, walk and punch from the assembled example only), 4B (the same moves, with the `donnie` sprites as a second reference) and 4.2 (poses that scale with the body, and a second fighter: a wiry postman) are built. Both 4A and 4B are good enough for the user, and the work continues from 4B. The method for new characters is decided (`adr-t9`). Step 4.3 is next. Start with "Start here" in the plan. `docs/README.md` has the commands. Update this section as the project moves on.
+Status (2026-12-28): initial research is done. The user is filling in the brief, in `dev-docs/brief/`, one file at a time. **Visuals come first:** a spike for the look and the character animation is in progress. Its plan is `dev-docs/PLAN-visual-spike.md`. Steps 1 to 3 (project setup, rig, Donnie standing still), 4.1 (beat clock, move playback, test panel, kick), 4A (idle, walk and punch from the assembled example only), 4B (the same moves, with the `donnie` sprites as a second reference) and 4.2 (poses that scale with the body, and a second fighter: a wiry postman) are built. The user chose to continue from 4B, and decided the method for new characters (`adr-t9`, `dev-docs/CHARACTERS.md`). Step 4.3 (advance and retreat attacks) is built and waits for the user's feedback. Step 5 (deformation and reactions) is next. Start with "Start here" in the plan. `docs/README.md` has the commands. Update this section as the project moves on.
 
 Read in this order:
 1. `dev-docs/brief/README.md`: the index of the user's design. Where it differs from the research or this file, the brief wins.
 2. `dev-docs/RESEARCH-MECHANICS.md`: section 10 (rhythm) and section 11 (network play) first. The earlier sections are general background.
 3. `dev-docs/RESEARCH-GRAPHICS.md`: rig, visual style, portrait layout, phone limits.
 4. `dev-docs/adr/TECH.md`: decisions made.
+5. `dev-docs/CHARACTERS.md`: how to make a character. Read it before changing poses or adding a fighter.
 
 For the visual spike:
 1. Follow `dev-docs/PLAN-visual-spike.md`. Stop for the user where it says so.

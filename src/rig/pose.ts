@@ -94,7 +94,11 @@ export interface Move {
   readonly length: number;
   /** A looping move eases from its last key back to its first. */
   readonly loop: boolean;
-  /** How far the fighter walks forward in one full length. 100 is the length of the leg. */
+  /**
+   * How far the fighter moves forward in one full length, at a constant speed. 100 is the length of
+   * the leg. The poses of a loop are relative to the moving fighter. The poses of any other move are
+   * relative to where it starts, so a foot that stands still keeps its x.
+   */
   readonly travel?: number;
   /**
    * Moves the body ornament with its own timing, so that it can swing after the body stops. Without
@@ -169,9 +173,17 @@ function sampleSwing(swing: NonNullable<Move['swing']>, time: number, end: numbe
 export function sampleMove(move: Move, tick: number): Pose {
   const { length, loop, swing } = move;
   const time = loop ? ((tick % length) + length) % length : Math.max(0, tick);
-  const pose = sampleKeys(move, time);
+  const moved = loop ? 0 : ((move.travel ?? 0) * Math.min(time, length)) / length;
+  const pose = shifted(sampleKeys(move, time), -moved);
   if (!swing) return pose;
   return { ...pose, swing: sampleSwing(swing, time, length, loop) - pose.lean };
+}
+
+/** Moves the whole body along the floor, in percent of the leg length. */
+export function shifted(pose: Pose, distance: number): Pose {
+  if (distance === 0) return pose;
+  const by = <T extends Point>(part: T): T => ({ ...part, x: part.x + distance });
+  return { ...pose, hips: by(pose.hips), nearLeg: by(pose.nearLeg), farLeg: by(pose.farLeg) };
 }
 
 function sampleKeys({ keys, length, loop }: Move, time: number): Pose {

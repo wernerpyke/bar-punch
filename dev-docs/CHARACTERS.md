@@ -1,0 +1,42 @@
+# How to make a character
+
+Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters follow it: Donnie (bulky) and the postman (small, with long limbs).
+
+## What is shared, and what is not
+
+| Shared by all | Made for each character |
+|---|---|
+| The rig, `src/rig/` | Bone lengths and joints, `skeleton.ts` |
+| Foot pattern of the walk, `src/characters/shared/walk.ts` | Body parts, `parts/*.svg` and `art.ts` |
+| Order and timing of the kick, `src/characters/shared/kick.ts` | Guard, walk style, punches and kick poses, `moves.ts` |
+
+## Units
+
+- **Poses are in percent.** Hands: 100 is the length of the arm, measured from the shoulder. Hips, feet and travel: 100 is the length of the leg. A foot is measured from its hip joint in the guard stance.
+- **A tilted shoe turns around its toe or heel,** whichever is lower. The `y` of a foot is the height of its lowest point, so 0 is always on the floor.
+- **The skeleton is in units.** The stage is 180 units wide. Donnie is 64 high, and the postman about 57.
+- **SVG files use 10 points for each unit.** The origin of each file is the joint. Limbs point down.
+- **Loops are written for 120 BPM,** where a beat has 30 ticks. They follow the tempo. Attacks have a fixed length.
+
+## Steps
+
+1. **Skeleton.** Set the bone lengths, joints and shoe. Choose up to two decorations: a body ornament that swings, and a headdress.
+2. **Rough parts.** One SVG file for each part. Add the character to `src/spike/fighters.ts` to see it in the test panel.
+3. **Guard.** Two poses: the top of the bob, and the lowest point, which is exactly on the beat. The guard shows who the character is, so do it before the attacks.
+4. **Walk.** Set the stride, lift, lean and hand paths for walking forward and back.
+5. **Punch.** Four or five poses: windup, extension, hit, and one or two for the way back. The windup must look clearly different from the guard.
+6. **Kick.** Four poses: lift, windup, extension, hit. Short legs may need stretch, as Donnie's do. Long legs do not, except for an extra long reach.
+7. **Advance and retreat attacks.** The punches need their own poses. A kick can use the normal kick with a step and a lean, as Donnie's do. To make characters different, give the kicks their own poses too, and vary the height: the postman sweeps low going forward, and kicks high going back.
+8. **Swing.** Give each move a `swing` for the ornament. Keep it small in the idle (about 7 degrees each way), so that it does not compete with the bob.
+
+`input/Example_Character_Assembled` shows how a body moves. Copy the intent of a pose, not its joint positions.
+
+## Moves that travel
+
+- Write the poses relative to where the move starts. A foot that stands still keeps the same `x`.
+- The last pose is the guard, moved by `travel`.
+- At every moment, at least one toe or heel stays in place on the floor.
+
+## Checks
+
+Run `./dev-scripts/test.sh` after every pose change. The tests cover every move of every fighter: reach, shoes above the floor, sliding feet, and shins that are bent too far at the ankle. Then look at the move in the test panel, in slow motion and at full speed.

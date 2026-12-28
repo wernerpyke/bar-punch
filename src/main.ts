@@ -15,6 +15,7 @@ const FLOOR = 150;
 /** The nearest that a fighter can come to the edge and to the opponent. */
 const EDGE = 25;
 const NEAREST = 42;
+const START_X = 55;
 const OPPONENT_X = 125;
 
 const START_BPM = 120;
@@ -65,7 +66,7 @@ async function start(): Promise<void> {
   const player = new MovePlayer(fighter.moves, clock);
   const opponent = new MovePlayer(rival.moves, clock);
   const controls = new Controls();
-  let playerX = 55;
+  let playerX = START_X;
   let proportions: Proportions = NORMAL;
 
   const tick = (intent: Intent) => {
@@ -87,6 +88,9 @@ async function start(): Promise<void> {
   const panel = parameters.has('panel')
     ? new Panel(clock, player, {
         step: () => tick(panel?.intent(controls.read()) ?? STILL),
+        reset: () => {
+          playerX = START_X;
+        },
         setFighter: (chosen) => {
           fighter = chosen;
           player.moves = chosen.moves;

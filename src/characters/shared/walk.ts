@@ -1,7 +1,7 @@
-import { TICKS_PER_BEAT } from '../rig/move-player';
-import type { ArmPose, Key, LegPose, Move, Pose } from '../rig/pose';
+import { TICKS_PER_BEAT } from '../../rig/move-player';
+import type { ArmPose, Key, LegPose, Move, Pose } from '../../rig/pose';
 
-/** The foot pattern of the assembled example. Both sets of step 4 use it, each with its own style. */
+/** The foot pattern of the assembled example. All characters use it, each with its own style. */
 
 export type Pair = readonly [number, number];
 type Quarters = readonly [number, number, number, number];
@@ -15,12 +15,13 @@ export const arm = ([x, y]: Pair): ArmPose => ({
   stretch: 1,
 });
 
-export const leg = (x: number, y = 0, angle = 0): LegPose => ({
+export const leg = (x: number, y = 0, angle = 0, more: Partial<LegPose> = {}): LegPose => ({
   x,
   y,
   angle,
   bend: -1,
   stretch: 1,
+  ...more,
 });
 
 /** Each foot moves around its own line, a little inside its hip joint. */

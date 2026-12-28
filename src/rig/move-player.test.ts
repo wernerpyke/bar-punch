@@ -57,6 +57,40 @@ describe('playing moves', () => {
     expect(distance(before, player.pose.nearArm)).toBeLessThan(distance(before, target) / 2);
   });
 
+  it.each([
+    [0, 'punch', 'punch'],
+    [1, 'punch', 'advancePunch'],
+    [-1, 'punch', 'retreatPunch'],
+    [0, 'kick', 'kick'],
+    [1, 'kick', 'advanceKick'],
+    [-1, 'kick', 'retreatKick'],
+  ] as const)('direction %s with %s gives %s', (direction, attack, name) => {
+    for (const held of [0, 10]) {
+      const { player, run } = game();
+      run(held, { direction, attack: null });
+      run(1, { direction, attack });
+      expect(player.move, `held for ${held} ticks`).toBe(name);
+    }
+  });
+
+  it.each(['punch', 'kick'] as const)(
+    'moves the full step, without a jump at the end: %s',
+    (attack) => {
+      for (const direction of [1, -1] as const) {
+        const { player, run } = game();
+        run(1, { direction, attack });
+        const move = moves[player.move];
+        const far = () => player.pose.farLeg.x;
+        let place = run(move.length - 1);
+        const before = place + far();
+        place += run(1);
+        expect(player.move).toBe('idle');
+        expect(place).toBeCloseTo(move.travel ?? 0);
+        expect(place + far()).toBeCloseTo(before, 0);
+      }
+    },
+  );
+
   it('walks the same distance in a beat at every tempo', () => {
     expect(game(120).run(60, FORWARD)).toBeCloseTo(moves.walkForward.travel ?? 0);
     expect(game(180).run(40, FORWARD)).toBeCloseTo(moves.walkForward.travel ?? 0);
@@ -100,9 +134,7 @@ describe('every move', () => {
     }
   });
 
-  // Donnie's kick needs his stretched leg and wide hips. On the other body it is only a comparison.
-  const fitting = all.filter(([name]) => name !== "Postman, Donnie's 4B moves, kick");
-  it.each(fitting)('has every hand and foot within reach: %s', (_, move, skeleton) => {
+  it.each(all)('has every hand and foot within reach: %s', (_, move, skeleton) => {
     for (const { tick, pose } of samples(move)) {
       const { arms, legs } = applyPose(skeleton, pose);
       for (const side of ['near', 'far'] as const) {
@@ -147,20 +179,43 @@ describe('every move', () => {
     }
   });
 
-  it.each(all)('always has a toe that stays in place on the floor: %s', (_, move, skeleton) => {
-    // Blending in a straight line moves the toe slightly while the heel turns up.
-    const speed = ((move.travel ?? 0) * legLength(skeleton)) / 100 / move.length;
-    const list = samples(move);
-    for (const [i, { tick, pose }] of list.entries()) {
-      const next = list[i + 1];
-      if (!next) break;
-      const slides = (['near', 'far'] as const).map((side) => {
-        const a = shoe(skeleton, pose, side, 'toe');
-        const b = shoe(skeleton, next.pose, side, 'toe');
-        if (Math.min(a.y, b.y) < -0.5) return Number.POSITIVE_INFINITY;
-        return Math.abs(b.x - a.x + speed * (next.tick - tick));
-      });
-      expect(Math.min(...slides), `tick ${tick}`).toBeLessThan(0.1);
-    }
-  });
+  it.each(all)(
+    'never flattens a shin, because an ankle cannot bend that far: %s',
+    (_, move, skeleton) => {
+      for (const { tick, pose } of samples(move)) {
+        const { parts } = applyPose(skeleton, pose);
+        for (const id of ['nearShin', 'farShin'] as const) {
+          const { a, b, c, d } = parts[id];
+          const sine = Math.abs(a * d - b * c) / (Math.hypot(a, b) * Math.hypot(c, d));
+          expect(sine, `${id}, tick ${tick}`).toBeGreaterThan(0.5);
+        }
+      }
+    },
+  );
+
+  it.each(all)(
+    'always has a toe or heel that stays in place on the floor: %s',
+    (_, move, skeleton) => {
+      // Blending in a straight line moves the toe slightly while the heel turns up.
+      const speed = ((move.travel ?? 0) * legLength(skeleton)) / 100 / move.length;
+      const list = samples(move);
+      for (const [i, { tick, pose }] of list.entries()) {
+        const next = list[i + 1];
+        if (!next) break;
+        const ends = [
+          ['near', 'toe'],
+          ['near', 'heel'],
+          ['far', 'toe'],
+          ['far', 'heel'],
+        ] as const;
+        const slides = ends.map(([side, end]) => {
+          const a = shoe(skeleton, pose, side, end);
+          const b = shoe(skeleton, next.pose, side, end);
+          if (Math.min(a.y, b.y) < -0.5) return Number.POSITIVE_INFINITY;
+          return Math.abs(b.x - a.x + speed * (next.tick - tick));
+        });
+        expect(Math.min(...slides), `tick ${tick}`).toBeLessThan(0.1);
+      }
+    },
+  );
 });

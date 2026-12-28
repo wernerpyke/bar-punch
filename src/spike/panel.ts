@@ -6,6 +6,8 @@ import { type Fighter, fighters } from './fighters';
 
 interface Actions {
   readonly step: () => void;
+  /** Puts the fighter back at the start position. */
+  readonly reset: () => void;
   readonly setFighter: (fighter: Fighter) => void;
   readonly setProportions: (proportions: Proportions) => void;
 }
@@ -16,6 +18,10 @@ const REPEAT: readonly (readonly [string, MoveName])[] = [
   ['Walk back', 'walkBack'],
   ['Punch', 'punch'],
   ['Kick', 'kick'],
+  ['Advance punch', 'advancePunch'],
+  ['Retreat punch', 'retreatPunch'],
+  ['Advance kick', 'advanceKick'],
+  ['Retreat kick', 'retreatKick'],
 ];
 const SPEEDS = [1, 0.5, 0.25, 0.125];
 
@@ -23,6 +29,7 @@ const SPEEDS = [1, 0.5, 0.25, 0.125];
 export class Panel {
   private readonly clock: BeatClock;
   private readonly player: MovePlayer;
+  private readonly actions: Actions;
   private readonly root = document.createElement('details');
   private readonly light = document.createElement('span');
   private readonly text = document.createElement('span');
@@ -35,6 +42,7 @@ export class Panel {
   constructor(clock: BeatClock, player: MovePlayer, actions: Actions) {
     this.clock = clock;
     this.player = player;
+    this.actions = actions;
     this.root.id = 'panel';
     this.root.open = true;
     const summary = document.createElement('summary');
@@ -109,9 +117,22 @@ export class Panel {
       case 'punch':
       case 'kick':
         return { direction: 0, attack: start ? this.repeat : null };
+      case 'advancePunch':
+      case 'advanceKick':
+        return this.repeatStep(start, 1);
+      case 'retreatPunch':
+      case 'retreatKick':
+        return this.repeatStep(start, -1);
       default:
         return input;
     }
+  }
+
+  /** Starts from the same place each time, so that he never stops at a wall or the opponent. */
+  private repeatStep(start: boolean, direction: 1 | -1): Intent {
+    if (!start || !this.player.free) return { direction: 0, attack: null };
+    this.actions.reset();
+    return { direction, attack: this.repeat.endsWith('Kick') ? 'kick' : 'punch' };
   }
 
   /** Call once in each frame. */
@@ -170,6 +191,8 @@ export class Panel {
     Object.assign(input, { min, max, step });
     input.value = String(value);
     const output = this.row(label, input, input.value);
+    // Gives the arrow keys back to the fighter.
+    input.addEventListener('pointerup', () => input.blur());
     input.addEventListener('input', () => {
       output.textContent = input.value;
       change(input.valueAsNumber);

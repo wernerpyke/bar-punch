@@ -24,13 +24,17 @@ This installs the packages if needed, starts the game and prints two addresses. 
 | Left and right arrow | Walk |
 | Z | Punch |
 | X | Kick |
+| Hold right arrow, press Z or X | Advance punch or kick |
+| Hold left arrow, press Z or X | Retreat punch or kick |
+
+The touch buttons work in the same way.
 
 ## Test panel
 
 | Control | What it does |
 |---|---|
-| Repeat | Plays one move again and again. Attacks start on every second beat |
-| Fighter | Chooses the body and the moves of the left fighter. The opponent is always Donnie |
+| Repeat | Plays one move again and again. Attacks start on every second beat. Advance and retreat attacks start from the same place each time |
+| Fighter | Chooses the left fighter: Donnie or the postman. The opponent is always Donnie |
 | Tempo | Beats per minute. The idle and the walk follow the beat. Attacks have a fixed length |
 | Speed | Slow motion |
 | Pause, Step | Stops the game, and moves it forward by one tick (1/60 s) |
