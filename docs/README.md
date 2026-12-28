@@ -37,6 +37,7 @@ The touch buttons work in the same way.
 | Result | What the attack in "Repeat" does to the other fighter: hit, blocked, parry and counter, or knockout. The scene starts again about every two seconds. The arrow keys, Z and X do nothing during a scene |
 | Attacker | The left or the right fighter. Choose "Right" to see the left fighter block or fall |
 | Left Character, Right Character | Donnie or the postman, for each side. The keys move the left one |
+| Deformation | Turns stretch, squash, dents and smears on or off. The poses and the timing stay the same |
 | Tempo | Beats per minute. The idle and the walk follow the beat. Attacks have a fixed length |
 | Speed | Slow motion |
 | Pause, Step | Stops the game, and moves it forward by one tick (1/60 s) |

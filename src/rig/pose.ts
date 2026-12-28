@@ -1,3 +1,4 @@
+import { type Elastic, type ElasticTrack, mixElastic, sampleElastic } from './elastic';
 import type { Bend } from './ik';
 import type { Point } from './matrix';
 
@@ -70,11 +71,13 @@ export interface Pose {
   readonly farArm: ArmPose;
   readonly nearLeg: LegPose;
   readonly farLeg: LegPose;
-  /** Draws the far arm in front of the head and body. */
+  /** Draws the far forearm and hand in front of the head and body. The sleeve stays behind. */
   readonly farArmInFront: boolean;
   /** Draws the near leg in front of the body, for a raised knee or a kick. */
   readonly nearLegInFront: boolean;
   readonly deform: Partial<Record<PartId, Deform>>;
+  /** Comes from the move, with its own timing. See `rigid`. */
+  readonly elastic?: Elastic;
 }
 
 /** How to get from a key to the next one. `hold` keeps the pose, then changes at once. */
@@ -114,6 +117,9 @@ export interface Move {
    */
   readonly swing?: readonly [SwingKey, ...SwingKey[]];
   readonly contact?: Contact;
+  readonly elastic?: ElasticTrack;
+  /** Draws a trace from the limb at the first tick, from the second tick until the contact. */
+  readonly smear?: readonly [windup: number, start: number];
   /** Keeps its last pose for good, for a knockout. It cannot have `travel`. */
   readonly stays?: boolean;
 }
@@ -170,6 +176,7 @@ export function mixPose(a: Pose, b: Pose, t: number): Pose {
     nearLeg: limb(a.nearLeg, b.nearLeg),
     farLeg: limb(a.farLeg, b.farLeg),
     deform: mixDeform(a.deform, b.deform, t),
+    ...((a.elastic || b.elastic) && { elastic: mixElastic(a.elastic ?? {}, b.elastic ?? {}, t) }),
   };
 }
 
@@ -189,9 +196,15 @@ export function sampleMove(move: Move, tick: number): Pose {
   const { length, loop, swing } = move;
   const time = loop ? ((tick % length) + length) % length : Math.max(0, tick);
   const moved = loop ? 0 : ((move.travel ?? 0) * Math.min(time, length)) / length;
-  const pose = shifted(sampleKeys(move, time), -moved);
+  const posed = shifted(sampleKeys(move, time), -moved);
+  const pose = move.elastic ? { ...posed, elastic: sampleElastic(move.elastic, time) } : posed;
   if (!swing) return pose;
   return { ...pose, swing: sampleSwing(swing, time, length, loop) - pose.lean };
+}
+
+/** The pose without cartoon deformation: what the fight rules would see. */
+export function rigid({ elastic: _, ...pose }: Pose): Pose {
+  return pose;
 }
 
 /** Moves the whole body along the floor, in percent of the leg length. */

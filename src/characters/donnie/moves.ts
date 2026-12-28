@@ -1,5 +1,6 @@
 import { type MoveSet, TICKS_PER_BEAT } from '../../rig/move-player';
 import type { Move, Pose } from '../../rig/pose';
+import { punchElastic } from '../shared/elastic';
 import { kick } from '../shared/kick';
 import { reactions } from '../shared/reactions';
 import { arm, leg, type Pair, walk } from '../shared/walk';
@@ -105,7 +106,7 @@ const punchWindup: Pose = {
   farArmInFront: true,
 };
 
-/** The front foot stamps down and the arm swings through. Step 5 adds Donnie's smear here. */
+/** The front foot stamps down and the arm swings through. */
 const punchExtend: Pose = {
   ...guard,
   hips: { x: 0, y: -84, angle: 2 },
@@ -166,6 +167,8 @@ const punch: Move = {
   length: 30,
   loop: false,
   contact: { tick: 12, limb: 'fist' },
+  elastic: punchElastic,
+  smear: [6, 10],
 };
 
 /** The stamp goes far forward, and the whole body falls into the punch. The rear foot follows. */
@@ -221,19 +224,21 @@ const advancePunch: Move = {
   length: 36,
   loop: false,
   contact: { tick: 12, limb: 'fist' },
+  elastic: punchElastic,
+  smear: [6, 10],
   travel: ADVANCE,
 };
 
-/** He drops back onto the rear foot and punches as the front foot leaves the floor. */
+/** His only attack that reaches a head. He drops back onto the rear foot and punches up as the front foot leaves the floor. */
 const RETREAT = -45;
 const retreatHit: Pose = {
   ...punchExtend,
   hips: { x: -52, y: -80, angle: -6 },
-  lean: -14,
+  lean: -20,
   twist: 0.8,
-  head: { x: 1, y: 0, angle: -7 },
+  head: { x: 1, y: 0, angle: -12 },
   swing: -10,
-  nearArm: arm([98, 8]),
+  nearArm: arm([91, -36]),
   farArm: arm([-4, 30]),
   nearLeg: leg(-32 + RETREAT),
   farLeg: leg(-6, -7, -22),
@@ -259,8 +264,9 @@ const retreatPunch: Move = {
       pose: {
         ...punchExtend,
         hips: { x: -32, y: -82, angle: -4 },
-        lean: -8,
+        lean: -12,
         twist: 0,
+        nearArm: arm([66, 2]),
         nearLeg: leg(-32 + RETREAT),
         farLeg: leg(32, 0, -15),
       },
@@ -282,11 +288,26 @@ const retreatPunch: Move = {
   length: 34,
   loop: false,
   contact: { tick: 12, limb: 'fist' },
+  elastic: punchElastic,
+  smear: [6, 10],
   travel: RETREAT,
 };
 
+/** The tie moves after the body: forward as he turns away, far back with the blow. */
+const late = (move: Move, hit: number): Move => ({
+  ...move,
+  swing: [
+    [0, 4],
+    [hit - 4, -26],
+    [hit + 3, 52],
+    [hit + 10, -22],
+    [Math.min(hit + 16, move.length - 2), 10],
+    [move.length, 4],
+  ],
+});
+
 export const donnieMoves: MoveSet = {
-  ...reactions(guard, { stagger: 26, lying: 57 }),
+  ...reactions(guard, { stagger: 26, lying: 57, rest: 4 }),
   idle,
   walkForward: walk(1, {
     base: guard,
@@ -316,10 +337,10 @@ export const donnieMoves: MoveSet = {
     nearHand: BACK_NEAR,
     farHand: BACK_FAR,
   }),
-  punch,
-  kick: kick(guard, poses),
-  advancePunch,
-  retreatPunch,
-  advanceKick: kick(guard, poses, { travel: 50, lean: 16 }),
-  retreatKick: kick(guard, poses, { travel: -45, lean: -12 }),
+  punch: late(punch, 12),
+  kick: late(kick(guard, poses), 16),
+  advancePunch: late(advancePunch, 12),
+  retreatPunch: late(retreatPunch, 12),
+  advanceKick: late(kick(guard, poses, { travel: 50, lean: 16 }), 16),
+  retreatKick: late(kick(guard, poses, { travel: -45, lean: -12 }), 16),
 };

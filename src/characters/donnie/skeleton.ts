@@ -11,6 +11,7 @@ export const skeleton: Skeleton = {
     far: { x: 5.5, y: 0, forward: -8, back: 1 },
   },
   neck: { x: 0.5, y: -20, forward: 3, back: -1 },
+  cheek: { x: 14, y: -9 },
   // His tie.
   ornament: { joint: { x: 4.5, y: -20, forward: 7, back: -4 }, nearSide: false },
   upperArm: 9,

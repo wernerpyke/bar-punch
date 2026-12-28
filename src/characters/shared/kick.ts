@@ -1,4 +1,5 @@
 import type { Key, Move, Pose } from '../../rig/pose';
+import { kickElastic } from './elastic';
 
 export type KickPoses = Readonly<
   Record<'kickLift' | 'kickWindup' | 'kickExtend' | 'kickHit', Pose>
@@ -91,6 +92,8 @@ export function kick(guard: Pose, own: KickPoses, step?: KickStep): Move {
     length: 40,
     loop: false,
     contact: { tick: 16, limb: 'foot' },
+    elastic: kickElastic,
+    smear: [10, 14],
     travel,
   };
 }

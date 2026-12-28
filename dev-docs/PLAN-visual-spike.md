@@ -1,19 +1,14 @@
 # Plan: visual spike
 
-Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4 (all parts) and 5.1 are built and committed (5.1 is `d0d8143`).** Step 5.2 is next, then 5.3. Still open: see "Start here".
+Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4 (all parts), 5.1 and 5.2 are built.** The user has approved 5.2. Step 5.3 is next. Still open: see "Start here".
 
 ## Start here (next session)
 
 1. Read "Findings from steps 1 to 3", below step 3, then the findings in step 4 and step 5, and `CHARACTERS.md`.
-2. Ask the user the open questions below. Then do step 5.2: see "Starting points for 5.2" at the end of step 5.
+2. Do step 5.3.
 3. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
 4. The screenshot scripts were temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Open `/?panel`, set the lists, press "Step" to reach a tick, and photograph `#stage`. A scene starts on a beat. Step 8 decides the permanent tool.
 5. The user may already have the game running on port 5173. Use that server, and do not stop it.
-
-Questions for the user:
-- **Should Donnie get one attack that reaches the head?** Now all his attacks land on the body, so his fist can never dent a face. Suggestion: raise his retreat punch, which is already his highest. This matters for the head dent in 5.2.
-- **Should the postman get other colours on the right side?** Two postmen look the same now. Donnie has a red shirt there (`rightColours` in `src/spike/fighters.ts`). Suggestion: a green uniform.
-- **How do 5.1 and the larger bag look at full speed?** The user has approved the commit, but has not commented on the speed, or on the bag that grows suddenly in the block. Claude checked still pictures only.
 
 Open points:
 - **For the combat brief** (`brief/COMBAT.md`):
@@ -147,7 +142,7 @@ Each step can be run and looked at. **Stop** means that the user looks before wo
 |---|---|---|
 | Inside a limb | Fixed | Upper arm, forearm, hand |
 | Between limbs and body | Fixed default | Far arm, far leg, near leg, hips, torso, tie, head, face, near arm |
-| Exceptions | Two switches in the pose | `farArmInFront` (block, parry), `nearLegInFront` (kicks) |
+| Exceptions | Two switches in the pose | `farArmInFront` (block, parry: the forearm and hand only, since 5.2), `nearLegInFront` (kicks) |
 
 - The order changes at once on a key pose. It is never blended.
 - Do not add a z number for each part. It would allow broken limbs, and the outline depends on the groups.
@@ -258,26 +253,36 @@ Step 5 is built in three parts:
 | Part | Content | Status |
 |---|---|---|
 | 5.1 | Contact points, reactions, scripted scenes | Built |
-| 5.2 | Stretch, squash, smear, head dent, body squash, late tie, the switch | Next |
-| 5.3 | Sweat, spit, stars, flying tooth, flying cap | |
+| 5.2 | Stretch, squash, smear, head dent, body squash, late tie, the switch | Built |
+| 5.3 | Sweat, spit, stars, flying tooth, flying cap | Next |
 
 Findings from 5.1:
 - **All reactions are shared** (`src/characters/shared/reactions.ts`). The poses work on both bodies. Each character sets only the push of a hit, the height when lying, and his own block if he has one.
 - **The postman blocks with his bag as a shield** (the user's request, 2026-12-28). A pose can now lift the ornament away from its joint (`carry`). The bag is 50% larger in the block, so that it reads on a phone (the user asked for more size).
 - **The reactions need no new drawing order inside a fighter.** Between the fighters, a parry is in front of an attack, and an attack is in front of everything else.
-- **Head or body** depends on the height of the attack against the neck. This is only a choice for the picture. Donnie's attacks all land on the body. Only the postman's punch, kick, retreat punch and retreat kick reach Donnie's head. The low sweep also shows the body reaction, because there is no reaction for a leg.
+- **Head or body** depends on the height of the attack against the neck. This is only a choice for the picture. Donnie's attacks all landed on the body. Since 5.2, his retreat punch goes up and reaches every head (the user's decision). Only the postman's punch, kick, retreat punch and retreat kick reach Donnie's head. The low sweep also shows the body reaction, because there is no reaction for a leg.
 - **The scenes place the fighters so that the attack lands.** Retreat attacks then start closer than the 42 units that the free movement allows.
 - `src/spike/scene.ts` sends reactions to `MovePlayer.step`. The fight rules will do the same later.
 - **A counter must be tested, not only looked at.** The first version of the parry looked right in the pictures, but 15 of 24 counters did not reach. `src/spike/scene.test.ts` now plays every pair, attack and result.
 - The test panel has "Left Character" and "Right Character", "Attacker" and "Result".
 
-Starting points for 5.2:
-- **Already there:** `Pose.deform` (scale and skew for each part), `stretch` for each limb, `Move.swing` for a late tie or bag, and the hit tick in `Move.contact`.
-- **Stretch in use now:** Donnie's kick 1.4, the postman's retreat attacks 1.35 (his reach advantage, see 4.3), and his bag 1.5 in the block. The switch must turn off the new deformation, but not these, because the attacks would no longer reach. Check this with the user.
-- **To make:** the smear between ticks 10 and 12 of a punch, the head dent (a mesh in PixiJS, for example `MeshPlane`, for the fill, the outline and the face together), the body squash, and the late tie.
-- The postman's cap is a separate part, so it must follow a dented head.
-- The limits and rules are in `RESEARCH-GRAPHICS.md`, section 3.
-- Use the "Hit" scenes to judge it. The postman against Donnie shows the head, and Donnie against anyone shows the body.
+Findings from 5.2:
+- **Each move has an `elastic` track** (`src/rig/elastic.ts`): arm, leg, fist, body, head, dent, fold and bag, with their own timing. The poses do not change. A part that gets longer also gets thinner.
+- **It never moves the contact point.** `rigid()` removes it, and a test checks every attack. The arm is drawn 30% too long at the hit, and the leg 22%. The first version (12%) was not visible at full speed.
+- **The head, face, cap and torso are meshes** of 10 by 10 points. The head, face and cap bend together, because the dent is calculated in the space of the head.
+- **Squash alone was not visible on a body hit.** The fist and the arms hid it. Now the torso bends like a bow (`fold`), and the arms are thrown forward.
+- **A hit is held for 8 ticks** (first 4, too short for the user). The dent is gone after 24 ticks.
+- **User feedback on the first version (2026-12-28):** smear, dent, knockout and late tie are good. Stretch and body squash were not visible, and are now stronger.
+- **Second round of feedback:** hits, dents, parry and knockouts are good. Three things were not, and are changed:
+  - The block showed almost nothing. Now the blocker is driven back and shakes, and the postman's bag is crushed and springs back (`bag`). The user wants the shake in every block: see `CHARACTERS.md`.
+  - The far sleeve was drawn over the torso. Now only the far forearm and hand come in front (`farArmInFront`), and the sleeve stays behind.
+  - The smear of the postman's retreat punch was hidden behind his forearm. A trace now has a minimum length.
+- A postman on the right wears a dark green uniform (`opponentColours` in his `art.ts`).
+- The idea of slow motion after a hit is in `ROADMAP.md` (bp001).
+- **Knockout has two forms now:** `knockoutHead` dents the face, and `knockoutBody` squashes the body. The poses are the same.
+- **The smear** is an angular band from the windup to the fist, for 2 ticks before the hit, as in Donnie's old frame 4. Kicks have a short one.
+- **The switch ("Deformation") does not remove** the stretch that attacks need for their reach (Donnie's kicks 1.4, the postman's retreat attacks 1.35), the larger bag in the block, or the late tie.
+- A planted leg must not change its length, or the foot slides. The kick track starts after the foot is up.
 
 ### 6. The bar
 - A room of 240 by 180 units in three layers: back wall, counter and stools, floor. Rough polygons.

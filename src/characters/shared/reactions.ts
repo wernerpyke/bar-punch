@@ -1,3 +1,4 @@
+import type { Elastic, ElasticTrack } from '../../rig/elastic';
 import type { Reaction } from '../../rig/move-player';
 import { type ArmPose, type LegPose, type Move, mixPose, type Pose } from '../../rig/pose';
 import { arm, leg, type Pair } from './walk';
@@ -7,9 +8,28 @@ export interface ReactionStyle {
   readonly stagger: number;
   /** Height of the hips above the floor when he lies on his back. */
   readonly lying: number;
+  /** Angle of the body ornament in the guard stance. 0 hangs straight down. */
+  readonly rest: number;
   /** Changes the raised forearms of the block into the character's own way to block. */
   readonly block?: Partial<Pose>;
 }
+
+/** Held for 8 ticks like the pose. Then the face fills slowly, and springs out a little too far. */
+const dentedFace: ElasticTrack = [
+  [0, { dent: 1, head: 0.92, body: 0.95 }],
+  [8, { dent: 1, head: 0.92, body: 0.95 }],
+  [15, { dent: 0.45, head: 1.02 }],
+  [19, { dent: -0.25, head: 1.06 }],
+  [24, {}],
+];
+
+const foldedBody: ElasticTrack = [
+  [0, { fold: 1, body: 0.84, head: 1.08 }],
+  [8, { fold: 1, body: 0.84, head: 1.08 }],
+  [15, { fold: 0.35, body: 1 }],
+  [19, { fold: -0.2, body: 1.07, head: 0.97 }],
+  [24, {}],
+];
 
 const palm = (place: Pair, more: Partial<ArmPose> = {}): ArmPose => ({
   ...arm(place),
@@ -27,13 +47,13 @@ const moved = <T extends { x: number }>(part: T, x: number): T => ({ ...part, x:
  */
 export function reactions(
   guard: Pose,
-  { stagger, lying, block: ownBlock }: ReactionStyle,
+  { stagger, lying, rest, block: ownBlock }: ReactionStyle,
 ): Readonly<Record<Reaction, Move>> {
   const { hips, nearLeg, farLeg } = guard;
   const flat = { ...nearLeg, angle: 0 };
 
   /** The front foot steps back under the body, then the rear foot. One foot always stands. */
-  const hit = (impact: Pose, length: number): Move => {
+  const hit = (impact: Pose, length: number, elastic: ElasticTrack): Move => {
     const back = -stagger;
     const end: Pose = {
       ...guard,
@@ -57,15 +77,15 @@ export function reactions(
     return {
       keys: [
         { tick: 0, pose: impact, ease: 'hold' },
-        { tick: 4, pose: impact, ease: 'linear' },
+        { tick: 8, pose: impact, ease: 'linear' },
         {
-          tick: 8,
+          tick: 11,
           pose: after(0.25, flat, { ...moved(farLeg, back * 0.6), y: -9, angle: -12 }),
           ease: 'linear',
         },
-        { tick: 12, pose: after(0.45, rearUp, moved(farLeg, back)), ease: 'linear' },
+        { tick: 15, pose: after(0.45, rearUp, moved(farLeg, back)), ease: 'linear' },
         {
-          tick: 16,
+          tick: 19,
           pose: after(
             0.7,
             { ...moved(nearLeg, back * 0.6), y: -9, angle: 15 },
@@ -74,7 +94,7 @@ export function reactions(
           ease: 'linear',
         },
         {
-          tick: 20,
+          tick: 23,
           pose: { ...after(0.9, moved(nearLeg, back), moved(farLeg, back)), face: 'neutral' },
           ease: 'out',
         },
@@ -83,6 +103,15 @@ export function reactions(
       length,
       loop: false,
       travel: back,
+      elastic,
+      // The body goes back first, and the tie or bag follows.
+      swing: [
+        [0, rest],
+        [7, -55],
+        [17, 34],
+        [26, -18],
+        [length, rest],
+      ],
     };
   };
 
@@ -106,8 +135,9 @@ export function reactions(
     head: { x: 2, y: 4, angle: 24 },
     face: 'hurt',
     swing: -50,
-    nearArm: palm([23, 74]),
-    farArm: palm([60, 42]),
+    // Thrown forward, so that the bent body is in view.
+    nearArm: palm([70, 52]),
+    farArm: palm([82, 24]),
     nearLeg: flat,
   };
 
@@ -125,14 +155,17 @@ export function reactions(
   /** The force of the blow: he is pushed back over his rear foot, behind his arms. */
   const blockJolt: Pose = {
     ...block,
-    hips: { x: hips.x - 19, y: -78, angle: -4 },
-    lean: block.lean - 10,
-    head: { ...block.head, x: block.head.x - 1, angle: block.head.angle - 5 },
-    nearArm: moved(block.nearArm, -10),
-    farArm: moved(block.farArm, -9),
+    hips: { x: hips.x - 24, y: -74, angle: -6 },
+    lean: block.lean - 16,
+    head: { ...block.head, x: block.head.x - 2, angle: block.head.angle - 10 },
+    nearArm: moved(block.nearArm, -18),
+    farArm: moved(block.farArm, -14),
     // What he holds goes back with his hands.
-    ...(block.carry && { carry: moved(block.carry, -3) }),
+    ...(block.carry && { carry: moved(block.carry, -6) }),
   };
+
+  /** He shakes under the blow. The feet stay where they are. */
+  const shaken = (x: number): Pose => ({ ...blockJolt, hips: moved(blockJolt.hips, x) });
 
   const parryReady: Pose = {
     ...guard,
@@ -181,19 +214,56 @@ export function reactions(
     farLeg: leg(-112 + 25, -kick),
   });
 
+  const knockout = (blow: Partial<Elastic>): Move => ({
+    keys: [
+      { tick: 0, pose: struck, ease: 'hold' },
+      { tick: 5, pose: struck, ease: 'out' },
+      { tick: 13, pose: airborne, ease: 'in' },
+      { tick: 24, pose: lyingAt(0, 0), ease: 'out' },
+      { tick: 29, pose: lyingAt(14, 12), ease: 'in' },
+      { tick: 34, pose: lyingAt(0, 0), ease: 'hold' },
+    ],
+    length: 34,
+    loop: false,
+    stays: true,
+    // Long in the air. On the floor he is flat for a moment: longer and thinner.
+    elastic: [
+      [0, blow],
+      [5, blow],
+      [13, { dent: (blow.dent ?? 0) * 0.6, fold: (blow.fold ?? 0) * 0.6, body: 1.1 }],
+      [22, { body: 1.06 }],
+      [23, { body: 1.06 }],
+      [24, { body: 1.16, head: 1.12 }],
+      [28, { body: 0.97, head: 0.98 }],
+      [33, {}],
+      [34, { body: 1.07, head: 1.05 }],
+      [38, {}],
+    ],
+  });
+
   return {
-    hitHead: hit(hitHead, 30),
-    hitBody: hit(hitBody, 32),
+    hitHead: hit(hitHead, 34, dentedFace),
+    hitBody: hit(hitBody, 36, foldedBody),
     block: {
       keys: [
-        { tick: 0, pose: blockJolt, ease: 'hold' },
-        { tick: 4, pose: blockJolt, ease: 'out' },
-        { tick: 10, pose: block, ease: 'hold' },
-        { tick: 13, pose: block, ease: 'inOut' },
-        { tick: 20, pose: guard, ease: 'hold' },
+        { tick: 0, pose: blockJolt, ease: 'linear' },
+        { tick: 2, pose: shaken(9), ease: 'linear' },
+        { tick: 4, pose: blockJolt, ease: 'linear' },
+        { tick: 6, pose: shaken(6), ease: 'linear' },
+        { tick: 8, pose: blockJolt, ease: 'out' },
+        { tick: 14, pose: block, ease: 'hold' },
+        { tick: 17, pose: block, ease: 'inOut' },
+        { tick: 25, pose: guard, ease: 'hold' },
       ],
-      length: 20,
+      length: 25,
       loop: false,
+      elastic: [
+        [0, { body: 0.8, head: 0.86, fold: 0.5, bag: 0.55 }],
+        [6, { body: 0.8, head: 0.86, fold: 0.5, bag: 0.6 }],
+        [11, { body: 1.07, head: 1.05, bag: 1.2 }],
+        [15, { bag: 0.94 }],
+        [18, {}],
+      ],
     },
     // Starts before the hit: the hand meets the attack at the contact tick.
     parry: {
@@ -208,18 +278,7 @@ export function reactions(
       loop: false,
       contact: { tick: 4, limb: 'palm' },
     },
-    knockout: {
-      keys: [
-        { tick: 0, pose: struck, ease: 'hold' },
-        { tick: 5, pose: struck, ease: 'out' },
-        { tick: 13, pose: airborne, ease: 'in' },
-        { tick: 24, pose: lyingAt(0, 0), ease: 'out' },
-        { tick: 29, pose: lyingAt(14, 12), ease: 'in' },
-        { tick: 34, pose: lyingAt(0, 0), ease: 'hold' },
-      ],
-      length: 34,
-      loop: false,
-      stays: true,
-    },
+    knockoutHead: knockout({ dent: 1, head: 0.92 }),
+    knockoutBody: knockout({ fold: 1, body: 0.86, head: 1.08 }),
   };
 }

@@ -47,6 +47,8 @@ export class Panel {
   private repeat: MoveName = 'idle';
   private result: Result | null = null;
   private leftAttacks = true;
+  /** Stretch, squash, dents and smears. */
+  elastic = true;
   private slow = 1;
   private paused = false;
   private lastBeat = 0;
@@ -107,6 +109,16 @@ export class Panel {
       SPEEDS.map((speed) => [speed === 1 ? 'Normal' : `1/${1 / speed}`, speed] as const),
       (speed) => {
         this.slow = speed;
+      },
+    );
+    this.select(
+      'Deformation',
+      [
+        ['On', true],
+        ['Off', false],
+      ],
+      (on) => {
+        this.elastic = on;
       },
     );
     this.slider('Tempo', [90, 200, 1], clock.bpm, (bpm) => {

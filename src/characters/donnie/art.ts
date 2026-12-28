@@ -14,6 +14,7 @@ export const art: CharacterArt = {
   forearm: part('forearm'),
   thigh: part('thigh'),
   shin: part('shin'),
+  smear: { fist: ['#f3cf9e', '#dca27a'], foot: ['#f2f1f5', '#c6c5d4'] },
   hands: { fist: part('fist'), palm: part('palm') },
   faces: {
     neutral: part('face-neutral'),

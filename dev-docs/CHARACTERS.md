@@ -8,6 +8,7 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 |---|---|
 | The rig, `src/rig/` | Bone lengths and joints, `skeleton.ts` |
 | Foot pattern of the walk, `src/characters/shared/walk.ts` | Body parts, `parts/*.svg` and `art.ts` |
+| Stretch, squash and dents, `src/characters/shared/elastic.ts` and `reactions.ts` | The cheek (`skeleton.ts`), where a blow dents the head, and the smear colours (`art.ts`) |
 | Block, parry, hits and knockout, `src/characters/shared/reactions.ts` | How far a hit pushes him, how high he lies, and if he likes, his own block |
 | Order and timing of the kick, `src/characters/shared/kick.ts` | Guard, walk style, punches and kick poses, `moves.ts` |
 
@@ -39,6 +40,14 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 - Write the poses relative to where the move starts. A foot that stands still keeps the same `x`.
 - The last pose is the guard, moved by `travel`.
 - At every moment, at least one toe or heel stays in place on the floor.
+
+## Every block shakes
+
+The user's decision, 2026-12-28. When a block takes a blow, the blocker is driven back and shakes for 8 ticks. The feet stay in place. This is the sign of a block for every character, also for one with his own way to block.
+
+- `reactions()` adds the shake, so a new character gets it without extra work. An own block changes only the pose.
+- What he holds takes the blow too: the postman's bag is crushed and springs back (`bag` in the elastic track).
+- The shake is part of the poses, so it stays when deformation is off.
 
 ## Checks
 

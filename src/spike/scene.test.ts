@@ -61,8 +61,8 @@ describe('scenes', () => {
         const ticks = play(attacker, defender, attack, result);
         const hit = ticks.find(({ a, aTick }) => a === attack && aTick === contact?.tick);
         expect(hit?.dTick).toBe(0);
-        if (result !== 'hit') expect(hit?.d).toBe(result === 'blocked' ? 'block' : 'knockout');
-        else expect(hit?.d).toMatch(/^hit/);
+        const reaction = { hit: /^hit/, blocked: /^block$/, knockout: /^knockout/ }[result];
+        expect(hit?.d).toMatch(reaction);
       }
     },
   );
@@ -93,11 +93,18 @@ describe('scenes', () => {
     },
   );
 
+  it.each(fighters)('has an attack that reaches every head: $name', (attacker) => {
+    for (const defender of fighters) {
+      const ticks = play(attacker, defender, 'retreatPunch', 'hit');
+      expect(ticks.some(({ d }) => d === 'hitHead')).toBe(true);
+    }
+  });
+
   it('does nothing before the attack and after the reaction', () => {
     const [donnie] = fighters;
     const scene = new Scene(donnie, donnie, { direction: 0, attack: 'punch' }, 'hit');
     expect(scene.commands(1).attacker.intent).toBe(STILL);
     expect(play(donnie, donnie, 'punch', 'hit').at(-1)).toMatchObject({ a: 'idle', d: 'idle' });
-    expect(play(donnie, donnie, 'punch', 'knockout').at(-1)).toMatchObject({ d: 'knockout' });
+    expect(play(donnie, donnie, 'punch', 'knockout').at(-1)).toMatchObject({ d: 'knockoutBody' });
   });
 });

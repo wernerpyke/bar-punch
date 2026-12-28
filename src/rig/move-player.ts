@@ -3,7 +3,7 @@ import { type Move, mixPose, type Pose, sampleMove, shifted } from './pose';
 
 export type Attack = 'punch' | 'kick';
 /** What happens to a fighter in a fight. */
-export type Reaction = 'block' | 'parry' | 'hitHead' | 'hitBody' | 'knockout';
+export type Reaction = 'block' | 'parry' | 'hitHead' | 'hitBody' | 'knockoutHead' | 'knockoutBody';
 export type MoveName =
   | 'idle'
   | 'walkForward'
@@ -38,7 +38,13 @@ export const TICKS_PER_BEAT = 30;
 
 /** Ticks to go from any pose into a new move. */
 const BLEND = 4;
-const BLOWS: ReadonlySet<MoveName> = new Set(['block', 'hitHead', 'hitBody', 'knockout']);
+const BLOWS: ReadonlySet<MoveName> = new Set([
+  'block',
+  'hitHead',
+  'hitBody',
+  'knockoutHead',
+  'knockoutBody',
+]);
 
 /** Plays the moves of one fighter. The same intents at the same ticks always give the same poses. */
 export class MovePlayer {

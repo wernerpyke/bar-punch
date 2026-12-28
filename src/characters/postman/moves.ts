@@ -1,5 +1,6 @@
 import { type MoveSet, TICKS_PER_BEAT } from '../../rig/move-player';
 import type { Move, Pose } from '../../rig/pose';
+import { punchElastic } from '../shared/elastic';
 import { kick } from '../shared/kick';
 import { reactions } from '../shared/reactions';
 import { arm, leg, type Pair, walk } from '../shared/walk';
@@ -136,6 +137,8 @@ const punch: Move = {
   length: 30,
   loop: false,
   contact: { tick: 12, limb: 'fist' },
+  elastic: punchElastic,
+  smear: [6, 10],
   // Forward as he turns away, far back with the punch, and forward again as he stops.
   swing: [
     [0, REST],
@@ -311,6 +314,8 @@ const advancePunch: Move = {
   length: 32,
   loop: false,
   contact: { tick: 12, limb: 'fist' },
+  elastic: punchElastic,
+  smear: [6, 10],
   travel: ADVANCE,
   swing: [
     [0, REST],
@@ -378,6 +383,8 @@ const retreatPunch: Move = {
   length: 30,
   loop: false,
   contact: { tick: 12, limb: 'fist' },
+  elastic: punchElastic,
+  smear: [6, 10],
   travel: RETREAT,
   // The body goes back, so the bag stays in front.
   swing: [
@@ -403,7 +410,7 @@ const shield: Partial<Pose> = {
   swing: 0,
 };
 
-const own = reactions(guard, { stagger: 42, lying: 36, block: shield });
+const own = reactions(guard, { stagger: 42, lying: 36, rest: REST, block: shield });
 
 export const postmanMoves: MoveSet = {
   ...own,

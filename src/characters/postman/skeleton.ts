@@ -11,6 +11,7 @@ export const skeleton: Skeleton = {
     far: { x: 2.5, y: 0, forward: -4, back: 1 },
   },
   neck: { x: 0.5, y: -17, forward: 2, back: -1 },
+  cheek: { x: 7.5, y: -8 },
   // His bag, hanging from the strap. The pivot is high, so that the bag swings far.
   ornament: { joint: { x: -3.5, y: -7, forward: 4, back: -1 }, nearSide: true },
   // His cap.

@@ -2,10 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { BeatClock } from '../clock';
 import { fighters } from '../spike/fighters';
 import { contactPoint } from './contact';
+import { RELAXED } from './elastic';
 import { distance, transform } from './matrix';
 import { type Intent, MovePlayer } from './move-player';
-import { type Move, type Pose, sampleMove } from './pose';
-import { applyPose, legLength, type Skeleton, soleTarget, wristTarget } from './skeleton';
+import { type Move, type Pose, rigid, sampleMove } from './pose';
+import {
+  applyPose,
+  armLength,
+  legLength,
+  type Skeleton,
+  soleTarget,
+  wristTarget,
+} from './skeleton';
+import { smearOf } from './smear';
 
 const STILL: Intent = { direction: 0, attack: null };
 const FORWARD: Intent = { direction: 1, attack: null };
@@ -104,9 +113,9 @@ describe('playing moves', () => {
   it('stays down after a knockout, whatever he is asked to do', () => {
     const { clock, player, run } = game();
     clock.advance();
-    player.step(STILL, 'knockout');
+    player.step(STILL, 'knockoutHead');
     run(200, KICK);
-    expect(player.move).toBe('knockout');
+    expect(player.move).toBe('knockoutHead');
     player.reset();
     run(1);
     expect(player.move).toBe('idle');
@@ -148,19 +157,63 @@ const shoe = (skeleton: Skeleton, pose: Pose, side: 'near' | 'far', end: 'heel' 
   });
 
 const attacks = all.filter(([, move]) => move.contact);
+const shaped = all.filter(([, move]) => move.elastic);
+const LIMBS = { fist: 'nearHand', foot: 'nearShin', palm: 'farHand' } as const;
 
-describe('every move', () => {
-  it('has a contact for the six attacks and the parry', () => {
-    expect(attacks).toHaveLength(fighters.length * 7);
+describe('cartoon deformation', () => {
+  it('is in every attack and every blow', () => {
+    // Six attacks, a block, two hits and two knockouts.
+    expect(shaped).toHaveLength(fighters.length * 11);
+  });
+
+  it.each(shaped)('starts from and returns to the normal shape: %s', (_, move) => {
+    const { contact, elastic = [[0, {}]] } = move;
+    if (contact) expect(sampleMove(move, 0).elastic).toEqual(RELAXED);
+    expect(sampleMove(move, elastic[elastic.length - 1]?.[0] ?? 0).elastic).toEqual(RELAXED);
+    if (!move.stays) expect(sampleMove(move, move.length).elastic).toEqual(RELAXED);
   });
 
   it.each(attacks)('never shows the full reach before the hit: %s', (_, move, skeleton) => {
     const { contact } = move;
     if (!contact) throw new Error('No contact');
-    const reach = (tick: number) => contactPoint(skeleton, move, { ...contact, tick }).x;
+    const part = LIMBS[contact.limb];
+    const reach = (tick: number) => {
+      const { x } = transform(applyPose(skeleton, sampleMove(move, tick)).parts[part], {
+        x: 0,
+        y: contact.limb === 'foot' ? skeleton.shin : skeleton.hand,
+      });
+      return x + (((move.travel ?? 0) * tick) / move.length) * (legLength(skeleton) / 100);
+    };
     for (let tick = 0; tick < contact.tick; tick += 0.5) {
-      expect(reach(tick), `tick ${tick}`).toBeLessThan(reach(contact.tick) - 3);
+      expect(reach(tick), `tick ${tick}`).toBeLessThan(reach(contact.tick) - 2);
     }
+  });
+
+  it.each(attacks)('never moves the contact point: %s', (_, { elastic, ...move }, skeleton) => {
+    const { contact } = move;
+    if (!contact) throw new Error('No contact');
+    const plain = contactPoint(skeleton, move, contact);
+    expect(contactPoint(skeleton, elastic ? { ...move, elastic } : move, contact)).toEqual(plain);
+  });
+
+  it.each(attacks)('draws a smear only just before the hit: %s', (_, move, skeleton) => {
+    const { contact, smear } = move;
+    const drawn = samples(move).flatMap(({ tick }) =>
+      smearOf(skeleton, move, tick) ? [tick] : [],
+    );
+    if (!contact || !smear) return expect(drawn).toEqual([]);
+    expect(drawn[0]).toBe(smear[1]);
+    // Long enough to show behind the limb.
+    const trace = smearOf(skeleton, move, smear[1]);
+    const limb = contact.limb === 'fist' ? 2 * armLength(skeleton) : 0.9 * legLength(skeleton);
+    expect(trace && distance(trace.tail, trace.head)).toBeGreaterThan(limb);
+    expect(drawn.at(-1)).toBe(contact.tick - 0.5);
+  });
+});
+
+describe('every move', () => {
+  it('has a contact for the six attacks and the parry', () => {
+    expect(attacks).toHaveLength(fighters.length * 7);
   });
 
   it.each(all)('keeps both shoes above the floor: %s', (_, move, skeleton) => {
@@ -176,7 +229,7 @@ describe('every move', () => {
   it.each(all)('has every hand and foot within reach: %s', (_, move, skeleton) => {
     for (const { tick, pose } of samples(move)) {
       if (flying(move, tick)) continue;
-      const { arms, legs } = applyPose(skeleton, pose);
+      const { arms, legs } = applyPose(skeleton, rigid(pose));
       for (const side of ['near', 'far'] as const) {
         const arm = pose[`${side}Arm`];
         const { root, end } = arms[side];

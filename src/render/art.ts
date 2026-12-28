@@ -8,7 +8,13 @@ export interface CharacterArt extends Record<BodyPart, string> {
   readonly headdress?: string;
   readonly hands: Readonly<Record<HandShape, string>>;
   readonly faces: Readonly<Record<Face, string>>;
+  /** Light and dark colours of the trace behind a fast fist or foot. */
+  readonly smear: SmearColours;
 }
+
+export type SmearColours = Readonly<
+  Record<'fist' | 'foot', readonly [light: string, dark: string]>
+>;
 
 export type BodyPart = 'head' | 'torso' | 'hips' | 'upperArm' | 'forearm' | 'thigh' | 'shin';
 
@@ -24,7 +30,7 @@ export function partReader(files: Readonly<Record<string, string>>): (name: stri
 /** The SVG files use ten points for each unit of the room. */
 const SVG_PER_UNIT = 10;
 const OUTLINE_WIDTH = 1.1 * SVG_PER_UNIT;
-const OUTLINE_COLOUR = '#0b0a10';
+export const OUTLINE_COLOUR = '#0b0a10';
 /** Empty space around each part, for the outline and smooth edges. */
 const MARGIN = OUTLINE_WIDTH + 4;
 
@@ -44,6 +50,7 @@ export interface CharacterImages extends Record<BodyPart, PartImage> {
   readonly headdress?: PartImage;
   readonly hands: Readonly<Record<HandShape, PartImage>>;
   readonly faces: Readonly<Record<Face, PartImage>>;
+  readonly smear: SmearColours;
 }
 
 async function draw(svg: string, width: number, height: number): Promise<Texture> {
@@ -103,7 +110,9 @@ export async function loadCharacter(
     );
     return Object.fromEntries(await Promise.all(entries)) as Record<K, PartImage>;
   };
-  const { hands, faces, ornament, headdress, ...body } = art;
+  const { hands, faces, ornament, headdress, smear, ...body } = art;
+  const recolour = ([light, dark]: readonly [string, string]) =>
+    [colours[light] ?? light, colours[dark] ?? dark] as const;
   const [bodyImages, handImages, faceImages, ornamentImage, headdressImage] = await Promise.all([
     loadAll<BodyPart>(body),
     loadAll(hands),
@@ -117,5 +126,6 @@ export async function loadCharacter(
     ...headdressImage,
     hands: handImages,
     faces: faceImages,
+    smear: { fist: recolour(smear.fist), foot: recolour(smear.foot) },
   };
 }

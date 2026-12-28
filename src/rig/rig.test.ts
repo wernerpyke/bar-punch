@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { poses } from '../characters/donnie/poses';
 import { skeleton } from '../characters/donnie/skeleton';
+import { skeleton as postman } from '../characters/postman/skeleton';
+import { RELAXED } from './elastic';
 import { solveLimb } from './ik';
 import { distance, multiply, type Point, transform } from './matrix';
 import { type Move, mixPose, type Pose, sampleMove } from './pose';
@@ -123,6 +125,27 @@ describe('applying a pose', () => {
     expect(place(true)).toBeGreaterThan(0);
     const bag = { ...skeleton, ornament: { joint: skeleton.neck, nearSide: true } };
     expect(drawOrder(bag, poses.idle)).toContainEqual(['ornament']);
+  });
+
+  it('bends the face, the hat and the torso, but only when the pose says so', () => {
+    const { cheek, neck } = postman;
+    const belly = { x: 5, y: neck.y / 2 };
+    const bent = { ...poses.idle, elastic: { ...RELAXED, dent: 1, fold: 1 } };
+    const [plain, hit] = [applyPose(postman, poses.idle).bends, applyPose(postman, bent).bends];
+    expect(plain.head?.(cheek)).toEqual(cheek);
+    expect(plain.torso?.(belly)).toEqual(belly);
+    expect(hit.head?.(cheek).x).toBeLessThan(cheek.x - 3);
+    expect(hit.torso?.(belly).x).toBeLessThan(belly.x - 3);
+    // The same place on the head, as the hat and as the head.
+    const hat = postman.headdress?.joint ?? { x: 0, y: 0 };
+    const onHat = hit.headdress?.({ x: cheek.x - hat.x, y: cheek.y - hat.y });
+    expect((onHat?.x ?? 0) + hat.x).toBeCloseTo(hit.head?.(cheek).x ?? 0);
+  });
+
+  it('keeps the far sleeve behind the body when the far fist is in front', () => {
+    const order = drawOrder(skeleton, { ...poses.idle, farArmInFront: true }).flat();
+    expect(order.indexOf('farUpperArm')).toBeLessThan(order.indexOf('torso'));
+    expect(order.indexOf('farForearm')).toBeGreaterThan(order.indexOf('head'));
   });
 
   it('carries the ornament away from its joint', () => {

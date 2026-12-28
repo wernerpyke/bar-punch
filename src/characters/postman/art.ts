@@ -15,6 +15,7 @@ export const art: CharacterArt = {
   forearm: part('forearm'),
   thigh: part('thigh'),
   shin: part('shin'),
+  smear: { fist: ['#e8b48c', '#c98a66'], foot: ['#2a69a8', '#1c4b7d'] },
   hands: { fist: part('fist'), palm: part('palm') },
   faces: {
     neutral: part('face-neutral'),
@@ -22,4 +23,23 @@ export const art: CharacterArt = {
     hurt: part('face-hurt'),
     knockedOut: part('face-knocked-out'),
   },
+};
+
+/** A dark green uniform for the right side. Keys are the colours in the files. */
+export const opponentColours: Readonly<Record<string, string>> = {
+  // Shirt
+  '#62a3e6': '#3d7a4c',
+  '#437fc4': '#2a5a38',
+  '#8dc0f2': '#5c9a69',
+  // Trousers
+  '#2a69a8': '#23513a',
+  '#1c4b7d': '#173827',
+  // Cap
+  '#1f6fb8': '#245c3a',
+  '#154d85': '#163f27',
+  '#3f92da': '#3b7d53',
+  // Bag and its strap
+  '#122848': '#0f2618',
+  '#1b3a68': '#173a26',
+  '#2a5290': '#2c6644',
 };

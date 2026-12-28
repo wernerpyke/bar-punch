@@ -55,7 +55,8 @@ export class Scene {
       this.reactions.set(start, 'parry');
       this.counter(attacker, defender, start + length, intent);
     } else {
-      const reaction = { hit: zone, blocked: 'block', knockout: 'knockout' } as const;
+      const knockout = zone === 'hitHead' ? 'knockoutHead' : 'knockoutBody';
+      const reaction = { hit: zone, blocked: 'block', knockout } as const;
       this.reactions.set(attack.tick, reaction[result]);
     }
   }

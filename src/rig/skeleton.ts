@@ -1,3 +1,4 @@
+import { dented, folded, RELAXED } from './elastic';
 import { type Limb, solveLimb } from './ik';
 import {
   add,
@@ -25,6 +26,8 @@ export interface Skeleton {
   readonly shoulder: Readonly<Record<Side, TurningJoint>>;
   readonly hip: Readonly<Record<Side, TurningJoint>>;
   readonly neck: TurningJoint;
+  /** The front of the face, relative to the neck. A blow dents the head here. */
+  readonly cheek: Point;
   /** Something that hangs from the torso and swings, such as a tie or a bag. */
   readonly ornament?: {
     readonly joint: TurningJoint;
@@ -70,6 +73,8 @@ export interface Rigged {
   /** The parts from back to front. All the outlines of a group are behind all its fills. */
   readonly order: readonly (readonly PartId[])[];
   readonly neck: Point;
+  /** Parts that change their shape in a way that a matrix cannot. In the space of the part. */
+  readonly bends: Partial<Record<PartId, (p: Point) => Point>>;
 }
 
 function turned(joint: TurningJoint, twist: number): Point {
@@ -88,6 +93,9 @@ function deformed(m: Matrix, deform: Deform | undefined): Matrix {
     ty: 0,
   });
 }
+
+/** Longer along y and thinner, or shorter and wider. */
+const longer = (size: number): Deform => ({ scaleX: 1 / size, scaleY: size });
 
 const scaled = (size: number): Deform => ({ scaleX: size, scaleY: size });
 
@@ -118,9 +126,14 @@ export function applyPose(skeleton: Skeleton, pose: Pose, proportions = NORMAL):
   const percent = legLength(skeleton) / 100;
   const pelvis = { x: pose.hips.x * percent, y: pose.hips.y * percent };
   const hips = rotation(pelvis, pose.hips.angle);
-  const torso = rotation(pelvis, pose.lean);
+  const { elastic = RELAXED } = pose;
+  // The neck and shoulders follow the shape of the torso.
+  const torso = deformed(rotation(pelvis, pose.lean), longer(elastic.body));
   const neck = add(transform(torso, turned(skeleton.neck, twist)), pose.head);
-  const head = deformed(rotation(neck, pose.head.angle), scaled(proportions.head));
+  const head = deformed(
+    deformed(rotation(neck, pose.head.angle), scaled(proportions.head)),
+    longer(elastic.head),
+  );
   const joint = transform(torso, turned(skeleton.ornament?.joint ?? skeleton.neck, twist));
   const hanging = add(joint, pose.carry ?? { x: 0, y: 0 });
   const { joint: hat = { x: 0, y: 0 }, hovers = false } = skeleton.headdress ?? {};
@@ -129,36 +142,44 @@ export function applyPose(skeleton: Skeleton, pose: Pose, proportions = NORMAL):
     ? deformed(rotation(add(neck, { x: hat.x * size, y: hat.y * size }), 0), scaled(size))
     : multiply(head, rotation(hat, 0));
 
+  const dent = (p: Point) => dented(p, skeleton.cheek, elastic.dent);
+
   const arm = (side: Side, p: ArmPose) => {
-    const length = proportions.arm * p.stretch;
+    const { arm: extra, fist } = side === 'near' ? elastic : RELAXED;
+    const length = proportions.arm * p.stretch * extra;
     const root = transform(torso, turned(skeleton.shoulder[side], twist));
     const target = wristTarget(skeleton, root, p, length);
     const upper = skeleton.upperArm * length;
     const limb = solveLimb(root, target, upper, skeleton.forearm * length, p.bend);
     const forearmAngle = boneAngle(limb.middle, limb.end);
-    const long = { scaleY: length };
+    const long = { scaleX: 1 / Math.sqrt(extra), scaleY: length };
     return {
       limb,
       upperArm: deformed(rotation(root, boneAngle(root, limb.middle)), long),
       forearm: deformed(rotation(limb.middle, forearmAngle), long),
-      hand: deformed(rotation(limb.end, forearmAngle + p.angle), scaled(proportions.fist)),
+      hand: deformed(
+        deformed(rotation(limb.end, forearmAngle + p.angle), scaled(proportions.fist)),
+        longer(fist),
+      ),
     };
   };
 
   const leg = (side: Side, p: LegPose) => {
     const root = transform(hips, turned(skeleton.hip[side], twist));
+    const extra = side === 'near' ? elastic.leg : 1;
+    const length = p.stretch * extra;
+    const sole = soleTarget(skeleton, side, p);
+    const target = {
+      x: root.x + (sole.x - root.x) * extra,
+      // A longer leg may reach further, but not into the floor.
+      y: Math.min(root.y + (sole.y - root.y) * extra, sole.y),
+    };
     const { thigh, shin } = skeleton;
-    const limb = solveLimb(
-      root,
-      soleTarget(skeleton, side, p),
-      thigh * p.stretch,
-      shin * p.stretch,
-      p.bend,
-    );
+    const limb = solveLimb(root, target, thigh * length, shin * length, p.bend);
     // The shin and shoe are one part. It is sheared, so that the sole keeps its own direction
     // whatever the angle of the shin: a planted foot is always flat on the floor.
     const down = direction(boneAngle(limb.middle, limb.end) + 90);
-    const long = { scaleY: p.stretch };
+    const long = { scaleX: 1 / Math.sqrt(extra), scaleY: length };
     return {
       limb,
       thigh: deformed(rotation(root, boneAngle(root, limb.middle)), long),
@@ -176,7 +197,11 @@ export function applyPose(skeleton: Skeleton, pose: Pose, proportions = NORMAL):
     face: head,
     torso,
     headdress,
-    ornament: rotation(hanging, pose.lean + pose.swing),
+    ornament: deformed(rotation(hanging, pose.lean + pose.swing), {
+      scaleX: elastic.bag,
+      // Only a little taller: a crushed bag also loses air.
+      scaleY: 1 + (1 - elastic.bag) * 0.25,
+    }),
     hips,
     nearUpperArm: nearArm.upperArm,
     nearForearm: nearArm.forearm,
@@ -200,6 +225,16 @@ export function applyPose(skeleton: Skeleton, pose: Pose, proportions = NORMAL):
     pelvis,
     order: drawOrder(skeleton, pose),
     neck,
+    bends: {
+      head: dent,
+      face: dent,
+      torso: (p) => folded(p, -skeleton.neck.y, elastic.fold),
+      // The hat bends with the head, so it uses its place on the head.
+      ...(skeleton.headdress &&
+        !hovers && {
+          headdress: (p: Point) => add(dent(add(p, hat)), { x: -hat.x, y: -hat.y }),
+        }),
+    },
   };
 }
 
@@ -208,7 +243,8 @@ export function placement(position: Point, facing: 1 | -1): Matrix {
   return { a: facing, b: 0, c: 0, d: 1, tx: position.x, ty: position.y };
 }
 
-const FAR_ARM: readonly PartId[] = ['farUpperArm', 'farForearm', 'farHand'];
+const FAR_FIST: readonly PartId[] = ['farForearm', 'farHand'];
+const FAR_ARM: readonly PartId[] = ['farUpperArm', ...FAR_FIST];
 const NEAR_ARM: readonly PartId[] = ['nearUpperArm', 'nearForearm', 'nearHand'];
 const FAR_LEG: readonly PartId[] = ['farThigh', 'farShin'];
 const NEAR_LEG: readonly PartId[] = ['nearThigh', 'nearShin'];
@@ -224,5 +260,8 @@ export function drawOrder(skeleton: Skeleton, pose: Pose): readonly (readonly Pa
     : [[...FAR_LEG, ...NEAR_LEG, ...trunk]];
   // A group of its own has its own outline, so a dark bag stays clear against dark trousers.
   if (bag) body.push(['ornament']);
-  return pose.farArmInFront ? [...body, FAR_ARM, NEAR_ARM] : [FAR_ARM, ...body, NEAR_ARM];
+  // The far shoulder is behind the body, also when the fist is in front of it.
+  return pose.farArmInFront
+    ? [['farUpperArm'], ...body, FAR_FIST, NEAR_ARM]
+    : [FAR_ARM, ...body, NEAR_ARM];
 }

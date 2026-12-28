@@ -4,7 +4,9 @@ import { Controls } from './controls';
 import { loadCharacter } from './render/art';
 import { FighterView } from './render/fighter-view';
 import { type Intent, MovePlayer, type Reaction } from './rig/move-player';
+import { rigid } from './rig/pose';
 import { applyPose, legLength, NORMAL, type Proportions, placement } from './rig/skeleton';
+import { smearOf } from './rig/smear';
 import { type Fighter, fighters } from './spike/fighters';
 import { Panel } from './spike/panel';
 import { SCENE_LENGTH, Scene, STILL } from './spike/scene';
@@ -122,12 +124,15 @@ async function start(): Promise<void> {
     if (opponentView) {
       opponentView.container.zIndex = opponent.priority > player.priority ? 3 : 1;
     }
-    for (const [view, skeleton, { pose }, x, facing] of [
+    const elastic = panel?.elastic ?? true;
+    for (const [view, skeleton, mover, x, facing] of [
       [playerViews.get(fighter), fighter.skeleton, player, playerX, 1],
       [opponentView, rival.skeleton, opponent, opponentX, -1],
     ] as const) {
+      const pose = elastic ? mover.pose : rigid(mover.pose);
+      const smear = elastic ? smearOf(skeleton, mover.moves[mover.move], mover.moveTick) : null;
       const rigged = applyPose(skeleton, pose, proportions);
-      view?.update(pose, rigged, placement({ x, y: FLOOR }, facing));
+      view?.update(pose, rigged, placement({ x, y: FLOOR }, facing), smear);
     }
   };
 
