@@ -1,14 +1,25 @@
 # Plan: visual spike
 
-Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4.1, 4A, 4B, 4.2, 4.3 and 5.1 are built. The user now looks at the reactions and scenes.** Steps 5.2 and 5.3 follow. Still open: see "Start here".
+Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4 (all parts) and 5.1 are built and committed (5.1 is `d0d8143`).** Step 5.2 is next, then 5.3. Still open: see "Start here".
 
 ## Start here (next session)
 
-1. Read "Findings from steps 1 to 3", below step 3, and step 4. Then do step 5.2.
-2. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
-3. The screenshot script was temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Step 8 decides the permanent tool.
+1. Read "Findings from steps 1 to 3", below step 3, then the findings in step 4 and step 5, and `CHARACTERS.md`.
+2. Ask the user the open questions below. Then do step 5.2: see "Starting points for 5.2" at the end of step 5.
+3. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
+4. The screenshot scripts were temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Open `/?panel`, set the lists, press "Step" to reach a tick, and photograph `#stage`. A scene starts on a beat. Step 8 decides the permanent tool.
+5. The user may already have the game running on port 5173. Use that server, and do not stop it.
+
+Questions for the user:
+- **Should Donnie get one attack that reaches the head?** Now all his attacks land on the body, so his fist can never dent a face. Suggestion: raise his retreat punch, which is already his highest. This matters for the head dent in 5.2.
+- **Should the postman get other colours on the right side?** Two postmen look the same now. Donnie has a red shirt there (`rightColours` in `src/spike/fighters.ts`). Suggestion: a green uniform.
+- **How do 5.1 and the larger bag look at full speed?** The user has approved the commit, but has not commented on the speed, or on the bag that grows suddenly in the block. Claude checked still pictures only.
 
 Open points:
+- **For the combat brief** (`brief/COMBAT.md`):
+  - Does the height of an attack matter, for example for blocking? The postman now attacks low, middle and high. Today this is only visual.
+  - Retreat attacks do not reach an opponent who stands still. The fighters come no closer than 42 units, and these attacks need 25 to 36 (Donnie's retreat kick against Donnie: 44). They work if the opponent moves in.
+  - Is a direction that is pressed just after the attack button still accepted? Now it is ignored.
 - **Phone size:** the user tested in Chrome with an iPhone 16 emulator, and it looked the same as desktop Chrome. The real iPhone 16e in Safari is not checked. `/?measure` shows the sizes. At an estimated 390 by 663, the stage gets 390 points and the controls 221.
 - **Donnie's origin** (question 1 below) is settled for the spike: the user decided on 2026-12-27 that our version is far enough from the original. Ask again before a public release. Every push still needs the user's OK.
 
@@ -257,6 +268,16 @@ Findings from 5.1:
 - **Head or body** depends on the height of the attack against the neck. This is only a choice for the picture. Donnie's attacks all land on the body. Only the postman's punch, kick, retreat punch and retreat kick reach Donnie's head. The low sweep also shows the body reaction, because there is no reaction for a leg.
 - **The scenes place the fighters so that the attack lands.** Retreat attacks then start closer than the 42 units that the free movement allows.
 - `src/spike/scene.ts` sends reactions to `MovePlayer.step`. The fight rules will do the same later.
+- **A counter must be tested, not only looked at.** The first version of the parry looked right in the pictures, but 15 of 24 counters did not reach. `src/spike/scene.test.ts` now plays every pair, attack and result.
+- The test panel has "Left Character" and "Right Character", "Attacker" and "Result".
+
+Starting points for 5.2:
+- **Already there:** `Pose.deform` (scale and skew for each part), `stretch` for each limb, `Move.swing` for a late tie or bag, and the hit tick in `Move.contact`.
+- **Stretch in use now:** Donnie's kick 1.4, the postman's retreat attacks 1.35 (his reach advantage, see 4.3), and his bag 1.5 in the block. The switch must turn off the new deformation, but not these, because the attacks would no longer reach. Check this with the user.
+- **To make:** the smear between ticks 10 and 12 of a punch, the head dent (a mesh in PixiJS, for example `MeshPlane`, for the fill, the outline and the face together), the body squash, and the late tie.
+- The postman's cap is a separate part, so it must follow a dented head.
+- The limits and rules are in `RESEARCH-GRAPHICS.md`, section 3.
+- Use the "Hit" scenes to judge it. The postman against Donnie shows the head, and Donnie against anyone shows the body.
 
 ### 6. The bar
 - A room of 240 by 180 units in three layers: back wall, counter and stools, floor. Rough polygons.
