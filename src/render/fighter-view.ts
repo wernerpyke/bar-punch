@@ -6,11 +6,15 @@ import {
   Sprite,
   type Texture,
 } from 'pixi.js';
+import type { Shape } from '../rig/effects';
 import { type Matrix, multiply, type Point, transform } from '../rig/matrix';
 import type { PartId, Pose } from '../rig/pose';
 import type { Rigged } from '../rig/skeleton';
 import type { Smear } from '../rig/smear';
 import { type CharacterImages, OUTLINE_COLOUR, type PartImage } from './art';
+import { drawEffects } from './effects';
+
+const HAT: readonly PartId[] = ['headdress'];
 
 /** Darkens the limbs on the far side of the body. */
 const FAR_TINT = 0xd2c6cc;
@@ -69,6 +73,15 @@ const STREAKS = [
   ],
 ] as const;
 
+/** Everything that is not a part of the body. */
+export interface Extras {
+  readonly smear: Smear | null;
+  readonly effects: readonly Shape[];
+  /** The place of a hat that has left the head. */
+  readonly hat: Matrix | null;
+}
+const NOTHING: Extras = { smear: null, effects: [], hat: null };
+
 interface PartSprites {
   readonly fill: Sprite;
   readonly outline: Sprite;
@@ -105,18 +118,25 @@ export class FighterView {
   private readonly sprites = new Map<PartId, PartSprites>();
   private readonly bendy = new Map<string, BendyImage>();
   private readonly trace = new Graphics();
+  private readonly bursts = new Graphics();
+  private readonly effects = new Graphics();
   private readonly images: CharacterImages;
 
   constructor(images: CharacterImages) {
     this.images = images;
     this.container.sortableChildren = true;
-    this.container.addChild(this.trace);
+    this.container.addChild(this.trace, this.bursts, this.effects);
   }
 
-  update(pose: Pose, rigged: Rigged, place: Matrix, smear: Smear | null = null): void {
+  update(pose: Pose, rigged: Rigged, place: Matrix, extras = NOTHING): void {
+    const { smear, effects, hat } = extras;
+    // A lost hat is in front of everything, with its own outline.
+    const order = hat
+      ? [...rigged.order.map((group) => group.filter((id) => id !== 'headdress')), HAT]
+      : rigged.order;
     let depth = 0;
     this.trace.clear();
-    for (const group of rigged.order) {
+    for (const group of order) {
       if (smear && group.includes(smear.limb === 'fist' ? 'nearHand' : 'nearShin')) {
         this.drawSmear(smear, place);
         this.trace.zIndex = depth++;
@@ -127,10 +147,11 @@ export class FighterView {
           if (layer === 'outline' && id === 'face') continue;
           const image = imageOf(this.images, id, pose);
           if (!image) continue;
-          const bend = rigged.bends[id];
+          const lost = id === 'headdress' ? hat : null;
+          const bend = lost ? (p: Point) => p : rigged.bends[id];
           if (bend) {
             const { mesh } = this.bend(id, layer, image, bend);
-            const m = multiply(place, rigged.parts[id]);
+            const m = multiply(place, lost ?? rigged.parts[id]);
             mesh.setFromMatrix(new PixiMatrix(m.a, m.b, m.c, m.d, m.tx, m.ty));
             mesh.zIndex = depth++;
             continue;
@@ -145,6 +166,20 @@ export class FighterView {
         }
       }
     }
+    this.effects.clear();
+    this.effects.zIndex = depth;
+    drawEffects(
+      this.effects,
+      effects.filter(({ behind }) => !behind),
+      place,
+    );
+    this.bursts.clear();
+    this.bursts.zIndex = -1;
+    drawEffects(
+      this.bursts,
+      effects.filter(({ behind }) => behind),
+      place,
+    );
   }
 
   private bend(

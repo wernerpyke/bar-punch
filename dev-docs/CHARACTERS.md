@@ -9,6 +9,7 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 | The rig, `src/rig/` | Bone lengths and joints, `skeleton.ts` |
 | Foot pattern of the walk, `src/characters/shared/walk.ts` | Body parts, `parts/*.svg` and `art.ts` |
 | Stretch, squash and dents, `src/characters/shared/elastic.ts` and `reactions.ts` | The cheek (`skeleton.ts`), where a blow dents the head, and the smear colours (`art.ts`) |
+| Sweat, spit, stars and a tooth, `src/characters/shared/effects.ts` | Nothing. They use the cheek, neck and hat of the skeleton. A hat flies off in a knockout, unless it hovers |
 | Block, parry, hits and knockout, `src/characters/shared/reactions.ts` | How far a hit pushes him, how high he lies, and if he likes, his own block |
 | Order and timing of the kick, `src/characters/shared/kick.ts` | Guard, walk style, punches and kick poses, `moves.ts` |
 

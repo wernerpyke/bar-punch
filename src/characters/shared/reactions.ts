@@ -1,6 +1,8 @@
+import type { Effect } from '../../rig/effects';
 import type { Elastic, ElasticTrack } from '../../rig/elastic';
 import type { Reaction } from '../../rig/move-player';
 import { type ArmPose, type LegPose, type Move, mixPose, type Pose } from '../../rig/pose';
+import { bodyEffects, bodyKnockoutEffects, headEffects, headKnockoutEffects } from './effects';
 import { arm, leg, type Pair } from './walk';
 
 export interface ReactionStyle {
@@ -214,7 +216,7 @@ export function reactions(
     farLeg: leg(-112 + 25, -kick),
   });
 
-  const knockout = (blow: Partial<Elastic>): Move => ({
+  const knockout = (blow: Partial<Elastic>, effects: readonly Effect[]): Move => ({
     keys: [
       { tick: 0, pose: struck, ease: 'hold' },
       { tick: 5, pose: struck, ease: 'out' },
@@ -226,6 +228,8 @@ export function reactions(
     length: 34,
     loop: false,
     stays: true,
+    losesHat: 2,
+    effects,
     // Long in the air. On the floor he is flat for a moment: longer and thinner.
     elastic: [
       [0, blow],
@@ -242,8 +246,8 @@ export function reactions(
   });
 
   return {
-    hitHead: hit(hitHead, 34, dentedFace),
-    hitBody: hit(hitBody, 36, foldedBody),
+    hitHead: { ...hit(hitHead, 34, dentedFace), effects: headEffects },
+    hitBody: { ...hit(hitBody, 36, foldedBody), effects: bodyEffects },
     block: {
       keys: [
         { tick: 0, pose: blockJolt, ease: 'linear' },
@@ -278,7 +282,7 @@ export function reactions(
       loop: false,
       contact: { tick: 4, limb: 'palm' },
     },
-    knockoutHead: knockout({ dent: 1, head: 0.92 }),
-    knockoutBody: knockout({ fold: 1, body: 0.86, head: 1.08 }),
+    knockoutHead: knockout({ dent: 1, head: 0.92 }, headKnockoutEffects),
+    knockoutBody: knockout({ fold: 1, body: 0.86, head: 1.08 }, bodyKnockoutEffects),
   };
 }

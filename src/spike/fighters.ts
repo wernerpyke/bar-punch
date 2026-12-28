@@ -15,7 +15,8 @@ export interface Fighter {
   readonly moves: MoveSet;
   /** Other colours for the right side, so that two of the same fighter look different. */
   readonly rightColours?: Readonly<Record<string, string>>;
-  /** How far the head, the body and a block come forward, and the height of the neck. */
+  /** How far the head, the body and a block come forward, and the height
+   * from which a blow counts as a hit in the head. */
   readonly front: Readonly<Record<'hitHead' | 'hitBody' | 'block' | 'neck', number>>;
 }
 
@@ -35,6 +36,6 @@ export const fighters: readonly [Fighter, ...Fighter[]] = [
     art: postmanArt,
     moves: postmanMoves,
     rightColours: postmanRight,
-    front: { hitHead: 11, hitBody: 8, block: 14, neck: 39.5 },
+    front: { hitHead: 11, hitBody: 8, block: 14, neck: 36.5 },
   },
 ];

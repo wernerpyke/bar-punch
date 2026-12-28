@@ -3,6 +3,9 @@ import { BeatClock, TICKS_PER_SECOND } from './clock';
 import { Controls } from './controls';
 import { loadCharacter } from './render/art';
 import { FighterView } from './render/fighter-view';
+import { contactPoint } from './rig/contact';
+import { effectsOf, lostHat } from './rig/effects';
+import type { Point } from './rig/matrix';
 import { type Intent, MovePlayer, type Reaction } from './rig/move-player';
 import { rigid } from './rig/pose';
 import { applyPose, legLength, NORMAL, type Proportions, placement } from './rig/skeleton';
@@ -76,6 +79,7 @@ async function start(): Promise<void> {
   let playerX = START_X;
   let opponentX = OPPONENT_X;
   let scene: { readonly script: Scene; readonly leftAttacks: boolean; tick: number } | null = null;
+  let blow: Point | null = null;
   let proportions: Proportions = NORMAL;
 
   const reset = () => {
@@ -90,6 +94,14 @@ async function start(): Promise<void> {
   };
   const moveOpponent = (intent: Intent, reaction: Reaction | null = null) => {
     opponentX -= (opponent.step(intent, reaction) * legLength(rival.skeleton)) / 100;
+  };
+  /** Where the attack lands, relative to the other fighter. They face each other. */
+  const landing = ({ moves, move }: MovePlayer, { skeleton }: Fighter): Point | null => {
+    const { contact, travel = 0, length } = moves[move];
+    if (!contact) return null;
+    const { x, y } = contactPoint(skeleton, moves[move], contact);
+    const walked = (((travel * contact.tick) / length) * legLength(skeleton)) / 100;
+    return { x: opponentX - playerX - (x - walked), y };
   };
   const tick = (input: Intent) => {
     const beat = Math.floor(clock.beat);
@@ -117,6 +129,8 @@ async function start(): Promise<void> {
     const [left, right] = scene?.leftAttacks ? [attacker, defender] : [defender, attacker];
     movePlayer(left?.intent ?? STILL, left?.reaction);
     moveOpponent(right?.intent ?? STILL, right?.reaction);
+    if (right?.reaction) blow = landing(player, fighter);
+    else if (left?.reaction) blow = landing(opponent, rival);
   };
   const draw = () => {
     const opponentView = opponentViews.get(rival);
@@ -130,9 +144,14 @@ async function start(): Promise<void> {
       [opponentView, rival.skeleton, opponent, opponentX, -1],
     ] as const) {
       const pose = elastic ? mover.pose : rigid(mover.pose);
-      const smear = elastic ? smearOf(skeleton, mover.moves[mover.move], mover.moveTick) : null;
+      const [move, time] = [mover.moves[mover.move], mover.moveTick];
+      const extras = {
+        smear: elastic ? smearOf(skeleton, move, time) : null,
+        effects: effectsOf(skeleton, move, time, blow),
+        hat: lostHat(skeleton, move, time),
+      };
       const rigged = applyPose(skeleton, pose, proportions);
-      view?.update(pose, rigged, placement({ x, y: FLOOR }, facing), smear);
+      view?.update(pose, rigged, placement({ x, y: FLOOR }, facing), extras);
     }
   };
 

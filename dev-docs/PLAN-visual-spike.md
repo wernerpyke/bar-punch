@@ -1,11 +1,11 @@
 # Plan: visual spike
 
-Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4 (all parts), 5.1 and 5.2 are built.** The user has approved 5.2. Step 5.3 is next. Still open: see "Start here".
+Date: 2026-12-27. Status: approved. **Steps 1 to 5 are built, and the user has accepted them.** Step 6 (the bar) is next. Still open: see "Start here".
 
 ## Start here (next session)
 
 1. Read "Findings from steps 1 to 3", below step 3, then the findings in step 4 and step 5, and `CHARACTERS.md`.
-2. Do step 5.3.
+2. Do step 6: see "Starting points for step 6" there. It ends with a test on the real iPhone, so stop for the user.
 3. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
 4. The screenshot scripts were temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Open `/?panel`, set the lists, press "Step" to reach a tick, and photograph `#stage`. A scene starts on a beat. Step 8 decides the permanent tool.
 5. The user may already have the game running on port 5173. Use that server, and do not stop it.
@@ -254,7 +254,7 @@ Step 5 is built in three parts:
 |---|---|---|
 | 5.1 | Contact points, reactions, scripted scenes | Built |
 | 5.2 | Stretch, squash, smear, head dent, body squash, late tie, the switch | Built |
-| 5.3 | Sweat, spit, stars, flying tooth, flying cap | Next |
+| 5.3 | Sweat, spit, stars, flying tooth, flying cap | Built |
 
 Findings from 5.1:
 - **All reactions are shared** (`src/characters/shared/reactions.ts`). The poses work on both bodies. Each character sets only the push of a hit, the height when lying, and his own block if he has one.
@@ -284,11 +284,29 @@ Findings from 5.2:
 - **The switch ("Deformation") does not remove** the stretch that attacks need for their reach (Donnie's kicks 1.4, the postman's retreat attacks 1.35), the larger bag in the block, or the late tie.
 - A planted leg must not change its length, or the foot slides. The kick track starts after the foot is up.
 
+Findings from 5.3:
+- **Every path depends only on the tick** (`src/rig/effects.ts`): a throw, up to two bounces, then rest. No physics engine and no chance (`adr-t2`).
+- **The effects belong to the reaction of the fighter who is hit** (`effects` in the move). So one event starts the pose, the dent and the effects together.
+- **The burst is at the contact point of the attack,** for example at the shin for the low sweep. It is behind a head, or it hides the dented face, and in front of a body.
+- **The tooth needs a blow to the head.** The cap flies off in every knockout. Both land between the fighters, so that they stay on the stage.
+- What has left the body stays in place in the room when the body moves on.
+- A blow to the postman now counts as a head hit from 36.5 units, his chin. It was 39.5.
+- The "Deformation" switch does not turn off the effects.
+- The user finds 5.3 "good enough for now" (2026-12-28). Two questions were not answered in detail, so look at them on the phone: is it too busy, and are the drops and the tooth large enough?
+
 ### 6. The bar
 - A room of 240 by 180 units in three layers: back wall, counter and stools, floor. Rough polygons.
 - Mucky fishing-village dive with a pirate feel: lanterns, nets, barrels, bottles, a porthole, a stuffed fish.
 - The camera follows the midpoint and stops at the walls. The layers move at different speeds. Lanterns or floor pulse softly with the beat (10.3).
 - **Stop 2: test on the iPhone 16e** with the questions below.
+
+Starting points for step 6:
+- **The room now** is a plain wall and floor in `src/main.ts`: `VIEW` 180 units, `FLOOR` 150, `EDGE` 25. The fighters stay between fixed positions, and there is no camera.
+- **Layers in `world`:** floor 0, right fighter 1 (3 when he attacks or parries), left fighter 2. The room goes below 0, and anything in front of the fighters above 3.
+- **The camera** needs the wider room of 240 units. The scenes place the fighters around the middle of the view, so they must follow the camera.
+- **Colours:** the fighters are blue, red, white and dark green, and the burst is yellow. Keep the room dark and brown behind them, so that dark green and navy stay clear.
+- **Phone performance is not measured yet.** The heads and torsos are meshes, and the smears and effects are drawn again in each frame. The test panel shows the frame time.
+- **Never checked on a real phone:** everything in steps 4 and 5.
 
 ### 7. Finish
 - Record the results: update `RESEARCH-GRAPHICS.md`, `brief/VISUALS.md` and `CLAUDE.md`, and add decision records.

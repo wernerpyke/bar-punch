@@ -1,3 +1,4 @@
+import type { Effect } from './effects';
 import { type Elastic, type ElasticTrack, mixElastic, sampleElastic } from './elastic';
 import type { Bend } from './ik';
 import type { Point } from './matrix';
@@ -118,6 +119,9 @@ export interface Move {
   readonly swing?: readonly [SwingKey, ...SwingKey[]];
   readonly contact?: Contact;
   readonly elastic?: ElasticTrack;
+  readonly effects?: readonly Effect[];
+  /** The tick at which a hat flies off. */
+  readonly losesHat?: number;
   /** Draws a trace from the limb at the first tick, from the second tick until the contact. */
   readonly smear?: readonly [windup: number, start: number];
   /** Keeps its last pose for good, for a knockout. It cannot have `travel`. */
