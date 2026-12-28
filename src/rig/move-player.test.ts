@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { kick } from '../characters/donnie/moves';
-import { poses } from '../characters/donnie/poses';
 import { skeleton } from '../characters/donnie/skeleton';
 import { BeatClock } from '../clock';
 import { moveSets } from '../spike/move-sets';
-import { transform } from './matrix';
+import { distance, transform } from './matrix';
 import { type Intent, MovePlayer } from './move-player';
-import { sampleMove } from './pose';
+import { type Move, type Pose, sampleMove } from './pose';
 import { applyPose } from './skeleton';
 
 const STILL: Intent = { direction: 0, attack: null };
 const FORWARD: Intent = { direction: 1, attack: null };
 const KICK: Intent = { direction: 0, attack: 'kick' };
 
+const { moves } = moveSets[0];
+
 function game(bpm = 120) {
   const clock = new BeatClock(bpm);
-  const player = new MovePlayer(moveSets[0].moves, clock);
+  const player = new MovePlayer(moves, clock);
   /** Plays some ticks and returns the distance walked. */
   const run = (ticks: number, intent = STILL) => {
     let distance = 0;
@@ -33,9 +33,9 @@ describe('playing moves', () => {
     const { player, run } = game();
     run(1, KICK);
     run(15);
-    expect(player.pose).not.toEqual(poses.kickHit);
+    expect(player.pose).not.toEqual(sampleMove(moves.kick, 16));
     run(1);
-    expect(player.pose).toEqual(poses.kickHit);
+    expect(player.pose).toEqual(sampleMove(moves.kick, 16));
   });
 
   it('plays an attack to its end, then returns to idle', () => {
@@ -49,17 +49,18 @@ describe('playing moves', () => {
 
   it('does not jump when a move starts', () => {
     const { player, run } = game();
-    run(40, FORWARD);
-    const before = player.pose;
+    run(31, FORWARD);
+    const before = player.pose.nearArm;
     run(1);
     expect(player.move).toBe('idle');
-    expect(Math.abs(before.lean)).toBeGreaterThan(2);
-    expect(Math.abs(player.pose.lean - before.lean)).toBeLessThan(Math.abs(before.lean) / 2);
+    const target = sampleMove(moves.idle, player.moveTick).nearArm;
+    expect(distance(before, target)).toBeGreaterThan(5);
+    expect(distance(before, player.pose.nearArm)).toBeLessThan(distance(before, target) / 2);
   });
 
   it('walks the same distance in a beat at every tempo', () => {
-    expect(game(120).run(60, FORWARD)).toBeCloseTo(24);
-    expect(game(180).run(40, FORWARD)).toBeCloseTo(24);
+    expect(game(120).run(60, FORWARD)).toBeCloseTo(moves.walkForward.travel ?? 0);
+    expect(game(180).run(40, FORWARD)).toBeCloseTo(moves.walkForward.travel ?? 0);
   });
 
   it('keeps looping moves on the beat, whenever they start', () => {
@@ -72,24 +73,70 @@ describe('playing moves', () => {
   });
 });
 
-describe("Donnie's kick", () => {
-  const ticks = Array.from({ length: kick.length + 1 }, (_, tick) => tick);
+const all = moveSets.flatMap(({ name, moves }) =>
+  Object.entries<Move>(moves).map(([move, data]) => [`${name}, ${move}`, data] as const),
+);
+const walks = all.filter(([, move]) => move.travel);
+const attacks = all.filter(([, move]) => !move.loop);
 
-  it('stands still on the far foot', () => {
-    for (const tick of ticks) {
-      expect(sampleMove(kick, tick).farLeg, `tick ${tick}`).toMatchObject({ x: 12, y: 0 });
+/** Every half tick of a move. */
+const samples = (move: Move) =>
+  Array.from({ length: move.length * 2 + 1 }, (_, i) => ({
+    tick: i / 2,
+    pose: sampleMove(move, i / 2),
+  }));
+
+const HEEL = -6.6;
+const TOE = 9.9;
+const shoe = (pose: Pose, side: 'near' | 'far', x: number) =>
+  transform(applyPose(skeleton, pose).parts[`${side}Shin`], { x, y: skeleton.shin });
+
+describe('every move', () => {
+  it.each(all)('keeps both shoes above the floor: %s', (_, move) => {
+    for (const { tick, pose } of samples(move)) {
+      for (const side of ['near', 'far'] as const) {
+        for (const x of [HEEL, TOE]) {
+          expect(shoe(pose, side, x).y, `${side} shoe, tick ${tick}`).toBeLessThan(0.5);
+        }
+      }
     }
   });
 
-  it('keeps both shoes above the floor', () => {
-    for (const tick of ticks) {
-      const { parts } = applyPose(skeleton, sampleMove(kick, tick));
-      for (const id of ['nearShin', 'farShin'] as const) {
-        for (const x of [-6.6, 9.9]) {
-          const { y } = transform(parts[id], { x, y: skeleton.shin });
-          expect(y, `${id}, tick ${tick}`).toBeLessThan(0.5);
-        }
+  it.each(all)('has every hand and foot within reach: %s', (_, move) => {
+    for (const { tick, pose } of samples(move)) {
+      const { arms, legs } = applyPose(skeleton, pose);
+      for (const side of ['near', 'far'] as const) {
+        const { x, y, stretch } = pose[`${side}Arm`];
+        const { root, end } = arms[side];
+        const hand = { x: root.x + x * stretch, y: root.y + y * stretch };
+        expect(distance(end, hand), `${side} hand, tick ${tick}`).toBeLessThan(0.1);
+        const foot = distance(legs[side].end, pose[`${side}Leg`]);
+        expect(foot, `${side} foot, tick ${tick}`).toBeLessThan(0.1);
       }
+    }
+  });
+
+  it.each(attacks)('stands still on the far foot: %s', (_, move) => {
+    const { x } = sampleMove(move, 0).farLeg;
+    for (const { tick, pose } of samples(move)) {
+      expect(pose.farLeg, `tick ${tick}`).toMatchObject({ x, y: 0 });
+    }
+  });
+
+  it.each(walks)('always has a toe that stays in place on the floor: %s', (_, move) => {
+    // Blending in a straight line moves the toe slightly while the heel turns up.
+    const speed = (move.travel ?? 0) / move.length;
+    const list = samples(move);
+    for (const [i, { tick, pose }] of list.entries()) {
+      const next = list[i + 1];
+      if (!next) break;
+      const slides = (['near', 'far'] as const).map((side) => {
+        const a = shoe(pose, side, TOE);
+        const b = shoe(next.pose, side, TOE);
+        if (Math.min(a.y, b.y) < -0.5) return Number.POSITIVE_INFINITY;
+        return Math.abs(b.x - a.x + speed * (next.tick - tick));
+      });
+      expect(Math.min(...slides), `tick ${tick}`).toBeLessThan(0.1);
     }
   });
 });

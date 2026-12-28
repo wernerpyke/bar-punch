@@ -1,10 +1,10 @@
 # Plan: visual spike
 
-Date: 2026-12-27. Status: approved. **Steps 1 to 3 and 4.1 are built. Step 4A is next.** Still open: see "Start here".
+Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4.1 and 4A are built. Step 4B is next.** Still open: see "Start here".
 
 ## Start here (next session)
 
-1. Read "Findings from steps 1 to 3", below step 3, and step 4. Then do step 4A.
+1. Read "Findings from steps 1 to 3", below step 3, and step 4. Then do step 4B.
 2. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
 3. The screenshot script was temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Step 8 decides the permanent tool.
 
@@ -150,7 +150,6 @@ Each step can be run and looked at. **Stop** means that the user looks before wo
 - Beat clock with a tempo slider, move playback, and the touch buttons.
 - Test panel: choose a move, choose a set of moves, slow motion, single step, proportion sliders.
 - The kick. Donnie has no kick frames, so it would be almost the same in 4A and 4B. It is built once, from `Kick_Still`.
-- Idle, walk and punch are placeholders from the step 3 poses, until 4A.
 
 Findings from 4.1:
 - **The kick moves the body over the front foot.** The step 3 poses would have made the standing foot slide by 12 units. Now that foot stays still, so the kick reaches about 11 units further. A test checks this.
@@ -161,6 +160,14 @@ Findings from 4.1:
 **4A. Example only**
 - Idle (with the bob), walk forward, walk back and punch, from `Example_Character_Assembled` only: `Idle`, `Forward`, `Backward`, `Punch_Still`.
 - Make new key poses. Do not start from the step 3 poses, because they used Donnie's frames. 4A comes before 4B for the same reason.
+
+Findings from 4A (`src/spike/example-only.ts`):
+- **What transfers directly:** hand positions as a part of the arm length, the order of the foot movements, the lean, and the body moving over the front foot in the punch.
+- **What does not transfer:** the distance between the feet. Donnie's shoes are almost as long as his legs, so his feet must be further apart.
+- **The bob is mostly in the arms:** the fists rise about 5 units while the body drops 1.5. It is lowest exactly on the beat.
+- **Weak points to compare with 4B:** the punch windup is hard to see, because it is close to the guard. The walk has no guard: the fists swing at the hips. In the punch, the raised shoulder covers part of the large face.
+- The example gives no timing. The ticks are our own.
+- The tests now check every move of every set: reach, floor and sliding feet. 4B is covered as soon as it is in `src/spike/move-sets.ts`.
 
 **4B. Combined**
 - The same four moves. `donnie` gives the style, stance, timing and smear. The example gives the body movement: foot lift, weight shift, shoulder turn and back leg.

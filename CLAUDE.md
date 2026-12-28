@@ -12,7 +12,7 @@ Do not invent mechanics. Where the brief is silent, ask.
 
 ## Current state and next steps
 
-Status (2026-12-28): initial research is done. The user is filling in the brief, in `dev-docs/brief/`, one file at a time. **Visuals come first:** a spike for the look and the character animation is in progress. Its plan is `dev-docs/PLAN-visual-spike.md`. Steps 1 to 3 (project setup, rig, Donnie standing still) and 4.1 (beat clock, move playback, test panel, kick) are built. Step 4A is next: idle, walk and punch from the assembled example only. Start with "Start here" in the plan. `docs/README.md` has the commands. Update this section as the project moves on.
+Status (2026-12-28): initial research is done. The user is filling in the brief, in `dev-docs/brief/`, one file at a time. **Visuals come first:** a spike for the look and the character animation is in progress. Its plan is `dev-docs/PLAN-visual-spike.md`. Steps 1 to 3 (project setup, rig, Donnie standing still), 4.1 (beat clock, move playback, test panel, kick) and 4A (idle, walk and punch from the assembled example only) are built. Step 4B is next: the same moves, with the `donnie` sprites as a second reference. Then the user compares the two. Start with "Start here" in the plan. `docs/README.md` has the commands. Update this section as the project moves on.
 
 Read in this order:
 1. `dev-docs/brief/README.md`: the index of the user's design. Where it differs from the research or this file, the brief wins.
