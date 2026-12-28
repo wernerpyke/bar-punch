@@ -1,10 +1,10 @@
 # Plan: visual spike
 
-Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4.1 and 4A are built. Step 4B is next.** Still open: see "Start here".
+Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4.1, 4A and 4B are built. The user now compares 4A and 4B.** Step 4.2 follows. Still open: see "Start here".
 
 ## Start here (next session)
 
-1. Read "Findings from steps 1 to 3", below step 3, and step 4. Then do step 4B.
+1. Read "Findings from steps 1 to 3", below step 3, and step 4. Ask the user for the result of comparing 4A and 4B, then do step 4.2.
 2. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
 3. The screenshot script was temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Step 8 decides the permanent tool.
 
@@ -171,6 +171,13 @@ Findings from 4A (`src/spike/example-only.ts`):
 
 **4B. Combined**
 - The same four moves. `donnie` gives the style, stance, timing and smear. The example gives the body movement: foot lift, weight shift, shoulder turn and back leg.
+
+Findings from 4B (`src/spike/combined.ts`):
+- **What Donnie's frames added:** a wider stance, the far fist beside the head, elbows out in the walk, toes up before a foot lands, and a new order of poses in the punch: front foot up, stamp, low lunge, arm bends before the body rises.
+- **What stayed the same:** the foot pattern of the walk (`src/spike/walk.ts`), the timing of the bob, and the hit on tick 12. Only style values differ in the walk.
+- **Donnie's walk has no guard either.** Our 4B walk back keeps the guard up. That is our own choice, and no reference shows it.
+- The stride is 20 units in 4B and 16 in 4A, so 4B walks 25% faster.
+- The smear between ticks 10 and 12 waits for step 5.
 
 **Stop: the user compares 4A and 4B** in the panel, at the same tempo. If 4A is about as good, the example is enough for new characters. If 4B is clearly better, list what Donnie's frames added: those become design choices for each new character.
 

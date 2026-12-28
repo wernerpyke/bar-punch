@@ -76,8 +76,6 @@ describe('playing moves', () => {
 const all = moveSets.flatMap(({ name, moves }) =>
   Object.entries<Move>(moves).map(([move, data]) => [`${name}, ${move}`, data] as const),
 );
-const walks = all.filter(([, move]) => move.travel);
-const attacks = all.filter(([, move]) => !move.loop);
 
 /** Every half tick of a move. */
 const samples = (move: Move) =>
@@ -116,14 +114,36 @@ describe('every move', () => {
     }
   });
 
-  it.each(attacks)('stands still on the far foot: %s', (_, move) => {
-    const { x } = sampleMove(move, 0).farLeg;
-    for (const { tick, pose } of samples(move)) {
-      expect(pose.farLeg, `tick ${tick}`).toMatchObject({ x, y: 0 });
+  it.each(all)('never slides a foot that is flat on the floor: %s', (_, move) => {
+    const speed = (move.travel ?? 0) / move.length;
+    const list = samples(move);
+    for (const [i, { tick, pose }] of list.entries()) {
+      const next = list[i + 1];
+      if (!next) break;
+      for (const side of ['nearLeg', 'farLeg'] as const) {
+        const [a, b] = [pose[side], next.pose[side]];
+        if (a.y !== 0 || b.y !== 0) continue;
+        const slide = b.x - a.x + speed * (next.tick - tick);
+        expect(slide, `${side}, tick ${tick}`).toBeCloseTo(0);
+      }
     }
   });
 
-  it.each(walks)('always has a toe that stays in place on the floor: %s', (_, move) => {
+  const punches = moveSets.map(({ name, moves }) => [name, moves.punch] as const);
+  it.each(punches)('never slides a toe on the floor in a punch: %s', (_, move) => {
+    const list = samples(move);
+    for (const [i, { tick, pose }] of list.entries()) {
+      const next = list[i + 1];
+      if (!next) break;
+      for (const side of ['near', 'far'] as const) {
+        const [a, b] = [shoe(pose, side, TOE), shoe(next.pose, side, TOE)];
+        if (Math.min(a.y, b.y) < -0.05) continue;
+        expect(Math.abs(b.x - a.x), `${side} toe, tick ${tick}`).toBeLessThan(0.1);
+      }
+    }
+  });
+
+  it.each(all)('always has a toe that stays in place on the floor: %s', (_, move) => {
     // Blending in a straight line moves the toe slightly while the heel turns up.
     const speed = (move.travel ?? 0) / move.length;
     const list = samples(move);
