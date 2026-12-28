@@ -49,7 +49,7 @@ export class MovePlayer {
     return loop ? (this.clock.beat * TICKS_PER_BEAT) % length : this.clock.tick - this.started;
   }
 
-  /** Call once after each tick of the clock. Returns how far the fighter walks forward. */
+  /** Call once after each tick of the clock. Returns how far to walk, in percent of the leg length. */
   step({ direction, attack }: Intent): number {
     const beats = this.clock.beat - this.lastBeat;
     this.lastBeat = this.clock.beat;

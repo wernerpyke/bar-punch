@@ -1,22 +1,14 @@
-import type { CharacterArt } from '../../render/art';
+import { type CharacterArt, partReader } from '../../render/art';
 
-const files = import.meta.glob<string>('./parts/*.svg', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-
-function part(name: string): string {
-  const svg = files[`./parts/${name}.svg`];
-  if (!svg) throw new Error(`Missing part: ${name}.svg`);
-  return svg;
-}
+const part = partReader(
+  import.meta.glob<string>('./parts/*.svg', { query: '?raw', import: 'default', eager: true }),
+);
 
 /** The origin of every SVG file is the joint of that part. Limbs point down. */
 export const art: CharacterArt = {
   head: part('head'),
   torso: part('torso'),
-  tie: part('tie'),
+  ornament: part('tie'),
   hips: part('hips'),
   upperArm: part('upper-arm'),
   forearm: part('forearm'),

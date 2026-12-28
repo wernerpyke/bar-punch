@@ -1,10 +1,10 @@
 # Plan: visual spike
 
-Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4.1, 4A and 4B are built. The user now compares 4A and 4B.** Step 4.2 follows. Still open: see "Start here".
+Date: 2026-12-27. Status: approved. **Steps 1 to 3, 4.1, 4A, 4B and 4.2 are built. The method for new characters is decided (`adr-t9`).** Step 4.3 is next. Still open: see "Start here".
 
 ## Start here (next session)
 
-1. Read "Findings from steps 1 to 3", below step 3, and step 4. Ask the user for the result of comparing 4A and 4B, then do step 4.2.
+1. Read "Findings from steps 1 to 3", below step 3, and step 4. Then do step 4.3.
 2. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
 3. The screenshot script was temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Step 8 decides the permanent tool.
 
@@ -155,7 +155,7 @@ Findings from 4.1:
 - **The kick moves the body over the front foot.** The step 3 poses would have made the standing foot slide by 12 units. Now that foot stays still, so the kick reaches about 11 units further. A test checks this.
 - **The idle and the walk follow the beat, and the walking speed follows the tempo.** At 180 BPM a fighter walks 50% faster than at 120. The feet would slide if only one of them changed. This is a choice for the spike, not a rule of the game. Attacks have a fixed length in ticks.
 - **An attack always plays to its end,** and presses during it are ignored. This is also only for the spike.
-- A new set of moves goes in `src/spike/move-sets.ts`. The panel then lists it.
+- A new set of moves goes in `src/spike/fighters.ts`. The panel then lists it.
 
 **4A. Example only**
 - Idle (with the bob), walk forward, walk back and punch, from `Example_Character_Assembled` only: `Idle`, `Forward`, `Backward`, `Punch_Still`.
@@ -167,7 +167,7 @@ Findings from 4A (`src/spike/example-only.ts`):
 - **The bob is mostly in the arms:** the fists rise about 5 units while the body drops 1.5. It is lowest exactly on the beat.
 - **Weak points to compare with 4B:** the punch windup is hard to see, because it is close to the guard. The walk has no guard: the fists swing at the hips. In the punch, the raised shoulder covers part of the large face.
 - The example gives no timing. The ticks are our own.
-- The tests now check every move of every set: reach, floor and sliding feet. 4B is covered as soon as it is in `src/spike/move-sets.ts`.
+- The tests now check every move of every set: reach, floor and sliding feet. 4B is covered as soon as it is in `src/spike/fighters.ts`.
 
 **4B. Combined**
 - The same four moves. `donnie` gives the style, stance, timing and smear. The example gives the body movement: foot lift, weight shift, shoulder turn and back leg.
@@ -181,19 +181,41 @@ Findings from 4B (`src/spike/combined.ts`):
 
 **Stop: the user compares 4A and 4B** in the panel, at the same tempo. If 4A is about as good, the example is enough for new characters. If 4B is clearly better, list what Donnie's frames added: those become design choices for each new character.
 
+Result (2026-12-28): both sets are good enough for the user. The work continues from 4B.
+
 **4.2 Second body**
 - Play the chosen moves on a rough figure with other proportions: tall and slim, with a small head.
-- Expected problem: hip heights and foot positions in the poses are fixed numbers that suit Donnie. They probably need to scale with the leg and arm lengths.
-- **Then the user decides the method for new characters.** Recommendation so far: one shared set of basic moves, with a small set of style changes (stance, lean, timing) for each character. Record it as an ADR.
+- The user may want a small, wiry character with long limbs. So this body has a small head, a narrow frame and long arms and legs. The user liked him and his own moves, and asked for the look of a postman, after `input/postman.png` (`src/spike/postman/`).
+
+Changes to the rig:
+- **Poses are in percent of the limb length:** hands of the arm, feet, hips and walking distance of the leg. Feet are measured from the hip joint, so a narrow body gets a narrow stance.
+- **A tilted shoe turns around its own toe or heel.** Poses no longer depend on the size of the shoe, and a shoe cannot go through the floor.
+- **Two optional decorations** (`adr-t9`): a body ornament that swings, and a headdress. Each move can give the ornament its own timing (`swing`), so that it moves on after the body stops.
+- An ornament on the near hip, such as a bag, is drawn in front of a raised near leg. A tie is drawn behind it.
+- A headdress can tilt with the head or hover upright. Only the cap is drawn. Hovering is tested in code, but no character uses it yet, and a parrot will need movement of its own.
+- Donnie moved by at most about 0.2 units, except feet in the air (up to 3.4).
+
+Findings from 4.2 (the panel shows the wiry body with Donnie's moves and with his own):
+- **Shared as they are:** the foot pattern of the walk, the timing of the bob and of the kick.
+- **Donnie's moves on the wiry body** work and look tidy, except the kick, but he moves like Donnie: wide stance, stamp, low lunge.
+- **Donnie's kick does not transfer.** It stretches the leg by 40%, which looks far too long on long legs. The foot also misses its target by 1.6 units.
+- **His own set** needed 13 new things: 2 guard poses, 4 punch poses, 4 kick poses, 1 pair of hand paths and 2 walk styles.
+- **The bag must not compete with the bob.** In the idle the user found 22 degrees each way too much, and 7 good. The large swings in the walk, punch and kick are good.
+- **Not in percent yet:** the small movements of the head from the neck, in units.
+
+- **Decided by the user:** the method for new characters, in `adr-t9`.
 
 **4.3 Finish**
-- Advance and retreat attacks: hold a direction and press punch or kick.
+- Advance and retreat attacks for both fighters: hold a direction and press punch or kick. The postman gets his own poses (`adr-t9`).
+- **Keyboard (the user needs this for testing):** all four attacks must work with keys, for example hold the left arrow and press Z for back and punch. The keys exist since 4.1: arrows, Z (punch) and X (kick). One problem to fix: after a slider in the test panel is used, the keys do nothing until the user clicks elsewhere.
+- Test the combinations of held direction and attack, also when both are pressed in the same tick.
 - Write the method for new characters in `dev-docs/`.
 
 ### 5. Deformation and reactions
 - First check if the reactions need a new drawing order (see "Drawing order", after step 3).
 - Stretch and squash of limbs, smear, head dent (mesh), body squash, late-moving tie. A switch turns deformation off.
-- Block, parry, both hit reactions and the knockout. Sweat, spit, stars and the flying tooth.
+- **The postman's cap flies off in the knockout** (the user's decision, 2026-12-28). The cap is already a separate part with hair under it. It follows a fixed path calculated from the tick, like the tooth.
+- Block, parry, both hit reactions and the knockout. Decide which of these poses all characters can share (left open in `adr-t9`). Sweat, spit, stars and the flying tooth.
 - **Scripted scenes** for two fighters: a punch that hits, is blocked, or is parried and countered, and a knockout. These are fixed sequences, not fight rules.
 - **Tests:** full extension is never shown before the hit tick, and the dent returns to zero.
 

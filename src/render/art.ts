@@ -3,12 +3,23 @@ import type { Face, HandShape } from '../rig/pose';
 
 /** The SVG text of every part. */
 export interface CharacterArt extends Record<BodyPart, string> {
+  /** Each character can have up to two decorations. The skeleton says where they go. */
+  readonly ornament?: string;
+  readonly headdress?: string;
   readonly hands: Readonly<Record<HandShape, string>>;
   readonly faces: Readonly<Record<Face, string>>;
 }
 
-export type BodyPart =
-  'head' | 'torso' | 'tie' | 'hips' | 'upperArm' | 'forearm' | 'thigh' | 'shin';
+export type BodyPart = 'head' | 'torso' | 'hips' | 'upperArm' | 'forearm' | 'thigh' | 'shin';
+
+/** Finds the SVG files of a character by name. */
+export function partReader(files: Readonly<Record<string, string>>): (name: string) => string {
+  return (name) => {
+    const svg = files[`./parts/${name}.svg`];
+    if (!svg) throw new Error(`Missing part: ${name}.svg`);
+    return svg;
+  };
+}
 
 /** The SVG files use ten points for each unit of the room. */
 const SVG_PER_UNIT = 10;
@@ -29,6 +40,8 @@ export interface PartImage {
 }
 
 export interface CharacterImages extends Record<BodyPart, PartImage> {
+  readonly ornament?: PartImage;
+  readonly headdress?: PartImage;
   readonly hands: Readonly<Record<HandShape, PartImage>>;
   readonly faces: Readonly<Record<Face, PartImage>>;
 }
@@ -90,11 +103,19 @@ export async function loadCharacter(
     );
     return Object.fromEntries(await Promise.all(entries)) as Record<K, PartImage>;
   };
-  const { hands, faces, ...body } = art;
-  const [bodyImages, handImages, faceImages] = await Promise.all([
+  const { hands, faces, ornament, headdress, ...body } = art;
+  const [bodyImages, handImages, faceImages, ornamentImage, headdressImage] = await Promise.all([
     loadAll<BodyPart>(body),
     loadAll(hands),
     loadAll(faces),
+    ornament ? loadAll({ ornament }) : {},
+    headdress ? loadAll({ headdress }) : {},
   ]);
-  return { ...bodyImages, hands: handImages, faces: faceImages };
+  return {
+    ...bodyImages,
+    ...ornamentImage,
+    ...headdressImage,
+    hands: handImages,
+    faces: faceImages,
+  };
 }

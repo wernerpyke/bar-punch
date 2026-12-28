@@ -1,12 +1,12 @@
 import './panel.css';
 import type { BeatClock } from '../clock';
-import type { Intent, MoveName, MovePlayer, MoveSet } from '../rig/move-player';
+import type { Intent, MoveName, MovePlayer } from '../rig/move-player';
 import { NORMAL, type Proportions } from '../rig/skeleton';
-import { moveSets } from './move-sets';
+import { type Fighter, fighters } from './fighters';
 
 interface Actions {
   readonly step: () => void;
-  readonly setMoves: (moves: MoveSet) => void;
+  readonly setFighter: (fighter: Fighter) => void;
   readonly setProportions: (proportions: Proportions) => void;
 }
 
@@ -63,9 +63,9 @@ export class Panel {
       this.repeat = move;
     });
     this.select(
-      'Moves',
-      moveSets.map(({ name, moves }) => [name, moves] as const),
-      actions.setMoves,
+      'Fighter',
+      fighters.map((fighter) => [fighter.name, fighter] as const),
+      actions.setFighter,
     );
     this.select(
       'Speed',

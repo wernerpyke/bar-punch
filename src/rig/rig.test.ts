@@ -4,7 +4,15 @@ import { skeleton } from '../characters/donnie/skeleton';
 import { solveLimb } from './ik';
 import { distance, multiply, type Point, transform } from './matrix';
 import { type Move, mixPose, type Pose, sampleMove } from './pose';
-import { applyPose, drawOrder, placement, type Rigged } from './skeleton';
+import {
+  applyPose,
+  drawOrder,
+  legLength,
+  placement,
+  type Rigged,
+  soleTarget,
+  wristTarget,
+} from './skeleton';
 
 const named = Object.entries<Pose>(poses);
 const root = { x: 3, y: -40 };
@@ -61,16 +69,17 @@ describe('applying a pose', () => {
   });
 
   it('keeps a planted sole on the floor and flat, whatever the hips do', () => {
+    const standing = skeleton.hip.near.x + (poses.idle.nearLeg.x * legLength(skeleton)) / 100;
     for (const [x, y] of [
-      [0, -19],
-      [4, -17],
-      [-4, -16],
+      [0, -86],
+      [18, -77],
+      [-18, -73],
     ] as const) {
       const pose = { ...poses.idle, hips: { x, y, angle: 0 } };
       const { parts } = applyPose(skeleton, pose);
       for (const end of [-6, 0, 9]) {
         const sole = transform(parts.nearShin, { x: end, y: skeleton.shin });
-        expect(sole.x).toBeCloseTo(pose.nearLeg.x + end);
+        expect(sole.x).toBeCloseTo(standing + end);
         expect(sole.y).toBeCloseTo(0);
       }
     }
@@ -104,8 +113,37 @@ describe('applying a pose', () => {
     expect(left.y).toBeCloseTo(right.y);
   });
 
+  it('draws a raised near leg in front of a tie, but behind a bag on the near hip', () => {
+    const place = (nearSide: boolean) => {
+      const body = { ...skeleton, ornament: { joint: skeleton.neck, nearSide } };
+      const order = drawOrder(body, poses.kickHit).flat();
+      return order.indexOf('ornament') - order.indexOf('nearShin');
+    };
+    expect(place(false)).toBeLessThan(0);
+    expect(place(true)).toBeGreaterThan(0);
+    const bag = { ...skeleton, ornament: { joint: skeleton.neck, nearSide: true } };
+    expect(drawOrder(bag, poses.idle)).toContainEqual(['ornament']);
+  });
+
+  it('tilts a hat with the head, and keeps a hovering headdress upright above it', () => {
+    const wearing = (hovers: boolean, angle: number) => {
+      const body = { ...skeleton, headdress: { joint: { x: 0, y: -30 }, hovers } };
+      const pose = { ...poses.idle, head: { x: 0, y: 0, angle } };
+      const { parts, neck } = applyPose(body, pose);
+      const { a, b, tx, ty } = parts.headdress;
+      return { angle: (Math.atan2(b, a) * 180) / Math.PI, x: tx - neck.x, y: ty - neck.y };
+    };
+    const hat = wearing(false, 90);
+    expect(hat.angle).toBeCloseTo(90);
+    expect(hat.x).toBeCloseTo(30);
+    const parrot = wearing(true, 90);
+    expect(parrot.angle).toBeCloseTo(0);
+    expect(parrot.x).toBeCloseTo(0);
+    expect(parrot.y).toBeCloseTo(-30);
+  });
+
   it.each(named)('draws every part once: %s', (_, pose) => {
-    const order = drawOrder(pose).flat();
+    const order = drawOrder(skeleton, pose).flat();
     expect([...order].sort()).toEqual(Object.keys(applyPose(skeleton, pose).parts).sort());
   });
 });
@@ -116,9 +154,10 @@ describe("Donnie's poses", () => {
     for (const which of ['near', 'far'] as const) {
       const arm = pose[`${which}Arm`];
       const { root: shoulder, end } = arms[which];
-      const wanted = { x: shoulder.x + arm.x * arm.stretch, y: shoulder.y + arm.y * arm.stretch };
+      const wanted = wristTarget(skeleton, shoulder, arm, arm.stretch);
       expect(distance(end, wanted), `${which} hand`).toBeLessThan(0.01);
-      expect(distance(legs[which].end, pose[`${which}Leg`]), `${which} foot`).toBeLessThan(0.01);
+      const sole = soleTarget(skeleton, which, pose[`${which}Leg`]);
+      expect(distance(legs[which].end, sole), `${which} foot`).toBeLessThan(0.01);
     }
   });
 });
@@ -128,7 +167,7 @@ describe("Donnie's feet", () => {
     const { parts } = applyPose(skeleton, pose);
     for (const id of ['nearShin', 'farShin'] as const) {
       // The heel and the toe of the drawn shoe.
-      for (const x of [-6.6, 9.9]) {
+      for (const x of Object.values(skeleton.shoe)) {
         expect(transform(parts[id], { x, y: skeleton.shin }).y).toBeLessThan(0.5);
       }
     }
@@ -173,6 +212,26 @@ describe('sampling a move', () => {
     };
     expect(sampleMove(loop, 15).lean).toBeCloseTo(punchHit.lean / 2);
     expect(sampleMove(loop, 25)).toEqual(sampleMove(loop, 5));
+  });
+
+  it('swings the ornament with its own timing, whatever the lean', () => {
+    const swinging: Move = {
+      ...punch,
+      swing: [
+        [0, -20],
+        [14, 40],
+      ],
+    };
+    const angle = (tick: number) => {
+      const { a, b } = applyPose(skeleton, sampleMove(swinging, tick)).parts.ornament;
+      return (Math.atan2(b, a) * 180) / Math.PI;
+    };
+    expect(angle(0)).toBeCloseTo(-20);
+    expect(angle(7)).toBeCloseTo(10);
+    expect(angle(14)).toBeCloseTo(40);
+    expect(angle(99)).toBeCloseTo(40);
+    const loop: Move = { ...swinging, loop: true };
+    expect(sampleMove(loop, 17).swing + sampleMove(loop, 17).lean).toBeCloseTo(10);
   });
 
   it('never makes a broken number between any two poses', () => {

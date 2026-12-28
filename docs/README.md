@@ -30,7 +30,7 @@ This installs the packages if needed, starts the game and prints two addresses. 
 | Control | What it does |
 |---|---|
 | Repeat | Plays one move again and again. Attacks start on every second beat |
-| Moves | Chooses the set of moves |
+| Fighter | Chooses the body and the moves of the left fighter. The opponent is always Donnie |
 | Tempo | Beats per minute. The idle and the walk follow the beat. Attacks have a fixed length |
 | Speed | Slow motion |
 | Pause, Step | Stops the game, and moves it forward by one tick (1/60 s) |

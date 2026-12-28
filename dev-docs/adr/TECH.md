@@ -40,7 +40,7 @@
 
 **How to apply.** Do not add a Spine or DragonBones runtime. DragonBones is a reference for the design: see `dev-docs/RESEARCH-GRAPHICS.md`, section 2. Its licence is MIT, so keep its notice if code is copied. Keep poses separate from part images, so that better art can replace the simple polygons.
 
-**References (revised 2026-12-28).** This record first said that all poses are based on `input/Example_Character_Assembled/`. The user then chose Donnie as the first character, so the user's old `donnie` sprites became the main reference for style and stance. The assembled example shows how the body moves. How to pose later characters, which have no sprites of their own, is not decided. The pose list is in `dev-docs/RESEARCH-GRAPHICS.md`, section 3.
+**References (revised 2026-12-28).** This record first said that all poses are based on `input/Example_Character_Assembled/`. The user then chose Donnie as the first character, so the user's old `donnie` sprites became the main reference for style and stance. The assembled example shows how the body moves. Later characters have no sprites of their own: see `adr-t9`. The pose list is in `dev-docs/RESEARCH-GRAPHICS.md`, section 3.
 
 ## adr-t6. Angular visual style (2026-12-27)
 
@@ -65,3 +65,15 @@
 **Rationale.** The user's reason for separate part images. It keeps fighters from looking stiff, without extra drawings.
 
 **How to apply.** Deformation is visual only and never changes hitboxes, hurtboxes or timing. Calculate it from the fight state, not with physics (`adr-t2`).
+
+## adr-t9. How new characters get their poses and decorations (2026-12-28)
+
+**Decision.** All characters share one rig, the foot pattern of the walk, and the basic timing. Each character gets its own body parts, bone lengths, guard, walk style and attack poses. Poses are stored in percent of the arm or leg length, so they scale with the body.
+
+Each character can have up to two decorations:
+- **A body ornament** that swings, such as a tie or a bag.
+- **A headdress**, such as a hat, or something that hovers above the head, such as a parrot.
+
+**Rationale.** The visual spike tested Donnie (bulky) and a postman (small, with long limbs) on the same rig. Donnie's scaled moves worked on the postman, except the kick, but the postman then moved like Donnie. His own poses gave him a character of his own. New characters will not have example frames, and this method does not need them. The decorations are the user's addition: they make characters easy to tell apart, and the swing adds life.
+
+**How to apply.** Start a new character with its bone lengths and rough parts. Then make its guard, walk style, punch and kick. Use `input/Example_Character_Assembled` as a reference for how a body moves. Run the tests for reach, floor and sliding feet after every pose change. Do not add a third decoration slot without asking the user. The swing is written as data, not calculated with physics (`adr-t2`). Whether block, parry, hit reactions and knockout can be shared is not decided.

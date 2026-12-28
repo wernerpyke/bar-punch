@@ -12,7 +12,7 @@ Do not invent mechanics. Where the brief is silent, ask.
 
 ## Current state and next steps
 
-Status (2026-12-28): initial research is done. The user is filling in the brief, in `dev-docs/brief/`, one file at a time. **Visuals come first:** a spike for the look and the character animation is in progress. Its plan is `dev-docs/PLAN-visual-spike.md`. Steps 1 to 3 (project setup, rig, Donnie standing still), 4.1 (beat clock, move playback, test panel, kick), 4A (idle, walk and punch from the assembled example only) and 4B (the same moves, with the `donnie` sprites as a second reference) are built. The user now compares 4A and 4B. Then step 4.2 tests the result on a second body. Start with "Start here" in the plan. `docs/README.md` has the commands. Update this section as the project moves on.
+Status (2026-12-28): initial research is done. The user is filling in the brief, in `dev-docs/brief/`, one file at a time. **Visuals come first:** a spike for the look and the character animation is in progress. Its plan is `dev-docs/PLAN-visual-spike.md`. Steps 1 to 3 (project setup, rig, Donnie standing still), 4.1 (beat clock, move playback, test panel, kick), 4A (idle, walk and punch from the assembled example only), 4B (the same moves, with the `donnie` sprites as a second reference) and 4.2 (poses that scale with the body, and a second fighter: a wiry postman) are built. Both 4A and 4B are good enough for the user, and the work continues from 4B. The method for new characters is decided (`adr-t9`). Step 4.3 is next. Start with "Start here" in the plan. `docs/README.md` has the commands. Update this section as the project moves on.
 
 Read in this order:
 1. `dev-docs/brief/README.md`: the index of the user's design. Where it differs from the research or this file, the brief wins.
@@ -58,7 +58,6 @@ Not decided. Do not treat a research recommendation as a decision.
 | Decision | Recommendation | Source |
 |---|---|---|
 | Format of the body parts | SVG files, turned into images at load | `dev-docs/RESEARCH-GRAPHICS.md`, section 3 |
-| How to pose characters that have no example frames | One shared set of basic moves, with style changes for each character. Decide after step 4.2 of the visual spike | `dev-docs/RESEARCH-GRAPHICS.md`, section 3 |
 | Simulation model | Fixed 60 Hz tick, integer state, moves as data | `dev-docs/RESEARCH-MECHANICS.md` |
 | Preparation for network play | Three rules in the fight code, no network code | `dev-docs/RESEARCH-MECHANICS.md`, section 11 |
 | Mechanics | Waiting for the user | `dev-docs/brief/COMBAT.md` |

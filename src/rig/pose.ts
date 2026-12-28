@@ -9,7 +9,8 @@ export type PartId =
   | 'head'
   | 'face'
   | 'torso'
-  | 'tie'
+  | 'ornament'
+  | 'headdress'
   | 'hips'
   | `${Side}${'UpperArm' | 'Forearm' | 'Hand' | 'Thigh' | 'Shin'}`;
 
@@ -22,7 +23,7 @@ export interface Deform {
 }
 
 export interface ArmPose {
-  /** The wrist, relative to the shoulder. In units, for an arm of normal length. */
+  /** The wrist, relative to the shoulder. 100 is the length of the arm. */
   readonly x: number;
   readonly y: number;
   /** Turns the hand away from the line of the forearm. */
@@ -34,26 +35,35 @@ export interface ArmPose {
 }
 
 export interface LegPose {
-  /** The middle of the sole, relative to the fighter's position on the floor. */
+  /**
+   * Where the foot stands, relative to its hip joint in the guard stance and to the floor. 100 is the
+   * length of the leg. This is the middle of the flat sole. A tilted shoe turns around its toe or
+   * heel, whichever is lower, so `y` is always the height of the lowest point.
+   */
   readonly x: number;
   readonly y: number;
-  /** The direction of the sole. 0 is flat on the floor. */
+  /** The direction of the sole. 0 is flat on the floor. Positive has the toe down. */
   readonly angle: number;
   readonly bend: Bend;
   readonly stretch: number;
 }
 
-/** A fighter that faces right. Units: a standing fighter is 64 high. The floor is y = 0. */
+/**
+ * A fighter that faces right. The floor is y = 0. Hands, feet and hips are in percent of the length
+ * of the limb, so that every character can use every pose.
+ */
 export interface Pose {
+  /** 100 is the length of the leg. */
   readonly hips: Point & { readonly angle: number };
   /** Torso angle. Positive leans forward. */
   readonly lean: number;
   /** Turns the body: 0 is the guard stance, 1 has the near shoulder in front, -1 is wound up. */
   readonly twist: number;
-  /** Angle is absolute: it does not follow the torso. x and y move the head from the neck. */
+  /** Angle is absolute: it does not follow the torso. x and y move the head from the neck, in units. */
   readonly head: Point & { readonly angle: number };
   readonly face: Face;
-  readonly tie: number;
+  /** Angle of the body ornament, for example a tie. 0 follows the torso. */
+  readonly swing: number;
   readonly nearArm: ArmPose;
   readonly farArm: ArmPose;
   readonly nearLeg: LegPose;
@@ -74,6 +84,9 @@ export interface Key {
   readonly ease: Ease;
 }
 
+/** A tick, and an angle from hanging straight down. Positive swings back. */
+export type SwingKey = readonly [tick: number, angle: number];
+
 export interface Move {
   /** Sorted by tick. The first key is at tick 0. */
   readonly keys: readonly [Key, ...Key[]];
@@ -81,8 +94,13 @@ export interface Move {
   readonly length: number;
   /** A looping move eases from its last key back to its first. */
   readonly loop: boolean;
-  /** How far the fighter walks forward in one full length, in units. */
+  /** How far the fighter walks forward in one full length. 100 is the length of the leg. */
   readonly travel?: number;
+  /**
+   * Moves the body ornament with its own timing, so that it can swing after the body stops. Without
+   * it, the ornament follows `swing` in the poses. Sorted by tick, and the first is at tick 0.
+   */
+  readonly swing?: readonly [SwingKey, ...SwingKey[]];
 }
 
 const eases: Record<Ease, (t: number) => number> = {
@@ -127,7 +145,7 @@ export function mixPose(a: Pose, b: Pose, t: number): Pose {
     lean: mix(a.lean, b.lean, t),
     twist: mix(a.twist, b.twist, t),
     head: placed(a.head, b.head),
-    tie: mix(a.tie, b.tie, t),
+    swing: mix(a.swing, b.swing, t),
     nearArm: limb(a.nearArm, b.nearArm),
     farArm: limb(a.farArm, b.farArm),
     nearLeg: limb(a.nearLeg, b.nearLeg),
@@ -136,10 +154,27 @@ export function mixPose(a: Pose, b: Pose, t: number): Pose {
   };
 }
 
+/** Slows down at each key, as a pendulum does. */
+function sampleSwing(swing: NonNullable<Move['swing']>, time: number, end: number, loop: boolean) {
+  let index = 0;
+  while ((swing[index + 1]?.[0] ?? Number.POSITIVE_INFINITY) <= time) index++;
+  const [start, from] = swing[index] ?? swing[0];
+  const next = swing[index + 1];
+  if (!next && !loop) return from;
+  const [stop, to] = next ?? [end, swing[0][1]];
+  return mix(from, to, (1 - Math.cos((Math.PI * (time - start)) / (stop - start))) / 2);
+}
+
 /** The pose of a move at a tick. Past the end, a move that does not loop keeps its last pose. */
 export function sampleMove(move: Move, tick: number): Pose {
-  const { keys, length, loop } = move;
+  const { length, loop, swing } = move;
   const time = loop ? ((tick % length) + length) % length : Math.max(0, tick);
+  const pose = sampleKeys(move, time);
+  if (!swing) return pose;
+  return { ...pose, swing: sampleSwing(swing, time, length, loop) - pose.lean };
+}
+
+function sampleKeys({ keys, length, loop }: Move, time: number): Pose {
   let index = 0;
   while ((keys[index + 1]?.tick ?? Number.POSITIVE_INFINITY) <= time) index++;
   const from = keys[index] ?? keys[0];

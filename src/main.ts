@@ -1,13 +1,12 @@
 import { Application, Container, Graphics } from 'pixi.js';
-import { art, opponentColours } from './characters/donnie/art';
-import { skeleton } from './characters/donnie/skeleton';
+import { opponentColours } from './characters/donnie/art';
 import { BeatClock, TICKS_PER_SECOND } from './clock';
 import { Controls } from './controls';
 import { loadCharacter } from './render/art';
 import { FighterView } from './render/fighter-view';
 import { type Intent, MovePlayer } from './rig/move-player';
-import { applyPose, NORMAL, type Proportions, placement } from './rig/skeleton';
-import { moveSets } from './spike/move-sets';
+import { applyPose, legLength, NORMAL, type Proportions, placement } from './rig/skeleton';
+import { type Fighter, fighters } from './spike/fighters';
 import { Panel } from './spike/panel';
 
 /** The stage shows a square of this many units. A fighter is 64 units high. */
@@ -48,42 +47,50 @@ async function start(): Promise<void> {
   app.stage.addChild(world);
 
   const pixelsPerUnit = (stage.clientWidth * window.devicePixelRatio) / VIEW;
-  const fighters = await Promise.all([
-    loadCharacter(art, pixelsPerUnit),
-    loadCharacter(art, pixelsPerUnit, opponentColours),
-  ]);
-  const [playerView, opponentView] = fighters.map((images) => new FighterView(images));
-  if (!playerView || !opponentView) throw new Error('A fighter is missing');
-  world.addChild(opponentView.container, playerView.container);
+  const rival = fighters[0];
+  const opponentView = new FighterView(
+    await loadCharacter(rival.art, pixelsPerUnit, opponentColours),
+  );
+  world.addChild(opponentView.container);
+  const playerViews = new Map<Fighter, FighterView>();
+  for (const each of fighters) {
+    const view = new FighterView(await loadCharacter(each.art, pixelsPerUnit));
+    view.container.visible = each === rival;
+    world.addChild(view.container);
+    playerViews.set(each, view);
+  }
+  let fighter: Fighter = rival;
 
   const clock = new BeatClock(START_BPM);
-  const player = new MovePlayer(moveSets[0].moves, clock);
-  const opponent = new MovePlayer(moveSets[0].moves, clock);
+  const player = new MovePlayer(fighter.moves, clock);
+  const opponent = new MovePlayer(rival.moves, clock);
   const controls = new Controls();
   let playerX = 55;
   let proportions: Proportions = NORMAL;
 
   const tick = (intent: Intent) => {
     clock.advance();
-    const x = playerX + player.step(intent);
+    const x = playerX + (player.step(intent) * legLength(fighter.skeleton)) / 100;
     playerX = Math.min(Math.max(x, EDGE), OPPONENT_X - NEAREST);
     opponent.step(STILL);
   };
   const draw = () => {
-    for (const [view, { pose }, x, facing] of [
-      [playerView, player, playerX, 1],
-      [opponentView, opponent, OPPONENT_X, -1],
+    for (const [view, skeleton, { pose }, x, facing] of [
+      [playerViews.get(fighter), fighter.skeleton, player, playerX, 1],
+      [opponentView, rival.skeleton, opponent, OPPONENT_X, -1],
     ] as const) {
       const rigged = applyPose(skeleton, pose, proportions);
-      view.update(pose, rigged, placement({ x, y: FLOOR }, facing));
+      view?.update(pose, rigged, placement({ x, y: FLOOR }, facing));
     }
   };
 
   const panel = parameters.has('panel')
     ? new Panel(clock, player, {
         step: () => tick(panel?.intent(controls.read()) ?? STILL),
-        setMoves: (moves) => {
-          player.moves = opponent.moves = moves;
+        setFighter: (chosen) => {
+          fighter = chosen;
+          player.moves = chosen.moves;
+          for (const [each, { container }] of playerViews) container.visible = each === chosen;
         },
         setProportions: (changed) => {
           proportions = changed;

@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { skeleton } from '../characters/donnie/skeleton';
 import { BeatClock } from '../clock';
-import { moveSets } from '../spike/move-sets';
+import { fighters } from '../spike/fighters';
 import { distance, transform } from './matrix';
 import { type Intent, MovePlayer } from './move-player';
 import { type Move, type Pose, sampleMove } from './pose';
-import { applyPose } from './skeleton';
+import { applyPose, legLength, type Skeleton, soleTarget, wristTarget } from './skeleton';
 
 const STILL: Intent = { direction: 0, attack: null };
 const FORWARD: Intent = { direction: 1, attack: null };
 const KICK: Intent = { direction: 0, attack: 'kick' };
 
-const { moves } = moveSets[0];
+const { moves } = fighters[0];
 
 function game(bpm = 120) {
   const clock = new BeatClock(bpm);
@@ -54,7 +53,7 @@ describe('playing moves', () => {
     run(1);
     expect(player.move).toBe('idle');
     const target = sampleMove(moves.idle, player.moveTick).nearArm;
-    expect(distance(before, target)).toBeGreaterThan(5);
+    expect(distance(before, target)).toBeGreaterThan(20);
     expect(distance(before, player.pose.nearArm)).toBeLessThan(distance(before, target) / 2);
   });
 
@@ -73,8 +72,8 @@ describe('playing moves', () => {
   });
 });
 
-const all = moveSets.flatMap(({ name, moves }) =>
-  Object.entries<Move>(moves).map(([move, data]) => [`${name}, ${move}`, data] as const),
+const all = fighters.flatMap(({ name, moves, skeleton }) =>
+  Object.entries<Move>(moves).map(([move, data]) => [`${name}, ${move}`, data, skeleton] as const),
 );
 
 /** Every half tick of a move. */
@@ -84,31 +83,34 @@ const samples = (move: Move) =>
     pose: sampleMove(move, i / 2),
   }));
 
-const HEEL = -6.6;
-const TOE = 9.9;
-const shoe = (pose: Pose, side: 'near' | 'far', x: number) =>
-  transform(applyPose(skeleton, pose).parts[`${side}Shin`], { x, y: skeleton.shin });
+const shoe = (skeleton: Skeleton, pose: Pose, side: 'near' | 'far', end: 'heel' | 'toe') =>
+  transform(applyPose(skeleton, pose).parts[`${side}Shin`], {
+    x: skeleton.shoe[end],
+    y: skeleton.shin,
+  });
 
 describe('every move', () => {
-  it.each(all)('keeps both shoes above the floor: %s', (_, move) => {
+  it.each(all)('keeps both shoes above the floor: %s', (_, move, skeleton) => {
     for (const { tick, pose } of samples(move)) {
       for (const side of ['near', 'far'] as const) {
-        for (const x of [HEEL, TOE]) {
-          expect(shoe(pose, side, x).y, `${side} shoe, tick ${tick}`).toBeLessThan(0.5);
+        for (const end of ['heel', 'toe'] as const) {
+          expect(shoe(skeleton, pose, side, end).y, `${side} shoe, tick ${tick}`).toBeLessThan(0.5);
         }
       }
     }
   });
 
-  it.each(all)('has every hand and foot within reach: %s', (_, move) => {
+  // Donnie's kick needs his stretched leg and wide hips. On the other body it is only a comparison.
+  const fitting = all.filter(([name]) => name !== "Postman, Donnie's 4B moves, kick");
+  it.each(fitting)('has every hand and foot within reach: %s', (_, move, skeleton) => {
     for (const { tick, pose } of samples(move)) {
       const { arms, legs } = applyPose(skeleton, pose);
       for (const side of ['near', 'far'] as const) {
-        const { x, y, stretch } = pose[`${side}Arm`];
+        const arm = pose[`${side}Arm`];
         const { root, end } = arms[side];
-        const hand = { x: root.x + x * stretch, y: root.y + y * stretch };
+        const hand = wristTarget(skeleton, root, arm, arm.stretch);
         expect(distance(end, hand), `${side} hand, tick ${tick}`).toBeLessThan(0.1);
-        const foot = distance(legs[side].end, pose[`${side}Leg`]);
+        const foot = distance(legs[side].end, soleTarget(skeleton, side, pose[`${side}Leg`]));
         expect(foot, `${side} foot, tick ${tick}`).toBeLessThan(0.1);
       }
     }
@@ -129,30 +131,32 @@ describe('every move', () => {
     }
   });
 
-  const punches = moveSets.map(({ name, moves }) => [name, moves.punch] as const);
-  it.each(punches)('never slides a toe on the floor in a punch: %s', (_, move) => {
+  const punches = fighters.map(
+    ({ name, moves, skeleton }) => [name, moves.punch, skeleton] as const,
+  );
+  it.each(punches)('never slides a toe on the floor in a punch: %s', (_, move, skeleton) => {
     const list = samples(move);
     for (const [i, { tick, pose }] of list.entries()) {
       const next = list[i + 1];
       if (!next) break;
       for (const side of ['near', 'far'] as const) {
-        const [a, b] = [shoe(pose, side, TOE), shoe(next.pose, side, TOE)];
+        const [a, b] = [shoe(skeleton, pose, side, 'toe'), shoe(skeleton, next.pose, side, 'toe')];
         if (Math.min(a.y, b.y) < -0.05) continue;
         expect(Math.abs(b.x - a.x), `${side} toe, tick ${tick}`).toBeLessThan(0.1);
       }
     }
   });
 
-  it.each(all)('always has a toe that stays in place on the floor: %s', (_, move) => {
+  it.each(all)('always has a toe that stays in place on the floor: %s', (_, move, skeleton) => {
     // Blending in a straight line moves the toe slightly while the heel turns up.
-    const speed = (move.travel ?? 0) / move.length;
+    const speed = ((move.travel ?? 0) * legLength(skeleton)) / 100 / move.length;
     const list = samples(move);
     for (const [i, { tick, pose }] of list.entries()) {
       const next = list[i + 1];
       if (!next) break;
       const slides = (['near', 'far'] as const).map((side) => {
-        const a = shoe(pose, side, TOE);
-        const b = shoe(next.pose, side, TOE);
+        const a = shoe(skeleton, pose, side, 'toe');
+        const b = shoe(skeleton, next.pose, side, 'toe');
         if (Math.min(a.y, b.y) < -0.5) return Number.POSITIVE_INFINITY;
         return Math.abs(b.x - a.x + speed * (next.tick - tick));
       });

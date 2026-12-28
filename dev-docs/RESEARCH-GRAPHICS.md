@@ -131,7 +131,7 @@ Claude makes one default character, Donnie. There are two references:
 - **`donnie` sprites:** style, stance, timing and smear. They have idle, walk, block, hit and two attacks, but no kick and no knockout.
 - **`input/Example_Character_Assembled/`:** how the body moves, and the only reference for the kick and the knockout. The example faces left.
 
-Later characters will not have sprites of their own. The visual spike therefore also tests moves that use only the assembled example.
+Later characters will not have sprites of their own. `adr-t9` describes how they get their poses.
 
 These are the relevant folders of the assembled example:
 

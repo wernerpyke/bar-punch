@@ -5,9 +5,12 @@ import { poses } from './poses';
  * 14 ticks of windup, 2 of extension, 6 held at the hit, 18 of recovery. The foot goes up under the
  * body, over the knee and out, as in the reference. The way back is our own: it has no reference.
  *
- * It starts and ends in `guard`, and stands where the far foot is in that pose.
+ * It starts and ends in `guard`, and stands where the far foot is in that pose. Another character can
+ * bring its own poses.
  */
-export function kick(guard: Pose): Move {
+type KickPoses = Readonly<Record<'kickLift' | 'kickWindup' | 'kickExtend' | 'kickHit', Pose>>;
+
+export function kick(guard: Pose, own: KickPoses = poses): Move {
   const over = (pose: Pose): Pose => {
     const shift = guard.farLeg.x - pose.farLeg.x;
     const moved = <T extends { x: number }>(part: T): T => ({ ...part, x: part.x + shift });
@@ -19,10 +22,10 @@ export function kick(guard: Pose): Move {
     };
   };
   const [lift, windup, extend, hit] = [
-    over(poses.kickLift),
-    over(poses.kickWindup),
-    over(poses.kickExtend),
-    over(poses.kickHit),
+    over(own.kickLift),
+    over(own.kickWindup),
+    over(own.kickExtend),
+    over(own.kickHit),
   ];
   return {
     keys: [

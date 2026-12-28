@@ -1,7 +1,7 @@
 import { Container, Matrix as PixiMatrix, Sprite } from 'pixi.js';
 import { type Matrix, multiply } from '../rig/matrix';
 import type { PartId, Pose } from '../rig/pose';
-import { drawOrder, type Rigged } from '../rig/skeleton';
+import type { Rigged } from '../rig/skeleton';
 import type { CharacterImages, PartImage } from './art';
 
 /** Darkens the limbs on the far side of the body. */
@@ -12,7 +12,7 @@ interface PartSprites {
   readonly outline: Sprite;
 }
 
-function imageOf(images: CharacterImages, id: PartId, pose: Pose): PartImage {
+function imageOf(images: CharacterImages, id: PartId, pose: Pose): PartImage | undefined {
   switch (id) {
     case 'face':
       return images.faces[pose.face];
@@ -50,13 +50,14 @@ export class FighterView {
 
   update(pose: Pose, rigged: Rigged, place: Matrix): void {
     let depth = 0;
-    for (const group of drawOrder(pose)) {
+    for (const group of rigged.order) {
       for (const layer of ['outline', 'fill'] as const) {
         for (const id of group) {
           // The face is inside the head, so it needs no outline.
           if (layer === 'outline' && id === 'face') continue;
-          const sprite = this.spritesOf(id)[layer];
           const image = imageOf(this.images, id, pose);
+          if (!image) continue;
+          const sprite = this.spritesOf(id)[layer];
           sprite.texture = image[layer];
           sprite.anchor.copyFrom(image.anchor);
           const pixel = { a: image.pixel, b: 0, c: 0, d: image.pixel, tx: 0, ty: 0 };

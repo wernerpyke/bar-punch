@@ -23,22 +23,13 @@ export const leg = (x: number, y = 0, angle = 0): LegPose => ({
   stretch: 1,
 });
 
-/** From the middle of the sole to the toe. */
-const TOE = 9.9;
-
-/** The foot with its toe on the floor and its heel up. `x` is the place of the flat foot. */
-export function heelUp(x: number, angle: number): LegPose {
-  const turn = (angle * Math.PI) / 180;
-  return leg(x + TOE * (1 - Math.cos(turn)), -TOE * Math.sin(turn), angle);
-}
-
-/** Each foot moves around its own line, because Donnie's hips are wide. */
-const TRACK = { near: -3, far: 3 };
+/** Each foot moves around its own line, a little inside its hip joint. */
+const TRACK = { near: 11, far: -11 };
 
 export interface WalkStyle {
   /** Everything that the walk does not change. */
   readonly base: Pose;
-  /** How far a planted foot moves under the body in one step. */
+  /** How far a planted foot moves under the body in one step. All lengths are in percent. */
   readonly stride: number;
   /** 1 is the lift of the example. */
   readonly lift: number;
@@ -50,7 +41,7 @@ export interface WalkStyle {
   readonly hipsY: Quarters;
   readonly hipsX: number;
   readonly twist: number;
-  readonly tie: number;
+  readonly swing: number;
   /** The hands in the eight quarters of two steps. The near foot is behind in the first. */
   readonly nearHand: readonly Pair[];
   readonly farHand: readonly Pair[];
@@ -65,10 +56,10 @@ export function walk(direction: 1 | -1, style: WalkStyle): Move {
     const planted = (track: number) => leg(track + half - (quarter * stride) / 4);
     const swinging = (track: number) =>
       [
-        heelUp(track - half, 25),
-        leg(track - half + 1, -9 * lift, 60 * lift),
-        leg(track, -6 * lift, 25 * lift),
-        leg(track + half - 1, -3.5 * lift, style.landing),
+        leg(track - half, 0, 25),
+        leg(track - half - 14 * lift, -3 * lift, 60 * lift),
+        leg(track - 4, -8 * lift, 25 * lift),
+        leg(track + half - 4, -6 * lift, style.landing),
       ][quarter] ?? leg(track);
     const farPlanted = i < 4;
     return {
@@ -77,7 +68,7 @@ export function walk(direction: 1 | -1, style: WalkStyle): Move {
       lean: style.lean[quarter],
       twist: style.twist,
       head: { x: 0, y: 0, angle: style.head[quarter] },
-      tie: style.tie,
+      swing: style.swing,
       nearArm: arm(nearHand),
       farArm: arm(style.farHand[i] ?? nearHand),
       nearLeg: farPlanted ? swinging(TRACK.near) : planted(TRACK.near),
