@@ -1,0 +1,178 @@
+import './panel.css';
+import type { BeatClock } from '../clock';
+import type { Intent, MoveName, MovePlayer, MoveSet } from '../rig/move-player';
+import { NORMAL, type Proportions } from '../rig/skeleton';
+import { moveSets } from './move-sets';
+
+interface Actions {
+  readonly step: () => void;
+  readonly setMoves: (moves: MoveSet) => void;
+  readonly setProportions: (proportions: Proportions) => void;
+}
+
+const REPEAT: readonly (readonly [string, MoveName])[] = [
+  ['Nothing', 'idle'],
+  ['Walk forward', 'walkForward'],
+  ['Walk back', 'walkBack'],
+  ['Punch', 'punch'],
+  ['Kick', 'kick'],
+];
+const SPEEDS = [1, 0.5, 0.25, 0.125];
+
+/** The test panel of the visual spike. Not part of the game. */
+export class Panel {
+  private readonly clock: BeatClock;
+  private readonly player: MovePlayer;
+  private readonly root = document.createElement('details');
+  private readonly light = document.createElement('span');
+  private readonly text = document.createElement('span');
+  private repeat: MoveName = 'idle';
+  private slow = 1;
+  private paused = false;
+  private lastBeat = 0;
+  private frames: number[] = [];
+
+  constructor(clock: BeatClock, player: MovePlayer, actions: Actions) {
+    this.clock = clock;
+    this.player = player;
+    this.root.id = 'panel';
+    this.root.open = true;
+    const summary = document.createElement('summary');
+    summary.textContent = 'Test panel';
+    this.root.append(summary);
+
+    const state = document.createElement('div');
+    state.className = 'state';
+    this.light.className = 'beat';
+    state.append(this.light, this.text);
+    this.root.append(state);
+
+    const buttons = document.createElement('div');
+    const pause = this.button(buttons, 'Pause', () => {
+      this.paused = !this.paused;
+      pause.textContent = this.paused ? 'Play' : 'Pause';
+    });
+    this.button(buttons, 'Step', () => {
+      this.paused = true;
+      pause.textContent = 'Play';
+      actions.step();
+    });
+    this.root.append(buttons);
+
+    this.select('Repeat', REPEAT, (move) => {
+      this.repeat = move;
+    });
+    this.select(
+      'Moves',
+      moveSets.map(({ name, moves }) => [name, moves] as const),
+      actions.setMoves,
+    );
+    this.select(
+      'Speed',
+      SPEEDS.map((speed) => [speed === 1 ? 'Normal' : `1/${1 / speed}`, speed] as const),
+      (speed) => {
+        this.slow = speed;
+      },
+    );
+    this.slider('Tempo', [90, 200, 1], clock.bpm, (bpm) => {
+      clock.bpm = bpm;
+    });
+    let proportions = NORMAL;
+    for (const [label, key] of [
+      ['Head', 'head'],
+      ['Arm', 'arm'],
+      ['Fist', 'fist'],
+    ] as const) {
+      this.slider(label, [0.6, 1.6, 0.05], 1, (size) => {
+        proportions = { ...proportions, [key]: size };
+        actions.setProportions(proportions);
+      });
+    }
+    document.body.append(this.root);
+  }
+
+  get speed(): number {
+    return this.paused ? 0 : this.slow;
+  }
+
+  /** Adds the repeated move, unless the player does something. Call once in each tick. */
+  intent(input: Intent): Intent {
+    const beat = Math.floor(this.clock.beat);
+    const start = beat !== this.lastBeat && beat % 2 === 0;
+    this.lastBeat = beat;
+    if (input.direction !== 0 || input.attack) return input;
+    switch (this.repeat) {
+      case 'walkForward':
+        return { direction: 1, attack: null };
+      case 'walkBack':
+        return { direction: -1, attack: null };
+      case 'punch':
+      case 'kick':
+        return { direction: 0, attack: start ? this.repeat : null };
+      default:
+        return input;
+    }
+  }
+
+  /** Call once in each frame. */
+  update(frameTime: number): void {
+    this.frames = [...this.frames.slice(-59), frameTime];
+    const average = this.frames.reduce((sum, time) => sum + time, 0) / this.frames.length;
+    const { beat } = this.clock;
+    this.light.style.opacity = beat % 1 < 0.15 ? '1' : '0.15';
+    this.text.textContent =
+      `${this.player.move}, tick ${this.player.moveTick.toFixed(0)}, beat ${beat.toFixed(2)}\n` +
+      `frame ${average.toFixed(1)} ms, longest ${Math.max(...this.frames).toFixed(1)}`;
+  }
+
+  private button(parent: HTMLElement, label: string, action: () => void): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', action);
+    parent.append(button);
+    return button;
+  }
+
+  private row(label: string, control: HTMLElement, value = ''): HTMLOutputElement {
+    const row = document.createElement('label');
+    const output = document.createElement('output');
+    output.textContent = value;
+    row.append(label, control, output);
+    this.root.append(row);
+    return output;
+  }
+
+  private select<T>(
+    label: string,
+    options: readonly (readonly [string, T])[],
+    change: (value: T) => void,
+  ): void {
+    const select = document.createElement('select');
+    select.append(...options.map(([name]) => new Option(name)));
+    select.addEventListener('change', () => {
+      const option = options[select.selectedIndex];
+      if (option) change(option[1]);
+      // Otherwise the arrow keys would change this list and not move the fighter.
+      select.blur();
+    });
+    this.row(label, select);
+  }
+
+  private slider(
+    label: string,
+    [min, max, step]: readonly [number, number, number],
+    value: number,
+    change: (value: number) => void,
+  ): void {
+    const input = document.createElement('input');
+    input.type = 'range';
+    Object.assign(input, { min, max, step });
+    input.value = String(value);
+    const output = this.row(label, input, input.value);
+    input.addEventListener('input', () => {
+      output.textContent = input.value;
+      change(input.valueAsNumber);
+    });
+  }
+}

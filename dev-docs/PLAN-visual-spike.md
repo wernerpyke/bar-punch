@@ -1,11 +1,11 @@
 # Plan: visual spike
 
-Date: 2026-12-27. Status: approved. **Steps 1 to 3 are built, and the user has given the go-ahead for step 4, which is next.** Still open: see "Start here".
+Date: 2026-12-27. Status: approved. **Steps 1 to 3 and 4.1 are built. Step 4A is next.** Still open: see "Start here".
 
 ## Start here (next session)
 
-1. Read "Findings from steps 1 to 3", below step 3. Then do step 4.
-2. `./dev-scripts/run.sh` starts the game. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
+1. Read "Findings from steps 1 to 3", below step 3, and step 4. Then do step 4A.
+2. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
 3. The screenshot script was temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Step 8 decides the permanent tool.
 
 Open points:
@@ -57,11 +57,13 @@ The opponent is the same character with a red shirt and brown trousers.
 
 ## Poses
 
+These references are for step 4B and later steps. Step 4A uses only the assembled example.
+
 | Move | Reference | Notes |
 |---|---|---|
-| Idle | `donnie/idle` | Wide guard. The bob follows the beat |
-| Walk forward, walk back | `donnie/walk` | 4 key poses, eased. Walking back is not only the forward walk in reverse: the guard is higher |
-| Punch | `donnie/super_attack` | Frame 0 to 3 windup, 4 smear, 5 to 8 follow-through. The best reference we have |
+| Idle | `donnie/idle`, `Idle` | Wide guard. The bob follows the beat |
+| Walk forward, walk back | `donnie/walk`, `Forward`, `Backward` | 4 key poses, eased. Walking back is not only the forward walk in reverse: the guard is higher |
+| Punch | `donnie/super_attack`, `Punch_Still` | Frame 0 to 3 windup, 4 smear, 5 to 8 follow-through. The best reference we have |
 | Kick | `Kick_Still`, and the raised knee in `super_attack_1` | Donnie has no kick. Short legs need a strong body lean |
 | Advance and retreat attacks | None | The same upper body as punch and kick, with other legs and lean (V5) |
 | Block | `donnie/block`, frames 1, 2, 6 and 7 | Forearms in front of the face |
@@ -141,9 +143,38 @@ Each step can be run and looked at. **Stop** means that the user looks before wo
 - If a pose needs a limb between body parts (for example a hand behind the head but in front of the torso), or a third switch, replace the switches with one setting per limb: `behind`, `middle` or `front`. A limb always stays together. Step 5 is the likely moment.
 
 ### 4. Movement
-- Beat clock with a tempo slider, idle bob, walking, punch, kick, and the advance and retreat attacks.
-- The touch buttons play the moves. Holding a direction and pressing punch gives the advance or retreat attack.
-- Test panel: choose a move, slow motion, single step, proportion sliders.
+
+**Second goal, from the user (2026-12-28):** find a way to pose and animate future characters that have no example frames of their own. So step 4 compares two sets of references for the same moves, and then tests the result on a second body.
+
+**4.1 Shared base**
+- Beat clock with a tempo slider, move playback, and the touch buttons.
+- Test panel: choose a move, choose a set of moves, slow motion, single step, proportion sliders.
+- The kick. Donnie has no kick frames, so it would be almost the same in 4A and 4B. It is built once, from `Kick_Still`.
+- Idle, walk and punch are placeholders from the step 3 poses, until 4A.
+
+Findings from 4.1:
+- **The kick moves the body over the front foot.** The step 3 poses would have made the standing foot slide by 12 units. Now that foot stays still, so the kick reaches about 11 units further. A test checks this.
+- **The idle and the walk follow the beat, and the walking speed follows the tempo.** At 180 BPM a fighter walks 50% faster than at 120. The feet would slide if only one of them changed. This is a choice for the spike, not a rule of the game. Attacks have a fixed length in ticks.
+- **An attack always plays to its end,** and presses during it are ignored. This is also only for the spike.
+- A new set of moves goes in `src/spike/move-sets.ts`. The panel then lists it.
+
+**4A. Example only**
+- Idle (with the bob), walk forward, walk back and punch, from `Example_Character_Assembled` only: `Idle`, `Forward`, `Backward`, `Punch_Still`.
+- Make new key poses. Do not start from the step 3 poses, because they used Donnie's frames. 4A comes before 4B for the same reason.
+
+**4B. Combined**
+- The same four moves. `donnie` gives the style, stance, timing and smear. The example gives the body movement: foot lift, weight shift, shoulder turn and back leg.
+
+**Stop: the user compares 4A and 4B** in the panel, at the same tempo. If 4A is about as good, the example is enough for new characters. If 4B is clearly better, list what Donnie's frames added: those become design choices for each new character.
+
+**4.2 Second body**
+- Play the chosen moves on a rough figure with other proportions: tall and slim, with a small head.
+- Expected problem: hip heights and foot positions in the poses are fixed numbers that suit Donnie. They probably need to scale with the leg and arm lengths.
+- **Then the user decides the method for new characters.** Recommendation so far: one shared set of basic moves, with a small set of style changes (stance, lean, timing) for each character. Record it as an ADR.
+
+**4.3 Finish**
+- Advance and retreat attacks: hold a direction and press punch or kick.
+- Write the method for new characters in `dev-docs/`.
 
 ### 5. Deformation and reactions
 - First check if the reactions need a new drawing order (see "Drawing order", after step 3).

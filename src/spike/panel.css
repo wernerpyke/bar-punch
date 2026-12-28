@@ -1,0 +1,66 @@
+#panel {
+  position: fixed;
+  z-index: 1;
+  top: 60px;
+  right: 8px;
+  width: 270px;
+  padding: 8px 12px;
+  background: #17130fe6;
+  border: 1px solid #5a4632;
+  font-size: 13px;
+}
+
+/* On a phone the panel covers the controls and leaves the stage free. */
+@media (max-width: 900px) {
+  #panel {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: calc(100dvh - 52px - 100vw);
+    overflow-y: auto;
+  }
+
+  #panel:not([open]) {
+    width: auto;
+  }
+}
+
+#panel label {
+  display: grid;
+  grid-template-columns: 64px 1fr 40px;
+  gap: 8px;
+  align-items: center;
+  min-height: 30px;
+}
+
+#panel input,
+#panel select {
+  width: 100%;
+  min-width: 0;
+}
+
+#panel button {
+  width: auto;
+  height: 36px;
+  padding: 0 16px;
+  margin-right: 8px;
+  clip-path: none;
+}
+
+#panel .state {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+  font:
+    11px ui-monospace,
+    monospace;
+  white-space: pre;
+}
+
+#panel .beat {
+  width: 24px;
+  height: 24px;
+  background: #ffd36b;
+}

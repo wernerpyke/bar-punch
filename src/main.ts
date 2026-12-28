@@ -1,14 +1,26 @@
 import { Application, Container, Graphics } from 'pixi.js';
 import { art, opponentColours } from './characters/donnie/art';
-import { poses } from './characters/donnie/poses';
 import { skeleton } from './characters/donnie/skeleton';
+import { BeatClock, TICKS_PER_SECOND } from './clock';
+import { Controls } from './controls';
 import { loadCharacter } from './render/art';
 import { FighterView } from './render/fighter-view';
-import { applyPose, placement } from './rig/skeleton';
+import { type Intent, MovePlayer } from './rig/move-player';
+import { applyPose, NORMAL, type Proportions, placement } from './rig/skeleton';
+import { moveSets } from './spike/move-sets';
+import { Panel } from './spike/panel';
 
 /** The stage shows a square of this many units. A fighter is 64 units high. */
 const VIEW = 180;
 const FLOOR = 150;
+/** The nearest that a fighter can come to the edge and to the opponent. */
+const EDGE = 25;
+const NEAREST = 42;
+const OPPONENT_X = 125;
+
+const START_BPM = 120;
+const STILL: Intent = { direction: 0, attack: null };
+const parameters = new URLSearchParams(location.search);
 
 const element = <T extends HTMLElement>(selector: string): T => {
   const found = document.querySelector<T>(selector);
@@ -40,14 +52,55 @@ async function start(): Promise<void> {
     loadCharacter(art, pixelsPerUnit),
     loadCharacter(art, pixelsPerUnit, opponentColours),
   ]);
-  const places = [placement({ x: 55, y: FLOOR }, 1), placement({ x: 125, y: FLOOR }, -1)];
-  const rigged = applyPose(skeleton, poses.idle);
-  fighters.forEach((images, i) => {
-    const place = places[i];
-    if (!place) return;
-    const view = new FighterView(images);
-    view.update(poses.idle, rigged, place);
-    world.addChild(view.container);
+  const [playerView, opponentView] = fighters.map((images) => new FighterView(images));
+  if (!playerView || !opponentView) throw new Error('A fighter is missing');
+  world.addChild(opponentView.container, playerView.container);
+
+  const clock = new BeatClock(START_BPM);
+  const player = new MovePlayer(moveSets[0].moves, clock);
+  const opponent = new MovePlayer(moveSets[0].moves, clock);
+  const controls = new Controls();
+  let playerX = 55;
+  let proportions: Proportions = NORMAL;
+
+  const tick = (intent: Intent) => {
+    clock.advance();
+    const x = playerX + player.step(intent);
+    playerX = Math.min(Math.max(x, EDGE), OPPONENT_X - NEAREST);
+    opponent.step(STILL);
+  };
+  const draw = () => {
+    for (const [view, { pose }, x, facing] of [
+      [playerView, player, playerX, 1],
+      [opponentView, opponent, OPPONENT_X, -1],
+    ] as const) {
+      const rigged = applyPose(skeleton, pose, proportions);
+      view.update(pose, rigged, placement({ x, y: FLOOR }, facing));
+    }
+  };
+
+  const panel = parameters.has('panel')
+    ? new Panel(clock, player, {
+        step: () => tick(panel?.intent(controls.read()) ?? STILL),
+        setMoves: (moves) => {
+          player.moves = opponent.moves = moves;
+        },
+        setProportions: (changed) => {
+          proportions = changed;
+        },
+      })
+    : undefined;
+
+  // Half a tick of slack: on a 60 Hz screen, small timing errors then never skip or double a tick.
+  let pending = 0.5;
+  app.ticker.add(({ deltaMS, elapsedMS }) => {
+    pending += (deltaMS / 1000) * TICKS_PER_SECOND * (panel?.speed ?? 1);
+    for (; pending >= 1; pending--) {
+      const input = controls.read();
+      tick(panel?.intent(input) ?? input);
+    }
+    draw();
+    panel?.update(elapsedMS);
   });
 
   const resize = () => {
@@ -74,5 +127,5 @@ function showMeasurements(): void {
   update();
 }
 
-if (new URLSearchParams(location.search).has('measure')) showMeasurements();
+if (parameters.has('measure')) showMeasurements();
 await start();

@@ -1,13 +1,13 @@
 # Research: graphics
 
-Date: 2026-12-27, revised the same day after the user's feedback and examples. Status: open. Decided: TypeScript (`adr-t1`), no physics (`adr-t2`), a jointed rig with one sprite per body part (`adr-t4`), our own rig with poses made by Claude (`adr-t5`), the angular visual style (`adr-t6`), PixiJS (`adr-t7`), and body parts that code can deform (`adr-t8`). The rest is recommendation.
+Date: 2026-12-27, revised the same day after the user's feedback and examples, and on 2026-12-28 (pose references). Status: open. Decided: TypeScript (`adr-t1`), no physics (`adr-t2`), a jointed rig with one sprite per body part (`adr-t4`), our own rig with poses made by Claude (`adr-t5`), the angular visual style (`adr-t6`), PixiJS (`adr-t7`), and body parts that code can deform (`adr-t8`). The rest is recommendation.
 
 ## Summary
 
 1. **Characters: body-part sprites on a jointed rig**, as in Spine or DragonBones. Each part (head, fist, forearm) is drawn once. Poses move the parts, and code can also skew, stretch, squash and dent them. Nobody draws a whole character for each frame.
 2. **Look: flat, faceted polygons with smooth edges**, and a large head, as in the user's style example. It is not pixel art.
 3. **Parts: SVG files**, turned into images at the phone's resolution when the game loads.
-4. **Rig: a small one of our own.** Claude makes a default character, with poses based on the assembled example. Its first parts are simple polygons.
+4. **Rig: a small one of our own.** Claude makes a default character, Donnie. The old `donnie` sprites guide style and stance, and the assembled example guides body movement. The first parts are simple polygons.
 5. **Technology: TypeScript and PixiJS**, without a game framework.
 6. **No physics.** The knockout is animated with poses too.
 
@@ -127,7 +127,13 @@ SVG suits this style because every part is a few flat polygons. Claude can write
 
 ### The default character
 
-Claude makes one default character. Its poses are based on these folders in `input/Example_Character_Assembled/`. The example faces left.
+Claude makes one default character, Donnie. There are two references:
+- **`donnie` sprites:** style, stance, timing and smear. They have idle, walk, block, hit and two attacks, but no kick and no knockout.
+- **`input/Example_Character_Assembled/`:** how the body moves, and the only reference for the kick and the knockout. The example faces left.
+
+Later characters will not have sprites of their own. The visual spike therefore also tests moves that use only the assembled example.
+
+These are the relevant folders of the assembled example:
 
 | Game state | Reference | Use |
 |---|---|---|

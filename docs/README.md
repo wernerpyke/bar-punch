@@ -12,9 +12,31 @@ This installs the packages if needed, starts the game and prints two addresses. 
 
 | Address | What it shows |
 |---|---|
-| `/` | The game: bars, stage and buttons. The fighters stand still and the buttons do nothing yet |
+| `/` | The game: bars, stage and buttons. The left fighter walks, punches and kicks. There are no fight rules yet |
+| `/?panel` | The same, with the test panel |
 | `/?measure` | The same, with the sizes that the phone gives us |
 | `/pose-sheet.html` | The main pose of every move, at phone size and enlarged. Switches: opponent, bones, silhouette |
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Left and right arrow | Walk |
+| Z | Punch |
+| X | Kick |
+
+## Test panel
+
+| Control | What it does |
+|---|---|
+| Repeat | Plays one move again and again. Attacks start on every second beat |
+| Moves | Chooses the set of moves |
+| Tempo | Beats per minute. The idle and the walk follow the beat. Attacks have a fixed length |
+| Speed | Slow motion |
+| Pause, Step | Stops the game, and moves it forward by one tick (1/60 s) |
+| Head, Arm, Fist | Changes the proportions of both fighters |
+
+The square lights up on each beat. The text shows the move, its tick, the beat and the frame time.
 
 ## Open the game on a phone
 

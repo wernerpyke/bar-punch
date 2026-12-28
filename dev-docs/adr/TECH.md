@@ -34,11 +34,13 @@
 
 ## adr-t5. Own rig, with poses made by Claude (2026-12-27)
 
-**Decision.** Claude makes a default character, with poses based on the relevant ones in `input/Example_Character_Assembled/`. The first body parts are simple polygons. The poses are data for a small rig of our own, not a Spine or DragonBones project.
+**Decision.** Claude makes a default character and its poses. The first body parts are simple polygons. The poses are data for a small rig of our own, not a Spine or DragonBones project.
 
 **Rationale.** The user wants Claude to make the character. The Spine and DragonBones editors need a person to pose it, and Spine needs a paid licence. The game needs only a small part of what those tools do.
 
-**How to apply.** Do not add a Spine or DragonBones runtime. DragonBones is a reference for the design: see `dev-docs/RESEARCH-GRAPHICS.md`, section 2. Its licence is MIT, so keep its notice if code is copied. Keep poses separate from part images, so that better art can replace the simple polygons. The pose list is in `dev-docs/RESEARCH-GRAPHICS.md`, section 3.
+**How to apply.** Do not add a Spine or DragonBones runtime. DragonBones is a reference for the design: see `dev-docs/RESEARCH-GRAPHICS.md`, section 2. Its licence is MIT, so keep its notice if code is copied. Keep poses separate from part images, so that better art can replace the simple polygons.
+
+**References (revised 2026-12-28).** This record first said that all poses are based on `input/Example_Character_Assembled/`. The user then chose Donnie as the first character, so the user's old `donnie` sprites became the main reference for style and stance. The assembled example shows how the body moves. How to pose later characters, which have no sprites of their own, is not decided. The pose list is in `dev-docs/RESEARCH-GRAPHICS.md`, section 3.
 
 ## adr-t6. Angular visual style (2026-12-27)
 

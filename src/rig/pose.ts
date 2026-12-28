@@ -81,6 +81,8 @@ export interface Move {
   readonly length: number;
   /** A looping move eases from its last key back to its first. */
   readonly loop: boolean;
+  /** How far the fighter walks forward in one full length, in units. */
+  readonly travel?: number;
 }
 
 const eases: Record<Ease, (t: number) => number> = {
