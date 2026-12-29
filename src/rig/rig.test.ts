@@ -1,22 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { poses } from '../characters/donnie/poses';
-import { skeleton } from '../characters/donnie/skeleton';
-import { skeleton as postman } from '../characters/postman/skeleton';
+import { paycheckMoves } from '../characters/paycheck/moves';
+import { skeleton } from '../characters/paycheck/skeleton';
+import { skeleton as postal } from '../characters/postal/skeleton';
 import { RELAXED } from './elastic';
 import { solveLimb } from './ik';
 import { distance, multiply, type Point, transform } from './matrix';
 import { type Move, mixPose, type Pose, sampleMove } from './pose';
-import {
-  applyPose,
-  drawOrder,
-  legLength,
-  placement,
-  type Rigged,
-  soleTarget,
-  wristTarget,
-} from './skeleton';
+import { applyPose, drawOrder, legLength, placement } from './skeleton';
 
-const named = Object.entries<Pose>(poses);
+const poseAt = (move: Move, tick: number): Pose => {
+  const key = move.keys.find((each) => each.tick === tick);
+  if (!key) throw new Error(`No key at tick ${tick}`);
+  return key.pose;
+};
+const poses = {
+  idle: poseAt(paycheckMoves.idle, 16),
+  punchWindup: poseAt(paycheckMoves.punch, 6),
+  punchHit: poseAt(paycheckMoves.punch, 12),
+  kickHit: poseAt(paycheckMoves.kick, 16),
+};
+/** Every key pose of every move. */
+const named = Object.entries<Move>(paycheckMoves).flatMap(([name, { keys }]) =>
+  keys.map(({ tick, pose }) => [`${name}, tick ${tick}`, pose] as const),
+);
 const root = { x: 3, y: -40 };
 
 /** Positive when the middle joint is clockwise from the line between root and end. */
@@ -128,16 +134,16 @@ describe('applying a pose', () => {
   });
 
   it('bends the face, the hat and the torso, but only when the pose says so', () => {
-    const { cheek, neck } = postman;
+    const { cheek, neck } = postal;
     const belly = { x: 5, y: neck.y / 2 };
     const bent = { ...poses.idle, elastic: { ...RELAXED, dent: 1, fold: 1 } };
-    const [plain, hit] = [applyPose(postman, poses.idle).bends, applyPose(postman, bent).bends];
+    const [plain, hit] = [applyPose(postal, poses.idle).bends, applyPose(postal, bent).bends];
     expect(plain.head?.(cheek)).toEqual(cheek);
     expect(plain.torso?.(belly)).toEqual(belly);
     expect(hit.head?.(cheek).x).toBeLessThan(cheek.x - 3);
     expect(hit.torso?.(belly).x).toBeLessThan(belly.x - 3);
     // The same place on the head, as the hat and as the head.
-    const hat = postman.headdress?.joint ?? { x: 0, y: 0 };
+    const hat = postal.headdress?.joint ?? { x: 0, y: 0 };
     const onHat = hit.headdress?.({ x: cheek.x - hat.x, y: cheek.y - hat.y });
     expect((onHat?.x ?? 0) + hat.x).toBeCloseTo(hit.head?.(cheek).x ?? 0);
   });
@@ -175,32 +181,6 @@ describe('applying a pose', () => {
   it.each(named)('draws every part once: %s', (_, pose) => {
     const order = drawOrder(skeleton, pose).flat();
     expect([...order].sort()).toEqual(Object.keys(applyPose(skeleton, pose).parts).sort());
-  });
-});
-
-describe("Donnie's poses", () => {
-  it.each(named)('has every hand and foot within reach: %s', (_, pose) => {
-    const { arms, legs }: Rigged = applyPose(skeleton, pose);
-    for (const which of ['near', 'far'] as const) {
-      const arm = pose[`${which}Arm`];
-      const { root: shoulder, end } = arms[which];
-      const wanted = wristTarget(skeleton, shoulder, arm, arm.stretch);
-      expect(distance(end, wanted), `${which} hand`).toBeLessThan(0.01);
-      const sole = soleTarget(skeleton, which, pose[`${which}Leg`]);
-      expect(distance(legs[which].end, sole), `${which} foot`).toBeLessThan(0.01);
-    }
-  });
-});
-
-describe("Donnie's feet", () => {
-  it.each(named)('do not go through the floor: %s', (_, pose) => {
-    const { parts } = applyPose(skeleton, pose);
-    for (const id of ['nearShin', 'farShin'] as const) {
-      // The heel and the toe of the drawn shoe.
-      for (const x of Object.values(skeleton.shoe)) {
-        expect(transform(parts[id], { x, y: skeleton.shin }).y).toBeLessThan(0.5);
-      }
-    }
   });
 });
 

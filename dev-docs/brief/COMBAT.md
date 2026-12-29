@@ -25,6 +25,11 @@ Answer:
 
 Answer:
 
+**3.5 Can an attack hit the legs?** For example, a front foot that is far forward. Until this is answered, the balance rules count only the head and body, and legs only for a low sweep. If legs always count, Postal's retreat attacks lose most of their advantage in reach, because the front leg stays forward when the body leans back.
+Suggestion: only a low attack can hit the legs.
+
+Answer:
+
 ## 4. Timing and the beat (first)
 
 **4.1 What happens when an attack is pressed off the beat?** For example: weaker, slower, or it fails.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { fighters } from '../characters/fighters';
 import { BeatClock } from '../clock';
-import { fighters } from '../spike/fighters';
 import { contactPoint } from './contact';
 import { RELAXED } from './elastic';
 import { distance, transform } from './matrix';

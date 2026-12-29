@@ -1,17 +1,16 @@
 import { type MoveSet, TICKS_PER_BEAT } from '../../rig/move-player';
 import type { Move, Pose } from '../../rig/pose';
 import { punchElastic } from '../shared/elastic';
-import { kick } from '../shared/kick';
+import { type KickPoses, kick } from '../shared/kick';
 import { reactions } from '../shared/reactions';
 import { arm, leg, type Pair, walk } from '../shared/walk';
-import { poses } from './poses';
 
 /**
- * Donnie is heavy: a wide stance, a stamp and a low lunge. The old frames give the stance, the style and the order of the punch. The assembled
+ * Paycheck is heavy: a wide stance, a stamp and a low lunge. The old `donnie` frames give the stance, the style and the order of the punch. The assembled
  * example gives the movement of the feet, the shift of weight and the turn of the shoulders.
  */
 
-/** Donnie's idle, last frame: wide stance, far fist beside the head, near forearm level. */
+/** Last frame of the old `donnie` idle: wide stance, far fist beside the head, near forearm level. */
 const guard: Pose = {
   hips: { x: 0, y: -91, angle: 0 },
   lean: 0,
@@ -28,7 +27,7 @@ const guard: Pose = {
   deform: {},
 };
 
-/** Donnie's first frame: he sits down into the stance. The fists rise, as in the example. */
+/** First frame of the old `donnie` idle: he sits down into the stance. The fists rise, as in the example. */
 const guardLow: Pose = {
   ...guard,
   hips: { x: 2, y: -79, angle: 1 },
@@ -49,7 +48,7 @@ const idle: Move = {
   loop: true,
 };
 
-/** Donnie walks with his elbows out and his hands at the waist. */
+/** Paycheck walks with his elbows out and his hands at the waist. */
 const FORWARD_NEAR: readonly Pair[] = [
   [19, 56],
   [19, 58],
@@ -92,7 +91,7 @@ const BACK_FAR: readonly Pair[] = [
   [42, -19],
 ];
 
-/** Donnie's frames 1 to 3: front foot up, front arm across the face, near fist far behind. */
+/** Frames 1 to 3 of the old `donnie` punch: front foot up, front arm across the face, near fist far behind. */
 const punchWindup: Pose = {
   ...guard,
   hips: { x: -27, y: -91, angle: -5 },
@@ -120,7 +119,7 @@ const punchExtend: Pose = {
   nearLeg: leg(-32, 0, 12),
 };
 
-/** Donnie's frame 5: a low lunge with the far elbow high behind. The arm is straight. */
+/** Frame 5 of the old `donnie` punch: a low lunge with the far elbow high behind. The arm is straight. */
 const punchHit: Pose = {
   ...punchExtend,
   hips: { x: 18, y: -73, angle: 6 },
@@ -133,14 +132,14 @@ const punchHit: Pose = {
   nearLeg: leg(-32, 0, 28),
 };
 
-/** Donnie's frames 6 to 8: he stays low, and the arm sinks a little. */
+/** Frames 6 to 8 of the old `donnie` punch: he stays low, and the arm sinks a little. */
 const punchFollow: Pose = {
   ...punchHit,
   swing: 10,
   nearArm: arm([90, 37]),
 };
 
-/** Donnie's frame 9: the arm bends before the body comes back up. */
+/** Frame 9 of the old `donnie` punch: the arm bends before the body comes back up. */
 const punchRecover: Pose = {
   ...guard,
   hips: { x: 11, y: -77, angle: 3 },
@@ -306,7 +305,66 @@ const late = (move: Move, hit: number): Move => ({
   ],
 });
 
-export const donnieMoves: MoveSet = {
+/** Paycheck's legs are short, so a kick stretches the leg. */
+const KICK_STRETCH = 1.4;
+
+/** He stands on the far foot. It stays where it is in the guard, and the body moves over it. */
+const kickPoses = {
+  kickLift: {
+    ...guard,
+    hips: { x: 32, y: -86, angle: 2 },
+    lean: 5,
+    twist: 0.1,
+    head: { x: 0, y: 0, angle: 3 },
+    swing: -8,
+    nearArm: arm([5, 42]),
+    farArm: arm([51, -33]),
+    nearLeg: leg(3, -6, 35),
+    farLeg: leg(30),
+  },
+  kickWindup: {
+    ...guard,
+    hips: { x: 50, y: -95, angle: -8 },
+    lean: -12,
+    twist: 0.4,
+    head: { x: 1, y: 0, angle: -4 },
+    swing: 10,
+    nearArm: arm([-51, 33]),
+    farArm: arm([47, -37]),
+    nearLeg: leg(131, -35, -20),
+    farLeg: leg(30),
+    nearLegInFront: true,
+  },
+  kickExtend: {
+    ...guard,
+    hips: { x: 55, y: -93, angle: -12 },
+    lean: -20,
+    twist: 0.5,
+    head: { x: 2, y: 0, angle: -8 },
+    face: 'attacking',
+    nearArm: arm([-60, 33]),
+    farArm: arm([51, -28]),
+    nearLeg: leg(190, -51, -60, { stretch: 1.15 }),
+    farLeg: leg(30),
+    nearLegInFront: true,
+  },
+  kickHit: {
+    ...guard,
+    hips: { x: 59, y: -93, angle: -14 },
+    lean: -26,
+    twist: 0.6,
+    head: { x: 2, y: 1, angle: -10 },
+    face: 'attacking',
+    swing: 30,
+    nearArm: arm([-65, 33]),
+    farArm: arm([51, -23]),
+    nearLeg: leg(247, -98, -100, { stretch: KICK_STRETCH }),
+    farLeg: leg(30),
+    nearLegInFront: true,
+  },
+} satisfies KickPoses;
+
+export const paycheckMoves: MoveSet = {
   ...reactions(guard, { stagger: 26, lying: 57, rest: 4 }),
   idle,
   walkForward: walk(1, {
@@ -338,9 +396,9 @@ export const donnieMoves: MoveSet = {
     farHand: BACK_FAR,
   }),
   punch: late(punch, 12),
-  kick: late(kick(guard, poses), 16),
+  kick: late(kick(guard, kickPoses), 16),
   advancePunch: late(advancePunch, 12),
   retreatPunch: late(retreatPunch, 12),
-  advanceKick: late(kick(guard, poses, { travel: 50, lean: 16 }), 16),
-  retreatKick: late(kick(guard, poses, { travel: -45, lean: -12 }), 16),
+  advanceKick: late(kick(guard, kickPoses, { travel: 50, lean: 16 }), 16),
+  retreatKick: late(kick(guard, kickPoses, { travel: -45, lean: -12 }), 16),
 };

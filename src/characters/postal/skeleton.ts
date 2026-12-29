@@ -1,6 +1,6 @@
 import type { Skeleton } from '../../rig/skeleton';
 
-/** The postman: a small, thin fighter with long limbs and a small head. About 57 units high. */
+/** Postal, a postman: a small, thin fighter with long limbs and a small head. About 57 units high. */
 export const skeleton: Skeleton = {
   shoulder: {
     near: { x: -5, y: -15, forward: 9, back: -2 },

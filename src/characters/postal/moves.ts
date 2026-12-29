@@ -6,11 +6,11 @@ import { reactions } from '../shared/reactions';
 import { arm, leg, type Pair, walk } from '../shared/walk';
 
 /**
- * The postman's own moves. The foot pattern of the walk and the timing of the kick are shared. The
+ * Postal's own moves. The foot pattern of the walk and the timing of the kick are shared. The
  * stance, the punch and the kick poses are his. He stands narrow and light, with the rear heel up.
  */
 
-/** Stretch of the retreat attacks at the hit. They must reach further than Donnie's attacks. */
+/** Stretch of the retreat attacks at the hit. They must reach further than Paycheck's attacks. */
 const LONG_REACH = 1.35;
 
 /** The bag in the guard stance, on the beat: at the front end of its swing. */
@@ -412,7 +412,7 @@ const shield: Partial<Pose> = {
 
 const own = reactions(guard, { stagger: 42, lying: 36, rest: REST, block: shield });
 
-export const postmanMoves: MoveSet = {
+export const postalMoves: MoveSet = {
   ...own,
   idle,
   walkForward: {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { type Fighter, fighters } from '../characters/fighters';
 import { BeatClock } from '../clock';
 import { contactPoint } from '../rig/contact';
 import { MovePlayer } from '../rig/move-player';
 import { legLength } from '../rig/skeleton';
-import { type Fighter, fighters } from './fighters';
 import { intentOf, type Result, SCENE_LENGTH, Scene, STILL } from './scene';
 
 const ATTACKS = [
@@ -101,10 +101,12 @@ describe('scenes', () => {
   });
 
   it('does nothing before the attack and after the reaction', () => {
-    const [donnie] = fighters;
-    const scene = new Scene(donnie, donnie, { direction: 0, attack: 'punch' }, 'hit');
+    const [paycheck] = fighters;
+    const scene = new Scene(paycheck, paycheck, { direction: 0, attack: 'punch' }, 'hit');
     expect(scene.commands(1).attacker.intent).toBe(STILL);
-    expect(play(donnie, donnie, 'punch', 'hit').at(-1)).toMatchObject({ a: 'idle', d: 'idle' });
-    expect(play(donnie, donnie, 'punch', 'knockout').at(-1)).toMatchObject({ d: 'knockoutBody' });
+    expect(play(paycheck, paycheck, 'punch', 'hit').at(-1)).toMatchObject({ a: 'idle', d: 'idle' });
+    expect(play(paycheck, paycheck, 'punch', 'knockout').at(-1)).toMatchObject({
+      d: 'knockoutBody',
+    });
   });
 });

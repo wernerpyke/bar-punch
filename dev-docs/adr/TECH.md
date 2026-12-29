@@ -40,7 +40,7 @@
 
 **How to apply.** Do not add a Spine or DragonBones runtime. DragonBones is a reference for the design: see `dev-docs/RESEARCH-GRAPHICS.md`, section 2. Its licence is MIT, so keep its notice if code is copied. Keep poses separate from part images, so that better art can replace the simple polygons.
 
-**References (revised 2026-12-28).** This record first said that all poses are based on `input/Example_Character_Assembled/`. The user then chose Donnie as the first character, so the user's old `donnie` sprites became the main reference for style and stance. The assembled example shows how the body moves. Later characters have no sprites of their own: see `adr-t9`. The pose list is in `dev-docs/RESEARCH-GRAPHICS.md`, section 3.
+**References (revised 2026-12-28).** This record first said that all poses are based on `input/Example_Character_Assembled/`. The user then chose Paycheck (first named Donnie) as the first character, so the user's old `donnie` sprites became the main reference for style and stance. The assembled example shows how the body moves. Later characters have no sprites of their own: see `adr-t9`. The pose list is in `dev-docs/RESEARCH-GRAPHICS.md`, section 3.
 
 ## adr-t6. Angular visual style (2026-12-27)
 
@@ -74,6 +74,32 @@ Each character can have up to two decorations:
 - **A body ornament** that swings, such as a tie or a bag.
 - **A headdress**, such as a hat, or something that hovers above the head, such as a parrot.
 
-**Rationale.** The visual spike tested Donnie (bulky) and a postman (small, with long limbs) on the same rig. Donnie's scaled moves worked on the postman, except the kick, but the postman then moved like Donnie. His own poses gave him a character of his own. New characters will not have example frames, and this method does not need them. The decorations are the user's addition: they make characters easy to tell apart, and the swing adds life.
+**Rationale.** The visual spike tested Paycheck (bulky) and Postal (a postman: small, with long limbs) on the same rig. Paycheck's scaled moves worked on Postal, except the kick, but Postal then moved like Paycheck. His own poses gave him a character of his own. New characters will not have example frames, and this method does not need them. The decorations are the user's addition: they make characters easy to tell apart, and the swing adds life.
 
-**How to apply.** Start a new character with its bone lengths and rough parts. Then make its guard, walk style, punch and kick. Use `input/Example_Character_Assembled` as a reference for how a body moves. Run the tests for reach, floor and sliding feet after every pose change. Do not add a third decoration slot without asking the user. The swing is written as data, not calculated with physics (`adr-t2`). Whether block, parry, hit reactions and knockout can be shared is not decided.
+**How to apply.** Start a new character with its bone lengths and rough parts. Then make its guard, walk style, punch and kick. Use `input/Example_Character_Assembled` as a reference for how a body moves. Run the tests for reach, floor and sliding feet after every pose change. Do not add a third decoration slot without asking the user. The swing is written as data, not calculated with physics (`adr-t2`).
+
+**Reactions (added 2026-12-29).** Block, parry, hit reactions and knockout are shared too. The user accepted them on both bodies. A character may have its own block, such as Postal's bag.
+
+## adr-t10. The game grows from the visual spike (2026-12-29)
+
+**Decision.** The rig, the characters, the drawing code, the camera and the bar of the visual spike become the base of the game. The test panel and the scripted scenes are tools. They are not part of the game.
+
+**Rationale.** The user tested the spike on an iPhone 16e. The poses are clear, a parry looks different from a block, the deformation is good, and it runs at a steady 60 frames per second. There is no reason to build these parts again.
+
+**How to apply.** Fight rules are a new part. They decide what happens and send reactions to `MovePlayer`, as the scripted scenes do now. Remove the scenes when the fight rules replace them. Android and older phones are not tested yet.
+
+## adr-t11. Body parts are SVG files (2026-12-29)
+
+**Decision.** Each body part is an SVG file of flat polygons. The game turns it into an image at the size of the screen when it loads.
+
+**Rationale.** Both fighters of the visual spike use them. They stay sharp on every screen, Claude can write them, and a person can open them in a drawing program. The tests can also read their shapes, to measure reach.
+
+**How to apply.** One file for each part, in the `parts/` folder of the character. Use only polygons with `points`: the measurement in `src/balance/` reads nothing else.
+
+## adr-t12. Balance rules are a table that a test checks (2026-12-29)
+
+**Decision.** The user writes balance rules as rows in `dev-docs/brief/BALANCE.md`. A test reads the table and measures every rule.
+
+**Rationale.** Short rules are easy to write and compare. A pose change can break the balance without anybody seeing it, and the test finds that. One table for the user and the test means that they cannot differ.
+
+**How to apply.** If a rule fails, do not change the rule to make the test pass: ask the user. Now the test measures the drawn poses, without deformation. When the hitboxes exist, measure those (`adr-t8`).

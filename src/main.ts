@@ -10,6 +10,7 @@ import {
   ROOM,
   VIEW,
 } from './camera';
+import { type Fighter, fighters } from './characters/fighters';
 import { BeatClock, TICKS_PER_SECOND } from './clock';
 import { Controls } from './controls';
 import { loadCharacter } from './render/art';
@@ -22,7 +23,6 @@ import { type Intent, MovePlayer, type Reaction } from './rig/move-player';
 import { rigid } from './rig/pose';
 import { applyPose, legLength, NORMAL, type Proportions, placement } from './rig/skeleton';
 import { smearOf } from './rig/smear';
-import { type Fighter, fighters } from './spike/fighters';
 import { Panel } from './spike/panel';
 import { SCENE_LENGTH, Scene, STILL } from './spike/scene';
 

@@ -1,9 +1,9 @@
 import './panel.css';
 import { ROOM } from '../camera';
+import { type Fighter, fighters } from '../characters/fighters';
 import type { BeatClock } from '../clock';
 import type { Intent, MoveName, MovePlayer } from '../rig/move-player';
 import { NORMAL, type Proportions } from '../rig/skeleton';
-import { type Fighter, fighters } from './fighters';
 import { intentOf, type Result } from './scene';
 
 interface Actions {

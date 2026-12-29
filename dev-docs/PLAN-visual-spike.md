@@ -1,19 +1,21 @@
 # Plan: visual spike
 
-Date: 2026-12-27. Status: approved. **Steps 1 to 5 are built, and the user has accepted them.** Step 6 (the bar) is built and tested on the user's iPhone (stop 2). Step 7 is next. Still open: see "Start here".
+Date: 2026-12-27. Status: approved. **Steps 1 to 5 are built, and the user has accepted them.** Step 6 (the bar) is built and tested on the user's iPhone (stop 2). Step 7 is done. Step 8 is next. Still open: see "Start here".
+
+**New names since 2026-12-29:** Donnie is **Paycheck** (`src/characters/paycheck/`), and the postman is **Postal** (`src/characters/postal/`). The older text below keeps the old names.
 
 ## Start here (next session)
 
 1. Read "Findings from steps 1 to 3", below step 3, then the findings in step 4 and step 5, and `CHARACTERS.md`.
-2. Step 6 is done: see "Results of stop 2" there. Ask the user if the changes after stop 2 are good. Then do step 7.
-3. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
+2. Step 6 is done: see "Results of stop 2" there. Ask the user if the changes after stop 2 are good. Step 7 is done too. Do step 8.
+3. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `docs/README.md` has the other commands.
 4. The screenshot scripts were temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Open `/?panel`, set the lists, press "Step" to reach a tick, and photograph `#stage`. A scene starts on a beat. Step 8 decides the permanent tool.
 5. The user may already have the game running on port 5173. Use that server, and do not stop it.
 
 Open points:
-- **For the combat brief:** three questions from the spike are now in `brief/COMBAT.md`, as 3.3 (height of an attack), 3.4 (reach of retreat attacks) and 4.6 (a late direction). The user answers them there.
+- **For the combat brief:** four questions from the spike are now in `brief/COMBAT.md`, as 3.3 (height of an attack), 3.4 (reach of retreat attacks), 3.5 (hits on the legs) and 4.6 (a late direction). The user answers them there.
 - **Phone size:** the user tested in Chrome with an iPhone 16 emulator, and it looked the same as desktop Chrome. On 2026-12-29 the user tested on the real iPhone, and everything works. The sizes from `/?measure` were not reported.
-- **Donnie's origin** (question 1 below) is settled for the spike: the user decided on 2026-12-27 that our version is far enough from the original. Ask again before a public release. Every push still needs the user's OK.
+- **Donnie's origin** (question 1 below) is settled for the spike: the user decided on 2026-12-27 that our version is far enough from the original. His name is changed too (2026-12-29). Ask again before a public release. Every push still needs the user's OK.
 
 ## Goal
 
@@ -232,7 +234,6 @@ Findings from 4.3:
 - **Only a direction that is already held, or pressed in the same tick, counts.** A direction pressed just after the attack is ignored. The combat brief must decide if the game is more forgiving.
 - The slider problem is fixed. A list that was used last does not take the arrow keys either.
 - The comparison sets (4A, and the postman with Donnie's moves) are removed. The lasting files are now in `src/characters/`.
-- `src/characters/donnie/poses.ts` still has the step 3 poses. Step 5 needs block, parry, hits and knockout from it. Delete the idle, walk, punch, advance and retreat poses there when the pose sheet no longer needs them.
 
 ### 5. Deformation and reactions
 - **No hitboxes, hurtboxes or pushboxes yet** (the user's decision, 2026-12-28). They come with the fight rules, after the combat brief and the balance template (step 7). Step 5 prepares two things for them:
@@ -327,6 +328,10 @@ Changes after stop 2:
 ### 7. Finish
 - Record the results: update `RESEARCH-GRAPHICS.md`, `brief/VISUALS.md` and `CLAUDE.md`, and add decision records.
 - Delete `src/spike/` parts that are no longer needed.
+- **Status of step 7:**
+  - Done: the results are in `RESEARCH-GRAPHICS.md` (section 8), the brief and `adr-t10`. The pose sheet and the step 3 poses are deleted. The list of fighters moved to `src/characters/fighters.ts`.
+  - Kept: the test panel and the scenes. The balance rules and step 8 need them.
+  - Done: balance rules (`brief/BALANCE.md`, `src/balance/`, `adr-t12`), SVG confirmed for body parts (`adr-t11`), and the new names.
 - **Create a template for balance rules** (the user's request, 2026-12-28). It must make short rules easy to write, compare and test. First example: `Postman's defensive attacks beat Donnie i.t.o. reach`. Points to settle with the user:
   - What a rule needs, for example: who, which attack, against whom and which attack, on what (reach, speed, height), and by how much.
   - Where the rules live, and how they relate to `brief/COMBAT.md`.

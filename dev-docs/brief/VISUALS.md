@@ -23,7 +23,7 @@ Answer: See V7.
 **10.3 How does the beat show during attacks and blocks, when the idle bob is hidden?**
 Suggestion: a soft pulse in the background or floor.
 
-Answer:
+Answer: The lantern on the bar counter pulses on the beat. The user tested it on the phone (2026-12-29), and it helps.
 
 **10.4 What must be on screen during a fight?** For example: health, guard, round, score, early or late mark.
 
@@ -34,6 +34,10 @@ Answer:
 Answer:
 
 ## V. Questions for the visual spike
+
+**Result (2026-12-29):** the user tested the spike on the iPhone 16e and accepted the look, the poses, the deformation and the bar. What we learned is in `RESEARCH-GRAPHICS.md`, section 8.
+
+**Names:** since 2026-12-29, Donnie is called **Paycheck**, and the postman is called **Postal**. The answers below keep the old name.
 
 The spike tests the look and the animation, without fight rules. Every question has a suggestion, so `default` is enough.
 

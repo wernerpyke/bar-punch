@@ -15,7 +15,6 @@ This installs the packages if needed, starts the game and prints two addresses. 
 | `/` | The game: bars, stage and buttons. The left fighter walks, punches and kicks. There are no fight rules yet |
 | `/?panel` | The same, with the test panel |
 | `/?measure` | The same, with the sizes that the phone gives us |
-| `/pose-sheet.html` | The main pose of every move, at phone size and enlarged. Switches: opponent, bones, silhouette |
 
 ## Keyboard
 
@@ -36,7 +35,7 @@ The touch buttons work in the same way.
 | Repeat | Plays one move again and again. Attacks start on every second beat. Advance and retreat attacks start from the same place each time |
 | Result | What the attack in "Repeat" does to the other fighter: hit, blocked, parry and counter, or knockout. The scene starts again about every two seconds. The arrow keys, Z and X do nothing during a scene |
 | Attacker | The left or the right fighter. Choose "Right" to see the left fighter block or fall |
-| Left Character, Right Character | Donnie or the postman, for each side. The keys move the left one |
+| Left Character, Right Character | Paycheck or Postal, for each side. The keys move the left one |
 | Place | Starts the fighters in the middle of the room, or near the left or right wall |
 | Lantern pulse | The lantern is brightest on the beat. Turn this off to judge the beat from the bob alone |
 | Deformation | Turns stretch, squash, dents and smears on or off. The poses and the timing stay the same |

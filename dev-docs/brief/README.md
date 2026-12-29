@@ -6,8 +6,9 @@ The user's design, split by topic. Question numbers are unchanged, so `4.2` mean
 |---|---|---|
 | [CONCEPT.md](CONCEPT.md) | 1: idea, setting, tone | Answered |
 | [CONTROLS.md](CONTROLS.md) | 2: controls, fighter states, parry input | Answered |
-| [VISUALS.md](VISUALS.md) | 2.4 and 10: layout and look. V: questions for the visual spike | V answered. 10.3 to 10.5 open, not needed for the spike |
+| [VISUALS.md](VISUALS.md) | 2.4 and 10: layout and look. V: questions for the visual spike | V and 10.3 answered. 10.4 and 10.5 open |
 | [COMBAT.md](COMBAT.md) | 3 to 6: attacks, timing, sequences, defence | Open |
+| [BALANCE.md](BALANCE.md) | Rules that compare fighters, for example on reach. A test checks them | One rule. Add more at any time |
 | [PROGRESSION.md](PROGRESSION.md) | 7 to 9: winning, difficulty, opponents | Open |
 | [SCOPE.md](SCOPE.md) | 11 and 12: first playable version, anything else | Open |
 

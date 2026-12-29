@@ -1,6 +1,6 @@
 import type { Skeleton } from '../../rig/skeleton';
 
-/** A standing Donnie is 64 units high. The head is about 40% of that. */
+/** A standing Paycheck is 64 units high. The head is about 40% of that. */
 export const skeleton: Skeleton = {
   shoulder: {
     near: { x: -12, y: -17.5, forward: 20, back: -3 },

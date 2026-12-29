@@ -1,13 +1,13 @@
 # Research: graphics
 
-Date: 2026-12-27, revised the same day after the user's feedback and examples, and on 2026-12-28 (pose references). Status: open. Decided: TypeScript (`adr-t1`), no physics (`adr-t2`), a jointed rig with one sprite per body part (`adr-t4`), our own rig with poses made by Claude (`adr-t5`), the angular visual style (`adr-t6`), PixiJS (`adr-t7`), and body parts that code can deform (`adr-t8`). The rest is recommendation.
+Date: 2026-12-27, revised the same day after the user's feedback and examples, on 2026-12-28 (pose references) and on 2026-12-29 (results of the visual spike, section 8). Status: tested in the visual spike. Decided: TypeScript (`adr-t1`), no physics (`adr-t2`), a jointed rig with one sprite per body part (`adr-t4`), our own rig with poses made by Claude (`adr-t5`), the angular visual style (`adr-t6`), PixiJS (`adr-t7`), and body parts that code can deform (`adr-t8`). The rest is recommendation.
 
 ## Summary
 
 1. **Characters: body-part sprites on a jointed rig**, as in Spine or DragonBones. Each part (head, fist, forearm) is drawn once. Poses move the parts, and code can also skew, stretch, squash and dent them. Nobody draws a whole character for each frame.
 2. **Look: flat, faceted polygons with smooth edges**, and a large head, as in the user's style example. It is not pixel art.
 3. **Parts: SVG files**, turned into images at the phone's resolution when the game loads.
-4. **Rig: a small one of our own.** Claude makes a default character, Donnie. The old `donnie` sprites guide style and stance, and the assembled example guides body movement. The first parts are simple polygons.
+4. **Rig: a small one of our own.** Claude makes a default character, Paycheck. The old `donnie` sprites guide style and stance, and the assembled example guides body movement. The first parts are simple polygons.
 5. **Technology: TypeScript and PixiJS**, without a game framework.
 6. **No physics.** The knockout is animated with poses too.
 
@@ -127,7 +127,7 @@ SVG suits this style because every part is a few flat polygons. Claude can write
 
 ### The default character
 
-Claude makes one default character, Donnie. There are two references:
+Claude makes one default character, Paycheck. There are two references:
 - **`donnie` sprites:** style, stance, timing and smear. They have idle, walk, block, hit and two attacks, but no kick and no knockout.
 - **`input/Example_Character_Assembled/`:** how the body moves, and the only reference for the kick and the knockout. The example faces left.
 
@@ -224,7 +224,7 @@ Three or four strong poses: impact, airborne, landing, still. Add slow motion an
 
 ### Making poses
 
-Editing joint numbers by hand is slow. After the first few moves, build a small in-browser **pose editor**: drag joints, scrub frames, see the hitboxes, and export the data. This is the largest hidden cost of our own rig.
+Editing joint numbers by hand is slow. A small in-browser **pose editor** could help: drag joints, scrub frames, see the hitboxes, and export the data. The visual spike did not need one (section 8).
 
 ## 4. Drawing the look
 
@@ -314,23 +314,44 @@ Also:
 | Joints show gaps or odd overlaps                                  | Test each part at its extreme angles                                                  |
 | Our parts do not reach the quality of the style example           | After the simple polygons work, draw one complete fighter and get the user's approval |
 | A large head hides the fists, or short arms give too little reach | Check every pose, and tune the proportions in play testing                            |
-| Pose work takes too long                                          | Build the pose editor early                                                           |
+| Pose work takes too long                                          | Did not happen in the visual spike. Build a pose editor only if it does                |
 | Touch feels late                                                  | Test on real phones in the first week, both iOS and Android                           |
 
-## 8. Suggested next step
+## 8. What the visual spike showed
 
-The user wants a **visual spike** first, without fight rules. Its contents are in `brief/VISUALS.md`, question V10. The list below also covers the later spike for the feel of the fight. First, the default character in simple polygons, shown still in its main poses, for approval. Then one screen, on a real phone:
+Tested by the user on an iPhone 16e, 2026-12-29. It ran at 16.7 ms for each frame, longest 17.0. Not tested: Android, older phones, and the feel of the controls in a real fight.
 
-1. Two fighters, 64 units tall, walking and pushing each other.
-2. One attack with windup, stretch, smear, hitstop and recovery, and a head that dents when hit.
-3. The four touch controls, and the box overlay.
-4. The idle bob on a beat with an adjustable tempo, and a parry.
+**The body**
+- **Large shoes need a wide stance.** Paycheck's shoes are almost as long as his legs.
+- **The outline goes around groups:** far arm, body, near arm, and a kicking leg. With one outline around the whole body, a fist in front of the shirt disappears.
+- **Draw order:** two switches in a pose are enough, one for the far forearm and one for the near leg. A number for each part would allow broken limbs.
+- **Poses in percent of the limb length** work on bodies with other proportions (`adr-t9`).
+- **No pose editor was needed.** Poses as numbers, automatic tests (reach, floor, sliding feet) and slow motion were enough.
 
-It answers the questions that research cannot: does it look good, does the parry feel responsive, which tempo works, and is the fighter the right size?
+**Impact**
+- **Deformation must be strong to be seen at full speed.** An arm that is drawn 12% too long was invisible. 30% works.
+- **A blow is held for 8 ticks.** Four was too short.
+- **Squash alone does not show on a body hit,** because the arms hide it. The torso must also bend.
+- **A block needs its own sign of impact.** The blocker is driven back and shakes.
+- **The smear needs a minimum length,** or the forearm hides it.
+- **Small objects must not spin fast.** The tooth now turns once, and not after it lands.
+
+**The beat**
+- The bob is lowest exactly on the beat, and mostly visible in the arms. A swinging ornament must stay small, or it competes with the bob.
+- A light that pulses on the beat helps. There is one lantern. It fades after the beat, so its brightest moment is clear.
+
+**The room**
+- One simple perspective sets the size and the speed of each layer. The floor leans with the camera, so that feet never slide on it.
+- A fighter who lies on the floor needs more space than one who stands, both in the view and at a wall.
+- Nothing is drawn in front of the fighters.
+
+**For the fight rules**
+- The place where an attack lands depends on both poses. A fighter who lunges brings the head closer, and one who leans back moves it away. Measure reach with both fighters in their real poses.
+- A counter after a parry must be tested for every pair of fighters. The first version looked right, but 15 of 24 counters did not reach.
 
 ## 9. Open questions
 
-The questions for the user are in `brief/VISUALS.md`, sections 10 and V.
+The questions for the user are in `brief/VISUALS.md`, section 10 (10.4 and 10.5).
 
 ## Sources and limits
 
@@ -346,4 +367,4 @@ The questions for the user are in `brief/VISUALS.md`, sections 10 and V.
 - [PixiJS](https://github.com/pixijs/pixijs) 8.24.0: type definitions and SVG loader source.
 - npm and jsDelivr: library versions and sizes.
 
-Nothing here was tested on a phone. No fighter has been drawn in the new style yet.
+Only section 8 comes from tests on a phone. The rest is from reading.

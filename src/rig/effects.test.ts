@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { fighters } from '../spike/fighters';
+import { fighters } from '../characters/fighters';
 import { effectsOf, flight, lostHat } from './effects';
 import { transform } from './matrix';
 import { rigid, sampleMove } from './pose';
 import { applyPose, legLength } from './skeleton';
 
-const [donnie, postman] = fighters;
-if (!postman) throw new Error('No postman');
+const [paycheck, postal] = fighters;
+if (!postal) throw new Error('No postal');
 
 describe('a thrown object', () => {
   it('goes up, falls, bounces lower, and stays on the floor', () => {
@@ -36,18 +36,18 @@ describe('effects', () => {
   });
 
   it('stay in place in the room when the body moves on', () => {
-    const { hitHead } = donnie.moves;
+    const { hitHead } = paycheck.moves;
     const still = { ...hitHead, effects: [{ ...hitHead.effects?.[0], speed: { x: 0, y: 0 } }] };
     const [first, later] = [0, 5].map((tick) => {
-      const x = effectsOf(donnie.skeleton, still as typeof hitHead, tick)[0]?.place.x ?? 0;
-      const root = (((hitHead.travel ?? 0) * tick) / hitHead.length) * legLength(donnie.skeleton);
+      const x = effectsOf(paycheck.skeleton, still as typeof hitHead, tick)[0]?.place.x ?? 0;
+      const root = (((hitHead.travel ?? 0) * tick) / hitHead.length) * legLength(paycheck.skeleton);
       return x + root / 100;
     });
     expect(later).toBeCloseTo(first ?? Number.NaN);
   });
 
   it('show the burst where the blow landed, behind a head but in front of a body', () => {
-    const { skeleton, moves } = donnie;
+    const { skeleton, moves } = paycheck;
     const shin = { x: 6, y: -5 };
     const body = effectsOf(skeleton, moves.hitBody, 0, shin)[0];
     expect(body).toMatchObject({ kind: 'burst', place: shin, behind: false });
@@ -56,7 +56,9 @@ describe('effects', () => {
 
   it('knock out one tooth, and only with a blow to the head', () => {
     const teeth = (name: 'knockoutHead' | 'knockoutBody', tick: number) =>
-      effectsOf(donnie.skeleton, donnie.moves[name], tick).filter(({ kind }) => kind === 'tooth');
+      effectsOf(paycheck.skeleton, paycheck.moves[name], tick).filter(
+        ({ kind }) => kind === 'tooth',
+      );
     expect(teeth('knockoutHead', 20)).toHaveLength(1);
     expect(teeth('knockoutHead', 500)).toEqual(teeth('knockoutHead', 400));
     expect(teeth('knockoutBody', 20)).toHaveLength(0);
@@ -65,7 +67,7 @@ describe('effects', () => {
 
 describe('a flying tooth', () => {
   const tooth = (tick: number) =>
-    effectsOf(donnie.skeleton, donnie.moves.knockoutHead, tick).find(
+    effectsOf(paycheck.skeleton, paycheck.moves.knockoutHead, tick).find(
       ({ kind }) => kind === 'tooth',
     );
   const path = Array.from({ length: 200 }, (_, tick) => tooth(tick + 1));
@@ -88,7 +90,7 @@ describe('a flying tooth', () => {
 });
 
 describe('a lost hat', () => {
-  const { skeleton, moves } = postman;
+  const { skeleton, moves } = postal;
   const move = moves.knockoutHead;
   const leaves = move.losesHat ?? Number.NaN;
 
@@ -108,8 +110,8 @@ describe('a lost hat', () => {
     expect(hat?.ty).toBeLessThanOrEqual(0);
   });
 
-  it('stays on the head in every other move, and does not exist for Donnie', () => {
+  it('stays on the head in every other move, and does not exist for Paycheck', () => {
     expect(lostHat(skeleton, moves.hitHead, 20)).toBeNull();
-    expect(lostHat(donnie.skeleton, donnie.moves.knockoutHead, 20)).toBeNull();
+    expect(lostHat(paycheck.skeleton, paycheck.moves.knockoutHead, 20)).toBeNull();
   });
 });

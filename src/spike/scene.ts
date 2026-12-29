@@ -1,8 +1,8 @@
+import type { Fighter } from '../characters/fighters';
 import { contactPoint } from '../rig/contact';
 import type { Attack, Intent, Reaction } from '../rig/move-player';
 import type { Move } from '../rig/pose';
 import { legLength } from '../rig/skeleton';
-import type { Fighter } from './fighters';
 
 export type Result = 'hit' | 'blocked' | 'parried' | 'knockout';
 

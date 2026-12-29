@@ -1,12 +1,12 @@
-import { art as donnieArt, opponentColours as donnieRight } from '../characters/donnie/art';
-import { donnieMoves } from '../characters/donnie/moves';
-import { skeleton as donnie } from '../characters/donnie/skeleton';
-import { art as postmanArt, opponentColours as postmanRight } from '../characters/postman/art';
-import { postmanMoves } from '../characters/postman/moves';
-import { skeleton as postman } from '../characters/postman/skeleton';
 import type { CharacterArt } from '../render/art';
 import type { MoveSet } from '../rig/move-player';
 import type { Skeleton } from '../rig/skeleton';
+import { art as paycheckArt, opponentColours as paycheckRight } from './paycheck/art';
+import { paycheckMoves } from './paycheck/moves';
+import { skeleton as paycheck } from './paycheck/skeleton';
+import { art as postalArt, opponentColours as postalRight } from './postal/art';
+import { postalMoves } from './postal/moves';
+import { skeleton as postal } from './postal/skeleton';
 
 export interface Fighter {
   readonly name: string;
@@ -23,19 +23,19 @@ export interface Fighter {
 /** The first one is on both sides at the start. */
 export const fighters: readonly [Fighter, ...Fighter[]] = [
   {
-    name: 'Donnie',
-    skeleton: donnie,
-    art: donnieArt,
-    moves: donnieMoves,
-    rightColours: donnieRight,
+    name: 'Paycheck',
+    skeleton: paycheck,
+    art: paycheckArt,
+    moves: paycheckMoves,
+    rightColours: paycheckRight,
     front: { hitHead: 15, hitBody: 16, block: 12, neck: 36.5 },
   },
   {
-    name: 'Postman',
-    skeleton: postman,
-    art: postmanArt,
-    moves: postmanMoves,
-    rightColours: postmanRight,
+    name: 'Postal',
+    skeleton: postal,
+    art: postalArt,
+    moves: postalMoves,
+    rightColours: postalRight,
     front: { hitHead: 11, hitBody: 8, block: 14, neck: 36.5 },
   },
 ];
