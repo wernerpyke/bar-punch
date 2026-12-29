@@ -1,8 +1,29 @@
 # Roadmap
 
-Next free ID: bp007
+Next free ID: bp009
 
 Work for later. The first playable version gets its own plan.
+
+### bp007. Paycheck walks more slowly than Postal (priority 0, part of the first playable version)
+
+**Goal.** Paycheck is a tank, so he walks more slowly (brief, 4.7). Put this in the plan of the first playable version. The user decided on 2026-12-29 to change the code only then.
+
+**Considerations.**
+- Now it is the other way around. In units per beat, Paycheck walks 20.0 forward and 14.1 back, and Postal 17.3 and 14.6.
+- Shorten the `stride` in Paycheck's walk (`src/characters/paycheck/moves.ts`), to about 13 units forward and 10 back. The feet then still step on the beat and do not slide.
+- Attacks keep their timing. Only the walk changes.
+
+**Known issues.** None yet.
+
+### bp008. Paycheck's retreat attacks reach further (priority 0, part of the first playable version)
+
+**Goal.** Paycheck's retreat attacks can hit an opponent who uses a normal attack (brief, 4.26). Change the poses at build time.
+
+**Considerations.**
+- He steps back less in these two attacks. They must still miss an opponent who stands still (4.11), and Postal keeps the better reach.
+- When both attack and Postal punches, Paycheck now hits from 39 units (retreat punch) and 46 (retreat kick). The fighters cannot start closer than 42.
+
+**Known issues.** None yet.
 
 ### bp001. Slow motion when a hit, parry or knockout succeeds (priority 1)
 

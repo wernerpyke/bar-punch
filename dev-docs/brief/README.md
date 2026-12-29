@@ -1,5 +1,7 @@
 # Game brief: Bar Fight! Punch!
 
+**Status (2026-12-29):** the brief is complete for the first version, v0.1. Next: the plan for v0.1.
+
 The user's design. The first number of a question is the number of its file, so 4.2 is in `4-COMBAT.md`. V is for visuals, L for later, and R for a balance rule.
 
 | File | Contents | Status |
@@ -7,9 +9,9 @@ The user's design. The first number of a question is the number of its file, so 
 | [1-CONCEPT.md](1-CONCEPT.md) | Idea, setting, tone | Answered |
 | [2-SCOPE.md](2-SCOPE.md) | What is in the first version | Answered. 2.4 postponed |
 | [3-CONTROLS.md](3-CONTROLS.md) | Touch controls, fighter states, parry input | Answered |
-| [4-COMBAT.md](4-COMBAT.md) | HP, archetypes, attacks, timing, block and parry | HP and archetypes decided. **The rest is open: do this one next** |
-| [5-PROGRESSION.md](5-PROGRESSION.md) | Winning, difficulty, opponents | 5.1 decided. 5.2 to 5.4 next |
-| [VISUALS.md](VISUALS.md) | Layout, screens and look | V2 open |
+| [4-COMBAT.md](4-COMBAT.md) | HP, archetypes, attacks, timing, block and parry | Answered. Combos (L1 to L5) are for later |
+| [5-PROGRESSION.md](5-PROGRESSION.md) | Winning, difficulty, opponents | Answered for v0.1. 5.5, 5.7 and 5.8 postponed |
+| [VISUALS.md](VISUALS.md) | Layout, screens and look | Answered |
 | [BALANCE.md](BALANCE.md) | Rules that compare fighters. A test checks them | One rule. Add more at any time |
 
 ## How to fill this in
@@ -22,12 +24,27 @@ The user's design. The first number of a question is the number of its file, so 
 
 - Browser game, portrait mode, iOS and Android. TypeScript and PixiJS. No physics.
 - Angular visual style: flat, faceted polygons with a large head. Not pixel art. Code can stretch, squash and dent the body parts. No full-character frames.
-- Two characters in the first version: Paycheck (tank) and Postal (glass cannon). The player chooses one. A DPS and a healer come later (4.7).
+- Two characters in the first version: Paycheck (tank) and Postal (glass cannon). The player chooses one, and in v0.1 also the opponent, for play testing (5.3). A DPS and a healer come later (4.7).
 - One player against the computer, at least at first.
 - The game plays like a rhythm game and is simple to learn. Combos and special attacks come later.
-- The beat starts at 120 BPM and speeds up as part of the difficulty.
+- One fight per match. A ladder of opponents comes later (5.2, 5.6).
+- The beat starts at 120 BPM. In v0.1 the user sets the BPM for play testing. It speeds up as part of the difficulty in a later version (5.4).
 - No sound. The bob of the fighters and the pulse of the lantern show the beat.
 - Move forward and back. No jump, crouch or dash. Pressing back also blocks.
-- Both fighters can attack on the same beat. Accuracy to the beat decides.
+- Both fighters can attack on the same beat. Reach comes first, then the better grade (perfect, good, miss), then advantage (4.18 to 4.20, 4.25).
 - Accurate parrying is central.
-- Each fighter has one HP bar, which starts at 60%. HP goes down and up: good parries and retreat attacks give HP. How much a hit takes depends on the character. At zero the fighter is knocked out (4.1). There is no stamina.
+- Each fighter has one HP bar, which starts at 60%. HP goes down and up: good parries, retreat attacks and advance attacks give HP. How much a hit takes depends on the character. At zero the fighter is knocked out (4.1). There is no stamina.
+
+## For the v0.1 plan
+
+The brief does not answer these yet. Ask the user while making the plan:
+- How does the computer opponent fight? For example: how often it attacks, how accurate it is, and when it blocks or parries.
+- How close to the beat is perfect, good and a miss?
+- Can the same character be on both sides? 5.3 lets the user select the opponent.
+- Where are the character, opponent and BPM selected? Only a character select screen is planned (V3).
+
+Changes to the spike code that the answers need:
+- Paycheck walks more slowly (`bp007`), and his retreat attacks reach further (`bp008`).
+- Attack lengths follow the beat: a punch hits after half a beat and a kick after a full beat (4.13 to 4.15).
+- One HP bar for each fighter, which animates. The old health and stamina bars go (V2).
+- Hitboxes, hurtboxes and pushboxes (4.9). The balance test then measures those.

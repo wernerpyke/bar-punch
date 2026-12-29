@@ -1,6 +1,6 @@
 # Brief: visuals
 
-**Status:** V2 is open. The look is settled: the user tested it on the iPhone 16e on 2026-12-29. What we learned is in `RESEARCH-GRAPHICS.md`, section 8.
+**Status:** answered. The look is settled: the user tested it on the iPhone 16e on 2026-12-29. What we learned is in `RESEARCH-GRAPHICS.md`, section 8.
 
 ## Screen
 
@@ -15,7 +15,7 @@ The game screen is laid out as follows (from top to bottom):
 **V2 What must be on screen during a fight?** For example: HP, round, score, early or late mark.
 Suggestion: the HP bars, rounds won, a short early or late mark after each press, and a short `+20%` or `-10%` at a fighter whose HP changes. The bar is not full at the start, so it must be clear that there is room to gain.
 
-Answer:
+Answer: just the HP bar. When the HP changes the bar should animate. I do NOT want the % to be rendered on screen.
 
 **V3 Which screens are needed besides the fight?** For example: title, pause, result, tutorial. 2.1 already asks for a character select screen.
 Suggestion: character select and result. The others come later.

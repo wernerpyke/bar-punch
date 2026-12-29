@@ -14,7 +14,9 @@ Do not invent mechanics. Where the brief is silent, ask.
 
 Status (2026-12-29): the initial research and the **visual spike** are done. The user tested the spike on an iPhone 16e and accepted the look, the poses, the deformation and the bar. Its code is the base of the game (`adr-t10`): two fighters, Paycheck and Postal, with a beat clock, reactions, a camera and a test panel. There are **no fight rules yet**. What the spike taught us is in `dev-docs/RESEARCH-GRAPHICS.md`, section 8. `src/spike/` holds the tools (test panel and scripted scenes), which are not part of the game.
 
-**Next:** the user is filling in the rest of the brief, in `dev-docs/brief/`, one file at a time. `docs/README.md` has the commands. Update this section as the project moves on.
+The brief is complete for the first playable version, **v0.1**.
+
+**Next:** the user wants to work on the plan for v0.1, based on the brief. Start with "For the v0.1 plan" in `dev-docs/brief/README.md`: it lists the open questions and the changes to the spike code. `docs/README.md` has the commands. Update this section as the project moves on.
 
 Read in this order:
 1. `dev-docs/brief/README.md`: the index of the user's design. Where it differs from the research or this file, the brief wins.
@@ -24,7 +26,7 @@ Read in this order:
 5. `dev-docs/CHARACTERS.md`: how to make a character. Read it before changing poses or adding a fighter.
 6. `dev-docs/brief/BALANCE.md`: rules that compare fighters. A pose change must keep them true.
 
-When the whole brief is ready:
+Steps from the brief to the code:
 1. Check it for gaps and conflicts. Ask about those only, in rounds of up to four questions, each with a recommendation. In the brief, `default` accepts the suggestion and `later` means leave it open.
 2. Ask the user to settle the open decisions below. Record each as an ADR.
 3. Write the agreed design to `dev-docs/SPEC.md`. It then replaces the brief as the reference for the rules.
@@ -48,8 +50,8 @@ From the user, ahead of the brief:
 - A metronome sets the pace. It starts at 120 BPM (0.5 s per beat) and speeds up as part of the difficulty ramp.
 - **No sound.** Animation alone shows the beat, for example an idle bob, sway or head nod.
 - The player moves forward and back. There is no jump or crouch. Pressing back also blocks.
-- Both fighters can attack on the same beat. The game measures very precisely who was closest to the beat.
-- Each fighter has one HP bar. It starts at 60%, and good parries and retreat attacks give HP back. HP values differ for each character, to balance the archetypes: Paycheck is a tank, and Postal is a glass cannon. The brief has the details (4.1 and 4.7).
+- Both fighters can attack on the same beat. Reach comes first, then the better grade (perfect, good, miss), then advantage (4.18 to 4.20, 4.25).
+- Each fighter has one HP bar. It starts at 60%, and good parries, retreat attacks and advance attacks give HP back. HP values differ for each character, to balance the archetypes: Paycheck is a tank, and Postal is a glass cannon. The brief has the details (4.1 and 4.7).
 - The opponent is the computer, at least at first (`adr-t3`).
 
 ## Open decisions
@@ -60,7 +62,6 @@ Not decided. Do not treat a research recommendation as a decision.
 |---|---|---|
 | Simulation model | Fixed 60 Hz tick, integer state, moves as data | `dev-docs/RESEARCH-MECHANICS.md` |
 | Preparation for network play | Three rules in the fight code, no network code | `dev-docs/RESEARCH-MECHANICS.md`, section 11 |
-| Mechanics | Waiting for the user | `dev-docs/brief/4-COMBAT.md` |
 
 When the user decides, record an ADR and remove the row.
 

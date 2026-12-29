@@ -1,6 +1,6 @@
 # Brief: combat
 
-**Status:** HP (4.1) and the archetypes (4.7) are decided. The other questions are open. All are needed for the first version, except "Later: combos".
+**Status:** answered. Combos are for later.
 
 ## HP
 
@@ -10,11 +10,12 @@ Answer: Each character has only one consolidated health (HP) bar. A player is kn
 
 | Event                               | Whose HP                | Change                                 |
 | ----------------------------------- | ----------------------- | -------------------------------------- |
-| Single hit taken                    | The fighter who is hit  | Determined on a per-character basis (4.7, 4.8) |
+| Single hit taken                    | The fighter who is hit  | Determined on a per-character basis (4.8) |
 | 1st and 2nd block                   | The blocker             | 0%                                     |
 | 3rd and each next consecutive block | The blocker             | -5%                                    |
 | Successful parry                    | The fighter who parries | +20%                                   |
 | Successful retreat attack           | The attacker            | +10%                                   |
+| Successful advance attack (4.6)     | The attacker            | +5%                                    |
 | Later: hits in a combo              | The fighter who is hit  | For example -10%, then -15%, then -20% |
 
 For comparison: a fighter who starts at 60% is knocked out by six hits of 10%, or by four hits of 15%.
@@ -22,27 +23,27 @@ For comparison: a fighter who starts at 60% is knocked out by six hits of 10%, o
 **4.2 Does a successful retreat attack also do the normal damage?** "Successful" then means that it hits.
 Suggestion: yes. The attacker gets +10%, and the opponent takes a normal hit.
 
-Answer:
+Answer: agree
 
 **4.3 Can HP go above 100%?**
 Suggestion: no. The bar is then full, and the rest is lost.
 
-Answer:
+Answer: agree
 
 **4.4 What ends a row of consecutive blocks?** If a short release of back is enough, a player can avoid the cost of blocking.
 Suggestion: a parry, an attack of your own, or a hit taken. Waiting or releasing back does not.
 
-Answer:
+Answer: agree
 
 **4.5 Can a block knock a fighter out?** From the 3rd block, blocking costs HP.
 Suggestion: yes. Holding block is then never safe forever.
 
-Answer:
+Answer: agree
 
 **4.6 What makes a fighter attack first?** Parries and retreat attacks give HP, and an advance attack does not. If both fighters wait, nothing happens.
 Suggestion: no extra rule in the first version, because the computer always attacks. Check in play testing if waiting for a parry is too strong.
 
-Answer:
+Answer: I'm ok with an advance attack also giving a small amount of +HP, maybe 5%
 
 ## Archetypes
 
@@ -50,26 +51,32 @@ Answer:
 
 Answer: Each character follows an archetype. HP values per character let us balance them.
 
-| Archetype | Character | What makes it different |
+| Archetype    | Character          | What makes it different                                                                |
+| ------------ | ------------------ | -------------------------------------------------------------------------------------- |
+| Tank         | Paycheck           | Slow: walks more slowly. Tanks a lot of damage, does a normal amount of damage         |
+| Glass cannon | Postal             | Has extended reach but cannot take a lot of damage                                     |
+| DPS          | A future character | Strikes multiple times, or speeds up                                                   |
+| Healer       | A future character | Very good at blocking: loses less HP from blocking. The parry pushes the opponent back |
+
+Paycheck's attacks stay on the same beats as everyone else's. Different timing would make the rhythm harder to learn.
+
+**4.8 How much HP does each character lose and gain?**
+
+Answer: Each character has one HP sheet. Every number on it changes only that character's own bar. A hit costs what the sheet of the fighter who is hit says, whoever the attacker is. These are starting values for play testing:
+
+| Change to my own HP | Paycheck | Postal |
 |---|---|---|
-| Tank | Paycheck | |
-| Glass cannon | Postal | |
-| DPS | A future character | Strikes multiple times, or speeds up |
-| Healer | A future character | Very good at blocking: loses less HP from blocking. The parry pushes the opponent back |
+| I am hit | -10% | -15% |
+| I block, from the 3rd in a row | -5% | -5% |
+| I parry | +20% | +20% |
+| My retreat attack hits | +10% | +10% |
+| My advance attack hits | +5% | +5% |
 
-Claude's reading of the first two, from the usual meaning: a tank loses little HP from a hit. A glass cannon is dangerous, but loses a lot of HP from a hit.
+One rule is the same for everyone: a kick takes 5% more than a punch, because it is slower and reaches less far.
 
-**4.8 How much HP does a hit take, for each character?** Three things could set it: who is hit, who attacks, and which attack it is.
-Suggestion: all three, but as simple values. In the first version, only these two fight each other (5.3):
+From 60%, Paycheck is knocked out by six punches or four kicks, and Postal by four punches or three kicks.
 
-| Hit by | Paycheck (tank) loses | Postal (glass cannon) loses |
-|---|---|---|
-| Punch | -10% | -15% |
-| Kick, which is slower (4.13) | -15% | -20% |
-
-From 60%, that is six punches to knock out Paycheck and four to knock out Postal. Postal makes up for it with reach and with the HP from retreat attacks.
-
-Answer:
+Later characters fit too: a DPS lands more hits in the same time, and a healer has a lower value for blocking. If a character must hit harder than the others, add one "extra damage" number to that character's sheet.
 
 ## Attacks
 
@@ -89,93 +96,114 @@ Postal has the better reach with every attack, at the same speed. This fits a gl
 **4.9 Do attacks need to be in range to hit, so that distance matters?**
 Suggestion: yes.
 
-Answer:
+Answer: yes - which means that we need to implement hitbox/hurtbox/pushbox
 
 **4.10 Does the height of an attack matter, for example for blocking?** Now it only changes the picture: the reaction is a head hit or a body hit.
 Suggestion: no. One block stops everything, because the controls have no high and low block.
 
-Answer:
+Answer: agree
 
 **4.11 Should a retreat attack miss an opponent who stands still?** Now it is mostly too short to reach them, because the attacker moves away. It works when the opponent moves in.
 Suggestion: yes. The HP reward is then for good timing against an opponent who comes closer.
 
-Answer:
+Answer: yes
 
 **4.12 Can an attack hit the legs?** For example, a front foot that is far forward. The balance rules now count only the head and body, and legs only for a low sweep. If legs always count, Postal's retreat attacks lose most of their advantage in reach, and rule R1 fails.
 Suggestion: only a low attack can hit the legs.
 
-Answer:
+Answer: agree
 
 ## Timing and the beat
 
 **4.13 When does the hit land after the press?** If the hit lands half a beat later, the game can accept slightly late presses (`RESEARCH-MECHANICS.md`, "Judging the beat"). Half a beat is 15 ticks at 120 BPM, but a kick now needs 16.
 Suggestion: a punch lands after half a beat, and a kick after a full beat. That makes them clearly different.
 
-Answer:
+Answer: agree
 
 **4.14 Do attacks get faster when the beat speeds up?** Now an attack always takes the same time. At 180 BPM, half a beat is only 10 ticks, and the punch needs 12.
 Suggestion: yes. An attack then always takes the same number of beats.
 
-Answer:
+Answer: agree
 
 **4.15 Can a fighter act on every beat, or does an attack cost extra beats? Are half beats used?** Now a punch takes 1 beat from start to end at 120 BPM, and a kick takes 1.3.
 Suggestion: a punch costs one beat and a kick costs two. No half beats in the first version.
 
-Answer:
+Answer: agree
 
-**4.16 What does better accuracy give?** For example: a larger change in HP, or only winning when both attack.
-Suggestion: three grades. Perfect gives the full reward for a parry or retreat attack, good gives half of it, and a miss gives nothing. Damage to the opponent stays the same for perfect and good.
+**4.16 What does better accuracy give, and how does the player see it?** For example: a larger change in HP, or only winning when both attack. There is no early or late mark on screen (V2), so the fighters must show it.
+Suggestion: three grades. Perfect gives the full reward for a parry or retreat attack, good gives half of it, and a miss gives nothing. Damage to the opponent stays the same for perfect and good. A perfect press shows a larger burst, and a miss shows a weak, off-balance pose.
 
-Answer:
+Answer: agree with three grades. We can visually indicate this with the amount of spit/smear as part of the deformations.
 
 **4.17 What happens when an attack is pressed off the beat?** For example: weaker, slower, or it fails. 1 describes a button masher, and 1.1 rewards precise timing, so fast random pressing must not win.
 Suggestion: it still comes out, but takes only half the HP, and always loses against an attack on the beat.
 
-Answer:
+Answer: agree
 
 ## When both attack
 
-**4.18 When both attack on the same beat, what happens to the less accurate fighter? What happens on a tie?**
-Suggestion: the more accurate attack hits and the other is cancelled. On a tie the blows clash and nobody loses HP.
+**4.18 When both attack on the same beat, what happens to the less accurate fighter? What happens on a tie?** A punch lands half a beat before a kick (4.13), so we must also choose what happens when a punch meets a kick.
+Suggestion: the more accurate attack hits and the other is cancelled, also when a punch meets a kick. On a tie the blows clash and nobody loses HP.
 
-Answer:
+Answer: agree but the timing/accuracy is based only on the three grades (perfect, good, miss) - not down to the millisecond.
 
-**4.19 Who has the advantage?** From 3.1: the fighter with advantage needs less precise timing to win the exchange. Your example there is filled in. Write `row`, `column` or `none` in the empty cells.
+**4.19 Who has the advantage?** From 3.1: the fighter with advantage needs less precise timing to win the exchange. The table says who has it.
 
 | | Normal attack | Advance attack | Retreat attack |
 |---|---|---|---|
-| **Normal attack** | none | | |
-| **Advance attack** | | none | row |
-| **Retreat attack** | | column | none |
+| **Normal attack** | none | row | column |
+| **Advance attack** | column | none | row |
+| **Retreat attack** | row | column | none |
 
 Suggestion: rock, paper, scissors. Advance beats retreat, retreat beats normal, and normal beats advance. A retreat attack is then a risk, which balances its HP reward.
+
+Answer: agree
 
 **4.20 Which comes first, reach or advantage?** In 4.19, an advance attack beats a retreat attack. But by rule R1, Postal's retreat attacks reach further than Paycheck's advance attacks. Both can be true only if we choose an order.
 Suggestion: reach comes first. If only one attack reaches, it hits. If both reach, accuracy and advantage decide.
 
-Answer:
+Answer: agree
 
 ## Block and parry
 
 **4.21 How does the defender see an attack coming in time to parry?**
 Suggestion: the computer shows each attack at least one beat ahead.
 
-Answer:
+Answer: agree
 
 **4.22 Is a parry timed from the attack or from the beat?** 3.2 says that the player presses back quickly after the attack starts, which is a test of reaction. The rest of the game is timed on the beat.
-Suggestion: the attack is shown one beat ahead (4.21), and the press is judged against the beat on which the attack lands.
+Suggestion: the attack is shown one beat ahead (4.21), and the press is judged against the beat on which the attack starts. It cannot be the moment of the hit, because a punch lands between two beats (4.13). The timing is then the same for a punch and a kick, and it fits 3.2.
 
-Answer:
+Answer: agree
 
 **4.23 What does a parry give besides HP?** 3.1 says that it gives an advantage for a counterattack. If the counterattack also hits, one parry changes the balance twice: +20% for one fighter, and a hit for the other.
-Suggestion: the opponent is stunned for one beat, which is enough for one counterattack.
+Suggestion: the opponent cannot act or block on the next beat. A counterpunch on that beat then always hits. A counterkick lands a full beat later, so the opponent can still block it.
 
-Answer:
+Answer: agree
 
 **4.24 What happens after a badly timed parry?**
 Suggestion: it becomes a normal block if back is still held, and it counts as a block in 4.1. If back is not held, the attack hits. A new parry is not possible for one beat, so that fast tapping does not work.
 
-Answer:
+Answer: agree
+
+## Found while checking the answers
+
+**4.25 How do advantage and the three grades work together?** With only three grades (4.18), both fighters will often have the same grade.
+Suggestion: the better grade wins. With the same grade, the fighter with advantage wins. With the same grade and no advantage, the blows clash. So the fighter with advantage only has to match the opponent, and an attack off the beat still always loses against one on the beat (4.17).
+
+Answer: agree
+
+**4.26 Should Paycheck's retreat attacks reach further?** By 4.19 a retreat attack beats a normal attack, but reach comes first (4.20). The fighters cannot start closer than 42 units (the limit in the visual spike). When both attack, these are the largest starting distances from which each attack hits:
+
+| Paycheck's attack against Postal's punch | Paycheck hits from | Postal hits from |
+|---|---|---|
+| Retreat punch | 39 | 46 |
+| Retreat kick | 46 | 62 |
+
+So his retreat punch never reaches, and his retreat kick only from very close. Postal does not have this problem: his retreat attacks reach further than Paycheck's normal attacks.
+Suggestion: yes. Paycheck steps back less in these attacks, but still misses an opponent who stands still (4.11). Postal keeps the better reach. Change the poses at build time.
+
+Answer: agree
 
 ## Later: combos
 
