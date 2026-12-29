@@ -59,6 +59,8 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 
 ## The attacks of the two fighters
 
+Each character has an archetype, which its poses should show: Paycheck is a tank, and Postal is a glass cannon (`brief/4-COMBAT.md`, 4.7).
+
 Every punch hits on tick 12, and every kick on tick 16. A step attack moves the fighter for good.
 
 | Attack | Paycheck | Postal |

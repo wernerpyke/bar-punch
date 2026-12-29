@@ -44,11 +44,12 @@ Graphics constraint: **no full-character sprite frames**. Characters are body-pa
 From the user, ahead of the brief:
 - Simple to learn. No complex multi-button combos.
 - Accurate parrying is central.
-- A combo is a sequence of attacks on a rhythm schedule, for example punch, punch, kick.
+- A combo is a sequence of attacks on a rhythm schedule, for example punch, punch, kick. Combos are not in the first version.
 - A metronome sets the pace. It starts at 120 BPM (0.5 s per beat) and speeds up as part of the difficulty ramp.
 - **No sound.** Animation alone shows the beat, for example an idle bob, sway or head nod.
 - The player moves forward and back. There is no jump or crouch. Pressing back also blocks.
 - Both fighters can attack on the same beat. The game measures very precisely who was closest to the beat.
+- Each fighter has one HP bar. It starts at 60%, and good parries and retreat attacks give HP back. HP values differ for each character, to balance the archetypes: Paycheck is a tank, and Postal is a glass cannon. The brief has the details (4.1 and 4.7).
 - The opponent is the computer, at least at first (`adr-t3`).
 
 ## Open decisions
@@ -59,7 +60,7 @@ Not decided. Do not treat a research recommendation as a decision.
 |---|---|---|
 | Simulation model | Fixed 60 Hz tick, integer state, moves as data | `dev-docs/RESEARCH-MECHANICS.md` |
 | Preparation for network play | Three rules in the fight code, no network code | `dev-docs/RESEARCH-MECHANICS.md`, section 11 |
-| Mechanics | Waiting for the user | `dev-docs/brief/`, sections 3 to 6 |
+| Mechanics | Waiting for the user | `dev-docs/brief/4-COMBAT.md` |
 
 When the user decides, record an ADR and remove the row.
 

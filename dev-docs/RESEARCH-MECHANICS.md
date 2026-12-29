@@ -324,7 +324,7 @@ The rhythm helps: both players share a beat calculated from the tick number, and
 
 ## 12. Open questions
 
-The questions for the user are in `brief/`, sections 3 to 9.
+The questions for the user are in `brief/`, files 3 to 5.
 
 ## The user's earlier version (2017)
 

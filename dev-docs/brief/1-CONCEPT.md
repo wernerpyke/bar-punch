@@ -1,6 +1,8 @@
 # Brief: concept
 
-## 1. The idea (first)
+**Status:** answered.
+
+## The idea
 
 The game is titled "Bar Fight! Punch!" and depicts a Friday night is a dodgy/crusty Japanese fishing village bar where fishermen, smugglers, depressed salarymen and other weird characters get drunk and get into fist fights. In that sense it is an visual mixture of Street Fighter and The Simpsons.
 The mechanics is a combination of a simplified Street Fighter-style button masher and a rhythm game like `Friday Night Funkin'`.

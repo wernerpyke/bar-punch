@@ -236,11 +236,11 @@ A hit flash can use a third set of images in plain white, or a PixiJS filter. Tw
 
 ### Scene layers
 
-From back to front: far background, near background, floor, fighters, effects, controls and score. The backgrounds can move at different speeds (parallax). The camera moves from side to side (brief, 2.4), so the layers can use that movement.
+From back to front: far background, near background, floor, fighters, effects, controls and score. The backgrounds can move at different speeds (parallax). The camera moves from side to side (brief, V1), so the layers can use that movement.
 
 ### View size
 
-Measure the world in **units**, not pixels. The view is a square of 180 by 180 units, scaled to fit any screen. The room is 240 units wide: the brief (2.4) gives it a ratio of 4:3.
+Measure the world in **units**, not pixels. The view is a square of 180 by 180 units, scaled to fit any screen. The room is 240 units wide: the brief (V1) gives it a ratio of 4:3.
 
 | Fighter height | Punch reach | Stage at FOOTSIES proportions | Camera |
 |---|---|---|---|
@@ -253,11 +253,11 @@ The reach assumes a punch of two thirds of body height. A stocky fighter with sh
 
 ### Portrait layout
 
-The layout is decided in the brief (2.4). The shares are estimates.
+The layout is decided in the brief (V1). The shares are estimates.
 
 | Area | Share of height | Contents |
 |---|---|---|
-| Top | The rest | Health and stamina bars. Inside the safe area |
+| Top | The rest | One HP bar for each fighter. Inside the safe area |
 | Middle | A square, as wide as the screen. About 45% on a tall phone | The fight |
 | Bottom | About 35 to 40% | Left and right buttons on the left, punch and kick on the right. Nothing important under the thumbs |
 
@@ -353,7 +353,7 @@ The rules for poses, drawing order and deformation are in `CHARACTERS.md`.
 
 ## 9. Open questions
 
-The questions for the user are in `brief/VISUALS.md`, section 10 (10.4 and 10.5).
+The questions for the user are in `brief/VISUALS.md`, V2 and V3.
 
 ## Sources and limits
 

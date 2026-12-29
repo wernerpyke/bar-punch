@@ -26,6 +26,6 @@ If the test cannot read a row, it says which one and why.
 ## What is measured
 
 - The poses as they are drawn, without the cartoon deformation.
-- A blow counts when the fist or foot touches the **head or body**. Arms never count. Legs count only for an attack that is too low for the body, such as Postal's sweep. This is Claude's choice until question 3.5 in [COMBAT.md](COMBAT.md) is answered.
+- A blow counts when the fist or foot touches the **head or body**. Arms never count. Legs count only for an attack that is too low for the body, such as Postal's sweep. This is Claude's choice until question 4.12 in [4-COMBAT.md](4-COMBAT.md) is answered.
 - When the hitboxes exist, the test must measure those.
-- Damage is not here yet. It needs the answers in [COMBAT.md](COMBAT.md) first.
+- HP is not here yet. When the fight rules exist, a rule can also compare HP, for example how much a hit takes. The values are in 4.1 in [4-COMBAT.md](4-COMBAT.md).
