@@ -103,3 +103,15 @@ Each character can have up to two decorations:
 **Rationale.** Short rules are easy to write and compare. A pose change can break the balance without anybody seeing it, and the test finds that. One table for the user and the test means that they cannot differ.
 
 **How to apply.** If a rule fails, do not change the rule to make the test pass: ask the user. Now the test measures the drawn poses, without deformation. When the hitboxes exist, measure those (`adr-t8`).
+
+## adr-t13. How we test and look at the game (2026-12-29)
+
+**Decision.**
+- **Pictures:** `dev-scripts/shot.sh` opens the game at an exact tick, set in the page address, and saves a picture. It uses `playwright-core`.
+- **Judging pictures:** Claude looks at them, and the user judges the style. Tests do not compare pictures.
+- **Browsers:** Chromium for every visual change, Playwright's WebKit before each test on the phone, and the user's iPhone for touch, speed and the feel of the beat.
+- **Proof that a test can fail:** by hand, for each new test.
+
+**Rationale.** The same tick always gives the same picture, so an exact address is enough. The look still changes often, so approved pictures would need new approval all the time. WebKit on a computer is not Safari on an iPhone: it finds some problems early, but it does not replace the phone.
+
+**How to apply.** After a visual change, take pictures and look at them. Say what was not checked on a real phone. Automatic picture comparison and automatic test checks are in the roadmap for later.

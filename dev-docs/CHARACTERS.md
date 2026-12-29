@@ -42,6 +42,40 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 - The last pose is the guard, moved by `travel`.
 - At every moment, at least one toe or heel stays in place on the floor.
 
+## Drawing order
+
+`drawOrder()` in `src/rig/skeleton.ts` sets it.
+
+- **Inside a limb the order is fixed:** upper arm, forearm, hand. The sleeve ends above the elbow, and the forearm is in front of it. Keep this when parts are drawn again.
+- **Two switches in a pose** make exceptions: `farArmInFront` (block and parry: only the forearm and hand) and `nearLegInFront` (kicks). The order changes at once on a key pose.
+- **Do not add a z number for each part.** It would allow broken limbs, and the outline depends on the groups. If a third switch is needed, replace the switches with one setting for each limb: `behind`, `middle` or `front`.
+- **Between the fighters,** a parry is in front of an attack, and an attack is in front of everything else.
+
+## Stretch, squash and dents
+
+- Each move has an `elastic` track with its own timing. The poses do not change. It never moves the contact point, and a test checks this.
+- A leg that stands on the floor must not change its length, or the foot slides.
+- "Deformation off" in the test panel keeps the stretch that an attack needs for its reach (`stretch` in the pose), the larger bag in Postal's block, and the late swing of a tie.
+
+## The attacks of the two fighters
+
+Every punch hits on tick 12, and every kick on tick 16. A step attack moves the fighter for good.
+
+| Attack | Paycheck | Postal |
+|---|---|---|
+| Style | Heavy: wide stance, stamp, low lunge | Light: narrow stance, rear heel up |
+| Punch | Level with the body | At the height of the head |
+| Kick | The leg stretches by 40%, because it is short | No stretch |
+| Advance punch | Low lunge | The torso dives forward, level with the hips |
+| Retreat punch | Goes up and reaches every head | Leans far back, fist 20 degrees upwards |
+| Advance kick | The normal kick with a step | Squats, low sweep into the shin |
+| Retreat kick | The normal kick with a step back | Leans far back, long kick 32 degrees upwards |
+
+- The user wants Postal's attacks to be distinct from Paycheck's, and Postal's retreat attacks to win on reach (`brief/BALANCE.md`, R1). They stretch the arm and leg by 35%.
+- A head hit or a body hit is chosen by the height of the blow against the neck. There is no reaction for a leg yet, so the sweep shows the body reaction.
+
+These are choices of the visual spike, not rules of the game: an attack always plays to its end, the walking speed follows the tempo, and a direction counts only if it is held already or pressed in the same tick.
+
 ## Every block shakes
 
 The user's decision, 2026-12-28. When a block takes a blow, the blocker is driven back and shakes for 8 ticks. The feet stay in place. This is the sign of a block for every character, also for one with his own way to block.
@@ -52,4 +86,4 @@ The user's decision, 2026-12-28. When a block takes a blow, the blocker is drive
 
 ## Checks
 
-Run `./dev-scripts/test.sh` after every pose change. The tests cover every move of every fighter: reach, shoes above the floor, sliding feet, and shins that are bent too far at the ankle. They also check the balance rules in `brief/BALANCE.md`. Then look at the move in the test panel, in slow motion and at full speed.
+Run `./dev-scripts/test.sh` after every pose change. The tests cover every move of every fighter: reach, shoes above the floor, sliding feet, and shins that are bent too far at the ankle. They also check the balance rules in `brief/BALANCE.md`. Then look at the move in the test panel, in slow motion and at full speed, or take pictures with `./dev-scripts/shot.sh`.

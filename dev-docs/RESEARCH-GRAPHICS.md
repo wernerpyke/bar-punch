@@ -349,6 +349,8 @@ Tested by the user on an iPhone 16e, 2026-12-29. It ran at 16.7 ms for each fram
 - The place where an attack lands depends on both poses. A fighter who lunges brings the head closer, and one who leans back moves it away. Measure reach with both fighters in their real poses.
 - A counter after a parry must be tested for every pair of fighters. The first version looked right, but 15 of 24 counters did not reach.
 
+The rules for poses, drawing order and deformation are in `CHARACTERS.md`.
+
 ## 9. Open questions
 
 The questions for the user are in `brief/VISUALS.md`, section 10 (10.4 and 10.5).

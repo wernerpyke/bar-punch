@@ -12,7 +12,9 @@ Do not invent mechanics. Where the brief is silent, ask.
 
 ## Current state and next steps
 
-Status (2026-12-29): initial research is done. The user is filling in the brief, in `dev-docs/brief/`, one file at a time. **Visuals come first:** a spike for the look and the character animation is in progress. Its plan is `dev-docs/PLAN-visual-spike.md`. Steps 1 to 3 (project setup, rig, Paycheck standing still), 4.1 (beat clock, move playback, test panel, kick), 4A (idle, walk and punch from the assembled example only), 4B (the same moves, with the `donnie` sprites as a second reference) and 4.2 (poses that scale with the body, and a second fighter: Postal, a wiry postman) are built. The user chose to continue from 4B, and decided the method for new characters (`adr-t9`, `dev-docs/CHARACTERS.md`). Step 4.3 (advance and retreat attacks) is built. Step 5 is split: 5.1 (block, parry, hits, knockout and scripted scenes) and 5.2 (stretch, squash, dented head, smear) are built. 5.3 (sweat, spit, stars, the flying tooth and cap) is built too. The user has accepted all of step 5. Step 6 (the bar and the camera) is built. The user tested it on the iPhone (stop 2), and all is good. Step 7 is done: the results are recorded, the look is settled (`adr-t10`), and balance rules are a table that a test checks (`adr-t12`). The two fighters are now called Paycheck (first Donnie) and Postal (first the postman). Step 8 (testing and screenshot tools) is next. Start with "Start here" in the plan. `docs/README.md` has the commands. Update this section as the project moves on.
+Status (2026-12-29): the initial research and the **visual spike** are done. The user tested the spike on an iPhone 16e and accepted the look, the poses, the deformation and the bar. Its code is the base of the game (`adr-t10`): two fighters, Paycheck and Postal, with a beat clock, reactions, a camera and a test panel. There are **no fight rules yet**. What the spike taught us is in `dev-docs/RESEARCH-GRAPHICS.md`, section 8. `src/spike/` holds the tools (test panel and scripted scenes), which are not part of the game.
+
+**Next:** the user is filling in the rest of the brief, in `dev-docs/brief/`, one file at a time. `docs/README.md` has the commands. Update this section as the project moves on.
 
 Read in this order:
 1. `dev-docs/brief/README.md`: the index of the user's design. Where it differs from the research or this file, the brief wins.
@@ -22,16 +24,12 @@ Read in this order:
 5. `dev-docs/CHARACTERS.md`: how to make a character. Read it before changing poses or adding a fighter.
 6. `dev-docs/brief/BALANCE.md`: rules that compare fighters. A pose change must keep them true.
 
-For the visual spike:
-1. Follow `dev-docs/PLAN-visual-spike.md`. Stop for the user where it says so.
-2. Do not build fight rules in the spike.
-
 When the whole brief is ready:
 1. Check it for gaps and conflicts. Ask about those only, in rounds of up to four questions, each with a recommendation. In the brief, `default` accepts the suggestion and `later` means leave it open.
 2. Ask the user to settle the open decisions below. Record each as an ADR.
 3. Write the agreed design to `dev-docs/SPEC.md`. It then replaces the brief as the reference for the rules.
 4. Write `dev-docs/PLAN-first-playable.md`, in small steps that can each be run. Show it to the user before writing code. Use the results of the visual spike.
-5. Create `dev-docs/ROADMAP.md` for everything left for later.
+5. Put everything left for later in `dev-docs/ROADMAP.md`.
 
 ## Requirements
 
@@ -61,7 +59,7 @@ Not decided. Do not treat a research recommendation as a decision.
 |---|---|---|
 | Simulation model | Fixed 60 Hz tick, integer state, moves as data | `dev-docs/RESEARCH-MECHANICS.md` |
 | Preparation for network play | Three rules in the fight code, no network code | `dev-docs/RESEARCH-MECHANICS.md`, section 11 |
-| Mechanics | Waiting for the user | `dev-docs/brief/COMBAT.md` |
+| Mechanics | Waiting for the user | `dev-docs/brief/`, sections 3 to 6 |
 
 When the user decides, record an ADR and remove the row.
 
@@ -128,3 +126,4 @@ Each topic file has its own prefix, listed in `dev-docs/adr/README.md`. IDs are 
 3. Prove that each new test can fail: break the line it targets, see it fail, then undo the change.
 4. FOOTSIES is GPL-3.0. Use it to learn. Do not copy its code or assets.
 5. Say which behaviour you did not check on a real phone.
+6. After a visual change, take pictures with `dev-scripts/shot.sh` and look at them (`adr-t13`).

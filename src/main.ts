@@ -177,33 +177,39 @@ async function start(): Promise<void> {
   };
 
   const panel = parameters.has('panel')
-    ? new Panel(clock, player, {
-        step: () => tick(controls.read()),
-        toStart: () => {
-          playerX = place - START_DISTANCE / 2;
+    ? new Panel(
+        clock,
+        player,
+        {
+          step: () => tick(controls.read()),
+          toStart: () => {
+            playerX = place - START_DISTANCE / 2;
+          },
+          setPlace: (middle) => {
+            place = middle;
+            reset();
+          },
+          reset,
+          setLeft: (chosen) => {
+            fighter = chosen;
+            player.moves = chosen.moves;
+            reset();
+            showOnly(playerViews, chosen);
+          },
+          setRight: (chosen) => {
+            rival = chosen;
+            opponent.moves = chosen.moves;
+            reset();
+            showOnly(opponentViews, chosen);
+          },
+          setProportions: (changed) => {
+            proportions = changed;
+          },
         },
-        setPlace: (middle) => {
-          place = middle;
-          reset();
-        },
-        reset,
-        setLeft: (chosen) => {
-          fighter = chosen;
-          player.moves = chosen.moves;
-          reset();
-          showOnly(playerViews, chosen);
-        },
-        setRight: (chosen) => {
-          rival = chosen;
-          opponent.moves = chosen.moves;
-          reset();
-          showOnly(opponentViews, chosen);
-        },
-        setProportions: (changed) => {
-          proportions = changed;
-        },
-      })
+        parameters,
+      )
     : undefined;
+  for (let i = 0; i < (panel?.startTick ?? 0); i++) tick(STILL);
 
   // Half a tick of slack: on a 60 Hz screen, small timing errors then never skip or double a tick.
   let pending = 0.5;
@@ -222,6 +228,8 @@ async function start(): Promise<void> {
   };
   new ResizeObserver(resize).observe(stage);
   resize();
+  // For the screenshot script.
+  stage.dataset.ready = 'true';
 }
 
 /** Add ?measure to the address to show how much room the phone gives us. */

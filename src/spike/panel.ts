@@ -4,6 +4,7 @@ import { type Fighter, fighters } from '../characters/fighters';
 import type { BeatClock } from '../clock';
 import type { Intent, MoveName, MovePlayer } from '../rig/move-player';
 import { NORMAL, type Proportions } from '../rig/skeleton';
+import { checkKeys, chosenIndex, chosenNumber } from './address';
 import { intentOf, type Result } from './scene';
 
 interface Actions {
@@ -37,6 +38,8 @@ const RESULTS: readonly (readonly [string, Result | null])[] = [
   ['Parry and counter', 'parried'],
   ['Knockout', 'knockout'],
 ];
+/** Ten minutes. */
+const MAX_TICK = 36000;
 const SPEEDS = [1, 0.5, 0.25, 0.125];
 
 /** The test panel of the visual spike. Not part of the game. */
@@ -44,6 +47,11 @@ export class Panel {
   private readonly clock: BeatClock;
   private readonly player: MovePlayer;
   private readonly actions: Actions;
+  private readonly address: URLSearchParams;
+  /** The settings that the address can use. */
+  private readonly labels = ['Panel', 'Measure', 'Tick'];
+  /** From the address: go to this tick, and stop there. */
+  readonly startTick: number | null;
   private readonly root = document.createElement('details');
   private readonly light = document.createElement('span');
   private readonly text = document.createElement('span');
@@ -59,10 +67,13 @@ export class Panel {
   private lastBeat = 0;
   private frames: number[] = [];
 
-  constructor(clock: BeatClock, player: MovePlayer, actions: Actions) {
+  constructor(clock: BeatClock, player: MovePlayer, actions: Actions, address: URLSearchParams) {
     this.clock = clock;
     this.player = player;
     this.actions = actions;
+    this.address = address;
+    this.startTick = chosenNumber(address, 'Tick', 0, MAX_TICK);
+    this.paused = this.startTick !== null;
     this.root.id = 'panel';
     this.root.open = true;
     const summary = document.createElement('summary');
@@ -76,7 +87,7 @@ export class Panel {
     this.root.append(state);
 
     const buttons = document.createElement('div');
-    const pause = this.button(buttons, 'Pause', () => {
+    const pause = this.button(buttons, this.paused ? 'Play' : 'Pause', () => {
       this.paused = !this.paused;
       pause.textContent = this.paused ? 'Play' : 'Pause';
     });
@@ -159,6 +170,7 @@ export class Panel {
         actions.setProportions(proportions);
       });
     }
+    checkKeys(address, this.labels);
     document.body.append(this.root);
   }
 
@@ -248,6 +260,13 @@ export class Panel {
       select.blur();
     });
     this.row(label, select);
+    this.labels.push(label);
+    const names = options.map(([name]) => name);
+    const chosen = options[chosenIndex(this.address, label, names) ?? -1];
+    if (chosen) {
+      select.selectedIndex = options.indexOf(chosen);
+      change(chosen[1]);
+    }
   }
 
   private slider(
@@ -267,5 +286,11 @@ export class Panel {
       output.textContent = input.value;
       change(input.valueAsNumber);
     });
+    this.labels.push(label);
+    const chosen = chosenNumber(this.address, label, min, max);
+    if (chosen !== null) {
+      input.value = String(chosen);
+      input.dispatchEvent(new Event('input'));
+    }
   }
 }

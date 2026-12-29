@@ -1,6 +1,6 @@
 # Bar Fight! Punch!: quick start
 
-You need Node.js 22 or later.
+You need Node.js 22.18 or later.
 
 ```sh
 ./dev-scripts/run.sh
@@ -46,6 +46,49 @@ The touch buttons work in the same way.
 
 The square lights up on each beat. The text shows the move, its tick, the beat and the frame time.
 
+## Screenshots
+
+```sh
+./dev-scripts/shot.sh knockout "left=postal&repeat=punch&result=knockout&tick=60"
+```
+
+This saves `screenshots/knockout.png`. Git ignores that folder. Give more names and addresses to take more pictures in one call.
+
+The first time, install the browsers:
+
+```sh
+npx playwright-core install --only-shell chromium
+npx playwright-core install webkit
+```
+
+**The address** sets the test panel. You can also open it in your own browser: `/?panel&left=postal&tick=60`. The same address always shows the same picture. Each control uses the first word of its name, and each option uses its name in small letters with `-` for a space:
+
+| Setting | Example |
+|---|---|
+| `tick` | `tick=60` goes to tick 60 and stops there. One beat at 120 BPM is 30 ticks |
+| `repeat` | `repeat=advance-punch` |
+| `result`, `attacker` | `result=parry-and-counter&attacker=right` |
+| `left`, `right` | `left=postal&right=paycheck` |
+| `place` | `place=right-wall` |
+| `tempo`, `speed` | `tempo=150&speed=1/4` |
+| `deformation`, `lantern` | `deformation=off&lantern=off` |
+| `head`, `arm`, `fist` | `head=1.2` |
+
+A scene with a result starts on the first beat, so at 120 BPM a punch lands at about tick 42 and a kick at about tick 46.
+
+| Option | What it does |
+|---|---|
+| `--full` | The whole page, with the bars and buttons |
+| `--crop=x,y,w,h` | A part of the stage, in units. The stage is 180 by 180 |
+| `--scale=3` | Larger pictures. The normal scale is 2 |
+| `--webkit` | Uses WebKit, which is close to Safari |
+
+**Before a test on the phone,** check that WebKit opens the game without errors:
+
+```sh
+./dev-scripts/shot.sh --webkit --full game "" knockout "repeat=punch&result=knockout&tick=60"
+```
+
 ## Open the game on a phone
 
 1. Connect the phone and the computer to the same Wi-Fi network.
@@ -58,6 +101,7 @@ The square lights up on each beat. The text shows the move, its tick, the beat a
 |---|---|
 | `./dev-scripts/run.sh` | Starts the game. Changes appear at once |
 | `./dev-scripts/test.sh` | Runs the tests |
+| `./dev-scripts/shot.sh` | Takes pictures of the game. See "Screenshots" |
 | `./dev-scripts/lint.sh` | Checks format, code rules and types. `--fix` corrects what it can |
 | `./dev-scripts/build.sh` | Builds the game into `dist/` |
 
@@ -66,4 +110,5 @@ The square lights up on each beat. The text shows the move, its tick, the beat a
 | Problem | Try |
 |---|---|
 | The phone cannot open the page | Check that both use the same network. A guest network often blocks this. On a Mac, allow incoming connections for Node.js when asked |
+| `shot.sh` finds no browser | Run the command that it prints. After an update of `playwright-core`, install the browsers again |
 | The address does not work any more | The computer's address can change. Use the one that `run.sh` prints now |
