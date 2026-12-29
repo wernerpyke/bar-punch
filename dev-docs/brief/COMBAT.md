@@ -17,6 +17,14 @@ Suggestion: yes.
 
 Answer:
 
+**3.3 Does the height of an attack matter, for example for blocking?** In the visual spike, attacks land low, in the middle or high. That only changes the picture: the reaction is a head hit or a body hit.
+
+Answer:
+
+**3.4 Should a retreat attack miss an opponent who stands still?** In the visual spike it is mostly too short to reach them, because the attacker moves away. It works when the opponent moves in.
+
+Answer:
+
 ## 4. Timing and the beat (first)
 
 **4.1 What happens when an attack is pressed off the beat?** For example: weaker, slower, or it fails.
@@ -39,6 +47,10 @@ Answer:
 
 **4.5 Does the hit land half a beat after the press?** This lets the game accept slightly late presses (`RESEARCH-MECHANICS.md`, "Judging the beat").
 Suggestion: yes.
+
+Answer:
+
+**4.6 Does a direction still count if it is pressed just after the attack button?** For example, punch and then back a moment later: is that a retreat punch? In the visual spike it is ignored. The direction must be held already, or pressed at the same moment.
 
 Answer:
 

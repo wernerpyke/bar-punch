@@ -30,8 +30,13 @@ export interface Shape {
 /** Units per tick, per tick. */
 const GRAVITY = 0.12;
 const SHRINK = 5;
+/** In degrees. A tooth turns once in the air and lands on its side. It bounces without turning. */
+const TOOTH_TURN = 360 + 90;
 
-/** A thrown object that bounces on the floor (y = 0), and then lies still. */
+/**
+ * A thrown object that bounces on the floor (y = 0), and then lies still. `fallen` goes from 0 to 1
+ * until it first touches the floor.
+ */
 export function flight(start: Point, speed: Point, bounces: number, time: number) {
   let { x, y } = start;
   let { x: across, y: down } = speed;
@@ -40,11 +45,11 @@ export function flight(start: Point, speed: Point, bounces: number, time: number
     const fall = (Math.sqrt(down * down - 2 * GRAVITY * Math.min(y, 0)) - down) / GRAVITY;
     if (left < fall) {
       const place = { x: x + across * left, y: y + down * left + (GRAVITY * left * left) / 2 };
-      return { place, landed: bounce > 0, resting: false };
+      return { place, fallen: bounce > 0 ? 1 : left / fall, resting: false };
     }
     x += across * fall;
     y = 0;
-    if (bounce === bounces) return { place: { x, y }, landed: true, resting: true };
+    if (bounce === bounces) return { place: { x, y }, fallen: 1, resting: true };
     left -= fall;
     down = -(down + GRAVITY * fall) * 0.4;
     across *= 0.5;
@@ -96,7 +101,7 @@ export function effectsOf(
         },
       ];
     }
-    const { place, resting } = flight(start, speed, kind === 'tooth' ? 2 : 0, age);
+    const { place, fallen, resting } = flight(start, speed, kind === 'tooth' ? 2 : 0, age);
     // Drops are gone when they reach the floor.
     if (resting && kind !== 'tooth') return [];
     const heading = (Math.atan2(speed.y + GRAVITY * age, speed.x) * 180) / Math.PI;
@@ -105,7 +110,7 @@ export function effectsOf(
         kind,
         // A tooth lies on the floor, and not in it.
         place: { x: place.x - behind, y: place.y - (kind === 'tooth' ? size * 0.4 : 0) },
-        angle: kind === 'tooth' ? (resting ? 90 : age * 24) : heading,
+        angle: kind === 'tooth' ? TOOTH_TURN * fallen : heading,
         size: size * Math.min(1, (life - age) / SHRINK),
         behind: isBehind,
       },
@@ -147,9 +152,8 @@ export function lostHat(skeleton: Skeleton, move: Move, tick: number): Matrix | 
   const { tx, ty, a, b } = parts.headdress;
   const start = { x: tx, y: ty + BRIM };
   const age = tick - losesHat;
-  const { place, landed } = flight(start, HAT_SPEED, 1, age);
-  const fall = (Math.sqrt(HAT_SPEED.y ** 2 - 2 * GRAVITY * start.y) - HAT_SPEED.y) / GRAVITY;
+  const { place, fallen } = flight(start, HAT_SPEED, 1, age);
   const tilt = (Math.atan2(b, a) * 180) / Math.PI;
-  const angle = landed ? 0 : tilt + (360 - tilt) * (age / fall);
+  const angle = fallen === 1 ? 0 : tilt + (360 - tilt) * fallen;
   return rotation({ x: place.x, y: place.y - BRIM }, angle);
 }

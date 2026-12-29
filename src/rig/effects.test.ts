@@ -14,7 +14,7 @@ describe('a thrown object', () => {
       flight({ x: 0, y: -30 }, { x: 0.5, y: -1.5 }, 2, t),
     );
     const heights = path.map(({ place }) => -place.y);
-    const landing = path.findIndex(({ landed }) => landed);
+    const landing = path.findIndex(({ fallen }) => fallen === 1);
     expect(Math.max(...heights)).toBeGreaterThan(35);
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(0);
     expect(Math.max(...heights.slice(landing))).toBeLessThan(20);
@@ -60,6 +60,30 @@ describe('effects', () => {
     expect(teeth('knockoutHead', 20)).toHaveLength(1);
     expect(teeth('knockoutHead', 500)).toEqual(teeth('knockoutHead', 400));
     expect(teeth('knockoutBody', 20)).toHaveLength(0);
+  });
+});
+
+describe('a flying tooth', () => {
+  const tooth = (tick: number) =>
+    effectsOf(donnie.skeleton, donnie.moves.knockoutHead, tick).find(
+      ({ kind }) => kind === 'tooth',
+    );
+  const path = Array.from({ length: 200 }, (_, tick) => tooth(tick + 1));
+  const angles = path.map((shape) => shape?.angle ?? Number.NaN);
+  const landing = angles.indexOf(angles.at(-1) ?? 0);
+
+  it('does not turn after it has touched the floor, also while it bounces', () => {
+    const heights = path.slice(landing).map((shape) => shape?.place.y ?? 0);
+    expect(Math.min(...heights)).toBeLessThan((heights.at(-1) ?? 0) - 2);
+    expect(new Set(angles.slice(landing)).size).toBe(1);
+  });
+
+  it('turns slowly enough to see, and lies on its side', () => {
+    for (let i = 1; i <= landing; i++) {
+      expect((angles[i] ?? 0) - (angles[i - 1] ?? 0)).toBeGreaterThan(0);
+      expect((angles[i] ?? 0) - (angles[i - 1] ?? 0)).toBeLessThan(16);
+    }
+    expect((angles.at(-1) ?? 0) % 180).toBe(90);
   });
 });
 

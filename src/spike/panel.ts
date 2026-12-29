@@ -1,4 +1,5 @@
 import './panel.css';
+import { ROOM } from '../camera';
 import type { BeatClock } from '../clock';
 import type { Intent, MoveName, MovePlayer } from '../rig/move-player';
 import { NORMAL, type Proportions } from '../rig/skeleton';
@@ -9,6 +10,8 @@ interface Actions {
   readonly step: () => void;
   /** Puts the fighter back at the start position. */
   readonly toStart: () => void;
+  /** The middle between the fighters at the start. */
+  readonly setPlace: (middle: number) => void;
   /** Also stops every move and scene. */
   readonly reset: () => void;
   readonly setLeft: (fighter: Fighter) => void;
@@ -49,6 +52,8 @@ export class Panel {
   private leftAttacks = true;
   /** Stretch, squash, dents and smears. */
   elastic = true;
+  /** The lantern pulses with the beat. */
+  lantern = true;
   private slow = 1;
   private paused = false;
   private lastBeat = 0;
@@ -105,6 +110,15 @@ export class Panel {
     this.select('Left Character', characters, actions.setLeft);
     this.select('Right Character', characters, actions.setRight);
     this.select(
+      'Place',
+      [
+        ['Middle', ROOM / 2],
+        ['Left wall', 75],
+        ['Right wall', ROOM - 75],
+      ],
+      actions.setPlace,
+    );
+    this.select(
       'Speed',
       SPEEDS.map((speed) => [speed === 1 ? 'Normal' : `1/${1 / speed}`, speed] as const),
       (speed) => {
@@ -119,6 +133,16 @@ export class Panel {
       ],
       (on) => {
         this.elastic = on;
+      },
+    );
+    this.select(
+      'Lantern pulse',
+      [
+        ['On', true],
+        ['Off', false],
+      ],
+      (on) => {
+        this.lantern = on;
       },
     );
     this.slider('Tempo', [90, 200, 1], clock.bpm, (bpm) => {

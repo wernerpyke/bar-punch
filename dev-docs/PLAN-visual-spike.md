@@ -1,21 +1,18 @@
 # Plan: visual spike
 
-Date: 2026-12-27. Status: approved. **Steps 1 to 5 are built, and the user has accepted them.** Step 6 (the bar) is next. Still open: see "Start here".
+Date: 2026-12-27. Status: approved. **Steps 1 to 5 are built, and the user has accepted them.** Step 6 (the bar) is built and tested on the user's iPhone (stop 2). Step 7 is next. Still open: see "Start here".
 
 ## Start here (next session)
 
 1. Read "Findings from steps 1 to 3", below step 3, then the findings in step 4 and step 5, and `CHARACTERS.md`.
-2. Do step 6: see "Starting points for step 6" there. It ends with a test on the real iPhone, so stop for the user.
+2. Step 6 is done: see "Results of stop 2" there. Ask the user if the changes after stop 2 are good. Then do step 7.
 3. `./dev-scripts/run.sh` starts the game. `/?panel` adds the test panel. `/pose-sheet.html` shows all poses. `docs/README.md` has the other commands.
 4. The screenshot scripts were temporary and may be gone. If so, make a new one outside the repository: `playwright-core` with the Chromium in `~/Library/Caches/ms-playwright`. Open `/?panel`, set the lists, press "Step" to reach a tick, and photograph `#stage`. A scene starts on a beat. Step 8 decides the permanent tool.
 5. The user may already have the game running on port 5173. Use that server, and do not stop it.
 
 Open points:
-- **For the combat brief** (`brief/COMBAT.md`):
-  - Does the height of an attack matter, for example for blocking? The postman now attacks low, middle and high. Today this is only visual.
-  - Retreat attacks do not reach an opponent who stands still. The fighters come no closer than 42 units, and these attacks need 25 to 36 (Donnie's retreat kick against Donnie: 44). They work if the opponent moves in.
-  - Is a direction that is pressed just after the attack button still accepted? Now it is ignored.
-- **Phone size:** the user tested in Chrome with an iPhone 16 emulator, and it looked the same as desktop Chrome. The real iPhone 16e in Safari is not checked. `/?measure` shows the sizes. At an estimated 390 by 663, the stage gets 390 points and the controls 221.
+- **For the combat brief:** three questions from the spike are now in `brief/COMBAT.md`, as 3.3 (height of an attack), 3.4 (reach of retreat attacks) and 4.6 (a late direction). The user answers them there.
+- **Phone size:** the user tested in Chrome with an iPhone 16 emulator, and it looked the same as desktop Chrome. On 2026-12-29 the user tested on the real iPhone, and everything works. The sizes from `/?measure` were not reported.
 - **Donnie's origin** (question 1 below) is settled for the spike: the user decided on 2026-12-27 that our version is far enough from the original. Ask again before a public release. Every push still needs the user's OK.
 
 ## Goal
@@ -300,13 +297,32 @@ Findings from 5.3:
 - The camera follows the midpoint and stops at the walls. The layers move at different speeds. Lanterns or floor pulse softly with the beat (10.3).
 - **Stop 2: test on the iPhone 16e** with the questions below.
 
-Starting points for step 6:
-- **The room now** is a plain wall and floor in `src/main.ts`: `VIEW` 180 units, `FLOOR` 150, `EDGE` 25. The fighters stay between fixed positions, and there is no camera.
-- **Layers in `world`:** floor 0, right fighter 1 (3 when he attacks or parries), left fighter 2. The room goes below 0, and anything in front of the fighters above 3.
-- **The camera** needs the wider room of 240 units. The scenes place the fighters around the middle of the view, so they must follow the camera.
-- **Colours:** the fighters are blue, red, white and dark green, and the burst is yellow. Keep the room dark and brown behind them, so that dark green and navy stay clear.
-- **Phone performance is not measured yet.** The heads and torsos are meshes, and the smears and effects are drawn again in each frame. The test panel shows the frame time.
-- **Never checked on a real phone:** everything in steps 4 and 5.
+Findings from step 6:
+- **The room is a simple perspective** (`src/camera.ts`, drawn in `src/render/bar.ts`). The depth of a layer also sets its speed: back wall 0.6, counter and stools 0.8, the line of the fighters 1. The floor leans with the camera, so the feet never slide on it. A side wall appears when the camera reaches it.
+- **The camera** follows the middle between the fighters, and stops at the walls. It has no delay of its own.
+- **A fighter who lies on the floor needs more space.** Without it, the head went through the wall, and touched the edge of the view in the middle of the room. Now the camera moves over, and the wall stops the body earlier. Close to a wall, the feet then end behind the winner.
+- **The lantern pulses on the beat,** not the floor, which could distract from the feet. The panel can turn this off.
+- **Nothing is drawn in front of the fighters,** so no attack is hidden.
+- **Colours:** dirty green wall, brown counter and floor. Black hair, navy and dark green were clear in the pictures, so no light rim was added.
+- Only the left fighter walks, so the camera cannot reach the right wall by walking. "Place" in the panel starts the fighters near a wall.
+
+**Results of stop 2** (the user, on the iPhone, 2026-12-29):
+
+| Question | Result |
+|---|---|
+| Moves clear without the panel | Yes, all |
+| Parry against block | Clear at once |
+| Beat | The lantern pulse helps. Keep it (this answers 10.3) |
+| Deformation | Good |
+| Buttons | Good for now. Arcade buttons later: `ROADMAP.md`, bp002 |
+| Speed | Smooth: 16.7 ms for each frame, longest 17.0 |
+| Effects | All clear, but the tooth turned too much |
+| Fighters against the bar, and the mood | Good |
+
+Changes after stop 2:
+- **One lantern,** on the counter, to the left of the player. The porthole is now to the right of the bottles.
+- **The tooth turns once in the air,** about half as fast as before. It does not turn after it touches the floor.
+- These changes are not checked on the phone yet.
 
 ### 7. Finish
 - Record the results: update `RESEARCH-GRAPHICS.md`, `brief/VISUALS.md` and `CLAUDE.md`, and add decision records.

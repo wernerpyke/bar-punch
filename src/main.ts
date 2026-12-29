@@ -1,7 +1,19 @@
-import { Application, Container, Graphics } from 'pixi.js';
+import { Application, Container } from 'pixi.js';
+import {
+  cameraX,
+  EDGE,
+  FLOOR,
+  insideRoom,
+  lyingSpace,
+  type Place,
+  pulse,
+  ROOM,
+  VIEW,
+} from './camera';
 import { BeatClock, TICKS_PER_SECOND } from './clock';
 import { Controls } from './controls';
 import { loadCharacter } from './render/art';
+import { BarView, CEILING_COLOUR } from './render/bar';
 import { FighterView } from './render/fighter-view';
 import { contactPoint } from './rig/contact';
 import { effectsOf, lostHat } from './rig/effects';
@@ -14,14 +26,12 @@ import { type Fighter, fighters } from './spike/fighters';
 import { Panel } from './spike/panel';
 import { SCENE_LENGTH, Scene, STILL } from './spike/scene';
 
-/** The stage shows a square of this many units. A fighter is 64 units high. */
-const VIEW = 180;
-const FLOOR = 150;
-/** The nearest that a fighter can come to the edge and to the opponent. */
-const EDGE = 25;
+/** The nearest that a fighter can come to the opponent. */
 const NEAREST = 42;
-const START_X = 55;
-const OPPONENT_X = 125;
+/** Between the fighters at the start. */
+const START_DISTANCE = 70;
+/** Then both fighters are visible, wherever they stand. */
+const FURTHEST = VIEW - 2 * EDGE;
 
 const START_BPM = 120;
 const parameters = new URLSearchParams(location.search);
@@ -42,24 +52,26 @@ async function start(): Promise<void> {
     resolution: window.devicePixelRatio,
     autoDensity: true,
     antialias: true,
-    background: 0x6b5a45,
+    background: CEILING_COLOUR,
   });
   stage.append(app.canvas);
 
-  const world = new Container({ sortableChildren: true });
-  // Plain wall and floor. Step 6 of the spike replaces them with the bar.
-  world.addChild(new Graphics().rect(0, FLOOR - 12, VIEW, VIEW).fill(0x4a3929));
+  const world = new Container();
+  const bar = new BarView();
+  /** The fighters, in units of the room. */
+  const actors = new Container({ sortableChildren: true });
+  world.addChild(bar.container, actors);
   app.stage.addChild(world);
 
   const pixelsPerUnit = (stage.clientWidth * window.devicePixelRatio) / VIEW;
-  /** The views of all fighters for one side. The floor is layer 0. */
+  /** The views of all fighters for one side. */
   const loadSide = async (layer: number, colours: (each: Fighter) => Fighter['rightColours']) => {
     const views = new Map<Fighter, FighterView>();
     for (const each of fighters) {
       const view = new FighterView(await loadCharacter(each.art, pixelsPerUnit, colours(each)));
       view.container.visible = each === fighters[0];
       view.container.zIndex = layer;
-      world.addChild(view.container);
+      actors.addChild(view.container);
       views.set(each, view);
     }
     return views;
@@ -76,15 +88,17 @@ async function start(): Promise<void> {
   const player = new MovePlayer(fighter.moves, clock);
   const opponent = new MovePlayer(rival.moves, clock);
   const controls = new Controls();
-  let playerX = START_X;
-  let opponentX = OPPONENT_X;
+  /** The middle between the fighters at the start. */
+  let place = ROOM / 2;
+  let playerX = place - START_DISTANCE / 2;
+  let opponentX = place + START_DISTANCE / 2;
   let scene: { readonly script: Scene; readonly leftAttacks: boolean; tick: number } | null = null;
   let blow: Point | null = null;
   let proportions: Proportions = NORMAL;
 
   const reset = () => {
-    playerX = START_X;
-    opponentX = OPPONENT_X;
+    playerX = place - START_DISTANCE / 2;
+    opponentX = place + START_DISTANCE / 2;
     scene = null;
     player.reset();
     opponent.reset();
@@ -95,6 +109,10 @@ async function start(): Promise<void> {
   const moveOpponent = (intent: Intent, reaction: Reaction | null = null) => {
     opponentX -= (opponent.step(intent, reaction) * legLength(rival.skeleton)) / 100;
   };
+  const placeOf = (x: number, { moves, move, pose }: MovePlayer, { skeleton }: Fighter): Place => ({
+    x,
+    behind: moves[move].stays ? lyingSpace(skeleton, pose) : EDGE,
+  });
   /** Where the attack lands, relative to the other fighter. They face each other. */
   const landing = ({ moves, move }: MovePlayer, { skeleton }: Fighter): Point | null => {
     const { contact, travel = 0, length } = moves[move];
@@ -109,7 +127,8 @@ async function start(): Promise<void> {
     const chosen = panel?.scene;
     if (!chosen) {
       movePlayer(panel?.intent(input) ?? input);
-      playerX = Math.min(Math.max(playerX, EDGE), OPPONENT_X - NEAREST);
+      playerX = Math.max(playerX, EDGE, opponentX - FURTHEST);
+      playerX = Math.min(playerX, opponentX - NEAREST);
       moveOpponent(STILL);
       return;
     }
@@ -118,21 +137,23 @@ async function start(): Promise<void> {
       const pair = chosen.leftAttacks ? ([fighter, rival] as const) : ([rival, fighter] as const);
       const script = new Scene(...pair, chosen.intent, chosen.result);
       reset();
-      // Room for the fighter who is pushed back or falls.
-      const room = chosen.result === 'knockout' ? 20 : 8;
-      const middle = VIEW / 2 + (chosen.leftAttacks ? -room : room);
-      playerX = middle - script.distance / 2;
-      opponentX = middle + script.distance / 2;
+      playerX = place - script.distance / 2;
+      opponentX = place + script.distance / 2;
       scene = { script, leftAttacks: chosen.leftAttacks, tick: 0 };
     }
     const { attacker, defender } = scene?.script.commands(scene.tick++) ?? {};
     const [left, right] = scene?.leftAttacks ? [attacker, defender] : [defender, attacker];
     movePlayer(left?.intent ?? STILL, left?.reaction);
     moveOpponent(right?.intent ?? STILL, right?.reaction);
+    playerX = insideRoom(placeOf(playerX, player, fighter), 'left');
+    opponentX = insideRoom(placeOf(opponentX, opponent, rival), 'right');
     if (right?.reaction) blow = landing(player, fighter);
     else if (left?.reaction) blow = landing(opponent, rival);
   };
   const draw = () => {
+    const camera = cameraX(placeOf(playerX, player, fighter), placeOf(opponentX, opponent, rival));
+    actors.x = -camera;
+    bar.update(camera, (panel?.lantern ?? true) ? pulse(clock.beat) : 0.5);
     const opponentView = opponentViews.get(rival);
     // The player is layer 2.
     if (opponentView) {
@@ -159,7 +180,11 @@ async function start(): Promise<void> {
     ? new Panel(clock, player, {
         step: () => tick(controls.read()),
         toStart: () => {
-          playerX = START_X;
+          playerX = place - START_DISTANCE / 2;
+        },
+        setPlace: (middle) => {
+          place = middle;
+          reset();
         },
         reset,
         setLeft: (chosen) => {

@@ -1,6 +1,6 @@
 # Roadmap
 
-Next free ID: bp002
+Next free ID: bp003
 
 Work for later. The visual spike and the first playable version have their own plans.
 
@@ -17,3 +17,13 @@ Work for later. The visual spike and the first playable version have their own p
 - **A parry window becomes longer in real time** if it falls in a slow moment. That may make a counter easier.
 
 **Known issues.** None yet. The test panel already has slow motion ("Speed"), so the look can be judged by hand.
+
+### bp002. Arcade buttons for the touch controls (priority 2)
+
+**Goal.** The touch buttons look like round arcade buttons that go down when pressed. The user suggested this (2026-12-29), for the actual game.
+
+**Considerations.**
+- The reference is `input/BarFight Brawler/2d_game/assets/images/buttons.png`: pink, green and red, each up and pressed.
+- Draw our own in the angular style. The reference art has a third-party licence and the repository is public, so do not copy the file.
+
+**Known issues.** None yet.
