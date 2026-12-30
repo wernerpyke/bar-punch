@@ -24,6 +24,11 @@ Answer: character select
 
 Claude's reading: there is no result screen, so the game returns to character select after a match.
 
+**V14 What is on the character select screen?**
+Suggestion: the player's fighter, the opponent and the BPM (80 to 180, starts at 120), all on one screen. Both sides can be the same character. After a knockout the game returns here with the last choices still set. The timing settings stay in the test panel.
+
+Answer: agree
+
 ## Settled
 
 **Names:** Donnie is now called **Paycheck**, and the postman is called **Postal**. The answers below keep the old name.

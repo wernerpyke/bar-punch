@@ -12,26 +12,21 @@ Do not invent mechanics. Where the brief is silent, ask.
 
 ## Current state and next steps
 
-Status (2026-12-29): the initial research and the **visual spike** are done. The user tested the spike on an iPhone 16e and accepted the look, the poses, the deformation and the bar. Its code is the base of the game (`adr-t10`): two fighters, Paycheck and Postal, with a beat clock, reactions, a camera and a test panel. There are **no fight rules yet**. What the spike taught us is in `dev-docs/RESEARCH-GRAPHICS.md`, section 8. `src/spike/` holds the tools (test panel and scripted scenes), which are not part of the game.
+Status (2026-12-30): the initial research and the **visual spike** are done. The user tested the spike on an iPhone 16e and accepted the look, the poses, the deformation and the bar. Its code is the base of the game (`adr-t10`): two fighters, Paycheck and Postal, with a beat clock, reactions, a camera and a test panel. There are **no fight rules yet**. What the spike taught us is in `dev-docs/RESEARCH-GRAPHICS.md`, section 8. `src/spike/` holds the tools (test panel and scripted scenes), which are not part of the game.
 
-The brief is complete for the first playable version, **v0.1**.
+The brief is complete for the first playable version, **v0.1**. The purpose of v0.1 is to play test the feel of the rhythm and timing, so the timing must be easy to change, and the game writes logs for Claude to analyse (2.5 to 2.7).
 
-**Next:** the user wants to work on the plan for v0.1, based on the brief. Start with "For the v0.1 plan" in `dev-docs/brief/README.md`: it lists the open questions and the changes to the spike code. `docs/README.md` has the commands. Update this section as the project moves on.
+**Next:** step 1 of `dev-docs/PLAN-first-playable.md`. The user accepted the specification and the plan on 2026-12-30. No code for v0.1 is written yet. `docs/README.md` has the commands. Update this section as the project moves on.
 
 Read in this order:
-1. `dev-docs/brief/README.md`: the index of the user's design. Where it differs from the research or this file, the brief wins.
-2. `dev-docs/RESEARCH-MECHANICS.md`: section 10 (rhythm) and section 11 (network play) first. The earlier sections are general background.
-3. `dev-docs/RESEARCH-GRAPHICS.md`: rig, visual style, portrait layout, phone limits.
-4. `dev-docs/adr/TECH.md`: decisions made.
-5. `dev-docs/CHARACTERS.md`: how to make a character. Read it before changing poses or adding a fighter.
-6. `dev-docs/brief/BALANCE.md`: rules that compare fighters. A pose change must keep them true.
-
-Steps from the brief to the code:
-1. Check it for gaps and conflicts. Ask about those only, in rounds of up to four questions, each with a recommendation. In the brief, `default` accepts the suggestion and `later` means leave it open.
-2. Ask the user to settle the open decisions below. Record each as an ADR.
-3. Write the agreed design to `dev-docs/SPEC.md`. It then replaces the brief as the reference for the rules.
-4. Write `dev-docs/PLAN-first-playable.md`, in small steps that can each be run. Show it to the user before writing code. Use the results of the visual spike.
-5. Put everything left for later in `dev-docs/ROADMAP.md`.
+1. `dev-docs/SPEC.md`: the rules of v0.1. Where it differs from the research or this file, the specification wins.
+2. `dev-docs/PLAN-first-playable.md`: the steps.
+3. `dev-docs/brief/README.md`: the user's answers, for the reasons behind the rules. The last step of the plan retires the brief.
+4. `dev-docs/RESEARCH-MECHANICS.md`: section 10 (rhythm) and section 11 (network play) first. The earlier sections are general background.
+5. `dev-docs/RESEARCH-GRAPHICS.md`: rig, visual style, portrait layout, phone limits.
+6. `dev-docs/adr/TECH.md`: decisions made.
+7. `dev-docs/CHARACTERS.md`: how to make a character. Read it before changing poses or adding a fighter.
+8. `dev-docs/brief/BALANCE.md`: rules that compare fighters. A pose change must keep them true.
 
 ## Requirements
 
@@ -56,14 +51,9 @@ From the user, ahead of the brief:
 
 ## Open decisions
 
-Not decided. Do not treat a research recommendation as a decision.
+None for the architecture. The timing questions that the user wants to try out in v0.1 are in `dev-docs/brief/README.md`, "For the v0.1 plan".
 
-| Decision | Recommendation | Source |
-|---|---|---|
-| Simulation model | Fixed 60 Hz tick, integer state, moves as data | `dev-docs/RESEARCH-MECHANICS.md` |
-| Preparation for network play | Three rules in the fight code, no network code | `dev-docs/RESEARCH-MECHANICS.md`, section 11 |
-
-When the user decides, record an ADR and remove the row.
+Do not treat a research recommendation as a decision. When a new decision comes up, list it here. When the user decides, record an ADR and remove it.
 
 ## Conventions
 

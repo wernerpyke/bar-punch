@@ -22,7 +22,7 @@
 
 **Rationale.** The user's decision. It lets the feel of the fight be proven without servers or network code.
 
-**How to apply.** Do not build network code. How much to prepare for it is an open decision (`dev-docs/RESEARCH-MECHANICS.md`, section 11).
+**How to apply.** Do not build network code. How much we prepare for it is in `adr-t16`.
 
 ## adr-t4. Jointed rig with one sprite per body part (2026-12-27)
 
@@ -115,3 +115,30 @@ Each character can have up to two decorations:
 **Rationale.** The same tick always gives the same picture, so an exact address is enough. The look still changes often, so approved pictures would need new approval all the time. WebKit on a computer is not Safari on an iPhone: it finds some problems early, but it does not replace the phone.
 
 **How to apply.** After a visual change, take pictures and look at them. Say what was not checked on a real phone. Automatic picture comparison and automatic test checks are in the roadmap for later.
+
+## adr-t14. The development server saves play test logs (2026-12-30)
+
+**Decision.** The game writes a structured log of each fight and sends it to the development server. The server saves one file per fight, in a folder that git ignores.
+
+**Rationale.** The purpose of v0.1 is to tune the feel of the timing. Claude needs the logs next to the user's feedback. This way needs no extra steps from the user, also on the iPhone. The cost is that logs are only saved while the game runs from that server.
+
+**How to apply.** Logging is a development tool. The fight rules must not depend on it, and the shipped web build does not send logs. Each log includes the timing settings of the fight, so that fights with different settings can be compared.
+
+## adr-t15. Fixed 60 Hz simulation with whole numbers (2026-12-30)
+
+**Decision.** The fight rules run in fixed steps of 1/60 s, use only whole numbers, and store moves as data. A press is graded to the nearest step.
+
+**Rationale.** The same presses then always give the same fight. Tests are simple, and Claude can replay a logged fight exactly. With only three grades (brief, 4.18), a step of 17 ms is precise enough to start with.
+
+**How to apply.** The position within the beat is part of the fight state, as a whole number of fractions of a tick. Random choices of the computer come from a generator in the fight state. The log also stores the exact time of each press in milliseconds, to check if grading by step is precise enough.
+
+## adr-t16. Three rules that leave room for network play (2026-12-30)
+
+**Decision.** The fight code follows three rules. There is no network code.
+1. A fighter does not know where its input comes from: touch, keyboard, computer or replay.
+2. The same input always gives the same fight (`adr-t15`).
+3. The full fight state can be saved and restored, including the beat, the tempo and the random generator.
+
+**Rationale.** Rules 2 and 3 are very hard to add later. Replays of logged fights need rules 1 and 2 anyway, so the extra cost is small.
+
+**How to apply.** One test protects the rules: play a recorded fight twice, once with a save and restore in the middle, and compare the final states. Do not add lobbies, a server stub or other network code (`adr-t3`).

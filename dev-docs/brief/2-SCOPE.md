@@ -24,4 +24,13 @@ Answer: later
 
 **2.5 Anything else?**
 
-Answer:
+Answer: the explicit purpose of v0.1 is to play test the "feel" of the rhythm and timing. The user must be able to change the timing and try again, for example whether the button press or the hit is on the beat (4.29).
+
+**2.6 How do we tune the game after play testing?**
+
+Answer: the game writes structured logs. Claude analyses them together with the user's feedback from play testing, so that we can tune the game.
+
+**2.7 How do the logs reach Claude?** The user plays on the iPhone and on the Mac (2.3).
+Suggestion: the game sends each fight to the development server on the Mac. The server saves one file per fight, in a folder that git ignores.
+
+Answer: agree

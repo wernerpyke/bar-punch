@@ -1,6 +1,6 @@
 # Roadmap
 
-Next free ID: bp009
+Next free ID: bp013
 
 Work for later. The first playable version gets its own plan.
 
@@ -80,5 +80,37 @@ Work for later. The first playable version gets its own plan.
 **Goal.** A test compares pictures with approved ones, and shows a change in the look that nobody intended.
 
 **Considerations.** Wait until the art is final. `shot.sh` already gives the same picture each time on one computer. Another computer or browser version can differ a little, so a comparison needs a tolerance.
+
+**Known issues.** None yet.
+
+### bp009. Combos and special attacks (priority 7)
+
+**Goal.** A combo is a sequence of attacks on the beat, for example punch, punch, kick.
+
+**Considerations.** The open questions are L1 to L5 in `brief/4-COMBAT.md`. Each hit in a combo takes more HP than the one before (4.1). Decide the timing of single attacks first.
+
+**Known issues.** None yet.
+
+### bp010. A ladder of opponents, and a tempo that speeds up (priority 8)
+
+**Goal.** The player fights one opponent after another, and the beat gets faster (brief, 1.1, 5.4 and 5.6).
+
+**Considerations.** What else gets harder, and what is saved, is open (5.5, 5.7).
+
+**Known issues.** None yet.
+
+### bp011. A DPS and a healer character (priority 9)
+
+**Goal.** Two more archetypes (brief, 4.7 and 5.8).
+
+**Considerations.** `CHARACTERS.md` explains how to make a character. Their names and looks are open.
+
+**Known issues.** None yet.
+
+### bp012. Host the game for others (priority 10)
+
+**Goal.** Others can play the game without the development server (brief, 2.4).
+
+**Considerations.** GitHub Pages is a simple choice. Do `bp003` first.
 
 **Known issues.** None yet.

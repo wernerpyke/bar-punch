@@ -25,6 +25,36 @@ Suggestion: with each fight that the player wins in the first version, and with 
 
 Answer: in the first version we will have to be able to specify the BPM for play testing. Progressions will come in a later version.
 
+**5.9 How does the computer opponent fight in v0.1?** For example: how often it attacks, how accurate it is, and when it blocks or parries. Only its blocks and parries can stop a player who punches perfectly on every beat.
+Suggestion: it walks into range, then attacks every 2 to 4 beats. Its attacks are 30% perfect, 60% good and 10% miss. It blocks about 35% of the player's attacks and parries about 15%, and parries more often when the player repeats an attack. The test panel can change all the numbers.
+
+Answer: see 5.10 to 5.14.
+
+**5.10 Which modes does the computer opponent have in v0.1?**
+Suggestion: two modes. **Practice** repeats a fixed pattern that the user chooses, for example a punch every 4 beats, to compare timing settings. **Fight** attacks, blocks and parries by chance, with numbers that the test panel can change, to see whether the game is fun.
+
+Answer: both modes.
+
+**5.11 What does the computer do in practice mode?**
+Suggestion: it stands in range and repeats the pattern that the user chooses. Nobody can be knocked out, so every difference that the user feels comes from the timing settings.
+
+Answer: agree, and the user can also set it to always block or always parry between its attacks, to test their own attacks against a defence.
+
+**5.12 When does the computer attack in fight mode, and how accurate is it?** The numbers are starting values. The test panel can change them.
+Suggestion: when in range, it attacks every 2 to 4 beats, chosen at random, with twice as many punches as kicks. Its attacks are 30% perfect, 60% good and 10% miss.
+
+Answer: agree
+
+**5.13 How often does the computer block or parry in fight mode?** The numbers are starting values. The test panel can change them.
+Suggestion: it blocks 35% and parries 15% of the player's attacks. Each time the player repeats the same attack, the parry chance rises by 15 points, up to 60%. It drops back when the player does something else.
+
+Answer: agree
+
+**5.14 How does the computer move in fight mode, and do the characters fight differently?**
+Suggestion: it walks towards the player until its punch can reach, then stays near that distance. Sometimes it steps back for a beat, so that retreat attacks are useful. Both characters use the same numbers, and differ only in their body, reach and HP.
+
+Answer: agree
+
 ## The full game
 
 **5.5 What else gets harder?** For example: shorter warnings, less obvious beat cues, a more accurate opponent, less HP at the start or smaller rewards, and later longer sequences.

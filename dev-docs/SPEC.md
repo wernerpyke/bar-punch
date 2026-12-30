@@ -1,0 +1,143 @@
+# Specification: v0.1
+
+**Status (2026-12-30):** accepted by the user. It collects the answers in `brief/` in one place. It is the reference for the rules until v0.1 is done. The last step of the plan then moves the rules to `docs/`, and retires this file and the brief.
+
+Numbers in brackets, such as (4.13), point to the brief. **[check]** marks a detail that Claude filled in, because the brief is silent. The user accepted them as starting points. Section 10 lists them all, to check in play testing.
+
+**Purpose:** play test the feel of the rhythm and timing (2.5). So every number in section 2 is a setting, and each fight is logged.
+
+## 1. Fight and screens
+
+- **Select screen:** the player's fighter, the opponent and the BPM (80 to 180, starts at 120). Both sides can be the same character (V14).
+- **Start:** both fighters have 60% HP (4.1). There are four beats before anybody can act **[check]**.
+- **End:** a fighter with 0% HP is knocked out. The knockout shows for three seconds **[check]**, and then the select screen returns with the last choices. One fight per match, no time limit (5.2).
+- **On screen:** two HP bars that animate, the stage, and four buttons: back, forward, punch, kick. No numbers and no early or late mark (V2).
+- The timing settings and the opponent mode are in the test panel. The page address can set all of them, together with the fighters and the BPM, so that the user can bookmark a combination.
+
+## 2. Timing
+
+The fight runs at 60 ticks per second, with whole numbers (`adr-t15`). One beat is 3600 parts, and each tick adds the BPM in parts. All positions in the beat are then exact at every tempo.
+
+### Settings
+
+| Setting | Options | Start value |
+|---|---|---|
+| On the beat | the press, or the hit (4.29) | the press |
+| Parry timed against | the beat, or the windup (4.30) | the beat |
+| Perfect, good | milliseconds before or after (4.28) | 50, 100 |
+| Punch time, kick time | beats from press to hit (4.13) | ½, 1 |
+| Extra windup of the computer | beats (4.21, 4.32) | 1 |
+| Parry after the windup starts: perfect, good | milliseconds **[check]** | 350, 500 |
+
+### When to press
+
+| On the beat | Punch: press, then hit | Kick: press, then hit |
+|---|---|---|
+| The press | beat 1, then beat 1½ | beat 1, then beat 2 |
+| The hit | beat ½, then beat 1 | beat 0, then beat 1 |
+
+- The grade is the distance from the press to the right moment for that attack: **perfect**, **good** or **miss**.
+- With perfect or good, the hit lands at the exact moment in the table. An early or late press only makes the windup longer or shorter.
+- With a miss, the attack takes its normal time from the press.
+- A punch costs one beat and a kick two (4.15). After a miss, the fighter also misses the next beat (4.34).
+- "Can act on a beat" includes the good window before that beat.
+
+## 3. Movement
+
+- Hold forward or back to walk. Walking is free and does not need the beat. No jump, crouch or dash (3.3).
+- Speeds in units per beat: Paycheck about 13 forward and 10 back (`bp007`). Postal 17.3 and 14.6, as now.
+- Pushboxes keep the fighters at least 42 units apart. They start 70 units apart, and cannot be further apart than the view.
+
+## 4. Attacks
+
+- Punch or kick, each as a normal, advance or retreat attack. The direction can come up to 50 ms after the attack button (3.4). Back and then an attack within 50 ms is a retreat attack, not a parry (4.34).
+- An attack hits if its hitbox touches a hurtbox at the moment of the hit. Head and body count. Legs count only for a low attack, and arms never (4.12).
+- Height changes only the reaction that is shown (4.10).
+- **Hit:** the victim loses HP, stops what they were doing and moves back a little. Both can act on the first beat after the hit (4.27).
+- **Retreat attacks** miss an opponent who stands still (4.11). Paycheck's reach further than in the spike (`bp008`), and Postal keeps the better reach.
+
+## 5. When both attack
+
+This applies whenever two attacks overlap, not only on the same beat (4.34). It is decided when the first of the two would hit:
+
+1. **Reach.** If only one attack reaches, it hits.
+2. **Grade.** Perfect beats good, and good beats a miss.
+3. **Advantage.** Advance beats retreat, retreat beats normal, normal beats advance.
+4. **Otherwise they clash.** Nobody loses or gains HP.
+
+The losing attack is cancelled (4.18 to 4.20, 4.25).
+
+## 6. Block and parry
+
+**Block:** back is held when the attack hits. The fighter can hold it before the attack starts, or press it any time before the hit. A blocker who walks back stops walking when the attack starts **[check]**.
+
+**Parry:** the fighter is neutral, and presses back at the right moment (3.2):
+- **Timed against the beat:** within the perfect or good window of the beat. That is the beat on which the attack starts, or, if the hit is on the beat, the beat of the hit **[check]**.
+- **Timed against the windup:** within the time after the windup starts.
+
+If the hit is on the beat, a good parry can come up to 100 ms after the hit. The result then waits until the window closes, and the picture freezes for that time **[check]**. The beat does not stop.
+
+| Result | HP | Next |
+|---|---|---|
+| Perfect parry | +20% | The opponent cannot act or block on the next beat (4.23) |
+| Good parry | +10% | The same (4.33) |
+| Missed parry, back held | as a block | No new parry for one beat (4.24) |
+| Missed parry, back not held | as a hit | The same |
+
+- The free beat is the first beat after the hit would have landed. After a kick with "the press" on the beat, that is the beat after the one on which it lands (4.34).
+- To block or parry an attack that does not reach does nothing (4.34).
+
+## 7. HP
+
+| Change to my own HP | Paycheck | Postal |
+|---|---|---|
+| I am hit by a punch | −10% | −15% |
+| I am hit by a kick | −15% | −20% |
+| I block, 1st and 2nd in a row | 0% | 0% |
+| I block, from the 3rd in a row | −5% | −5% |
+| I parry | +20% | +20% |
+| My retreat attack hits | +10% | +10% |
+| My advance attack hits | +5% | +5% |
+
+- **Rewards** are full for perfect, half for good and nothing for a miss. **Damage** is the same for perfect and good, and half for a miss (4.16, 4.17).
+- HP stays between 0% and 100% (4.3). It is stored in tenths of a percent, so that halves are whole numbers.
+- A parry, an own attack or a hit taken ends a row of blocks. Waiting or releasing back does not (4.4).
+- A block can knock out (4.5).
+
+## 8. The computer opponent
+
+It uses the same input and the same rules as the player, except for its extra windup. The windup shows punch or kick, but not advance or retreat (4.31). A hit during the windup cancels the attack (4.27).
+
+**Practice mode** (5.11): it stands in range and repeats a chosen pattern. Its defence between attacks is a setting: none, always block or always parry. HP moves, but does not go below 5% **[check]**, so nobody is knocked out.
+
+**Fight mode** (5.12 to 5.14). All numbers are settings:
+
+| What | Start value |
+|---|---|
+| Beats between attacks, when in range | 2 to 4, at random |
+| Punch, kick | 2 to 1 |
+| Normal, advance, retreat **[check]** | 50%, 35%, 15% |
+| Perfect, good, miss | 30%, 60%, 10% |
+| Block, parry | 35%, 15% |
+| Parry chance for each repeat of the same attack | +15 points, up to 60% |
+| Perfect parry, good parry **[check]** | 1 to 2 |
+| Steps back for a beat, when in range **[check]** | on 15% of beats |
+
+It walks towards the player until its punch can reach, and then stays near that distance. Both characters use the same numbers.
+
+## 9. What the player sees
+
+- **Beat:** the bob, and the pulse of the lantern.
+- **Grade:** more spit and smear for perfect, less for good, and a weak, off-balance pose for a miss (4.16).
+- **New poses:** a windup for a punch and for a kick, a miss, and a clash.
+
+**Log** (2.6, 2.7, `adr-t14`): one file per fight, with the settings, the fighters and the random seed. It holds each press (tick, exact time in ms, distance from the right moment, grade), each result, the HP, the distance between the fighters, and how the fight ended. The presses and the seed are enough to replay the fight.
+
+## 10. Details to check in play testing
+
+1. Four beats before the fight starts, and three seconds of knockout.
+2. A blocker stops walking when the attack starts.
+3. If the hit is on the beat, "the beat" for a parry is the beat of the hit. The picture freezes for up to 100 ms, so that a late parry still counts.
+4. Timed against the windup, a parry is perfect up to 350 ms after the windup starts, and good up to 500 ms. People need about 250 ms to react to something they see.
+5. In practice mode, HP does not go below 5%.
+6. The computer's mix of normal, advance and retreat attacks, its parry grades, and how often it steps back.

@@ -205,6 +205,52 @@ Suggestion: yes. Paycheck steps back less in these attacks, but still misses an 
 
 Answer: agree
 
+## Found while planning v0.1
+
+**4.27 What does a hit do, besides taking HP?** 4.23 only says what happens after a parry.
+Suggestion: a hit cancels what the victim was doing and pushes them back a little. Both fighters can act again on the first beat after the hit lands. Only a parry gives a free beat.
+
+Answer: agree
+
+**4.28 How close to the beat is perfect, good and a miss?**
+Suggestion: perfect within 50 ms before or after, good within 100 ms, and anything else is a miss. The windows stay the same at every tempo.
+
+Answer: agree, as starting values. The user wants to tune the feel of the timing in v0.1 (2.5).
+
+**4.29 Which moment is on the beat: the button press, or the hit?** 4.13 and 4.22 put the press on the beat, and a punch then lands half a beat later. The other way is to press before the beat, so that the attack hits on the beat.
+
+Answer: not decided. The user is not sure which feels better, and wants to try both in v0.1. So v0.1 must be able to switch between them. Until the user decides, 4.13, 4.15 and 4.22 describe only the first way.
+
+**4.30 What is a parry press timed against?** 4.22 says the beat on which the attack starts.
+
+Answer: not decided, the user wants to iterate on this too. The user's first idea: each attack needs windup frames that telegraph it, and a parry requires pressing back within a number of milliseconds of those frames. The number is to be tuned in v0.1. This differs from 4.22, so v0.1 must be able to try both.
+
+**4.31 What can the defender read from the windup?**
+Suggestion: punch and kick have clearly different windups. Advance and retreat only show when the attack starts, so there is still something to read. This needs two new windup poses for each fighter.
+
+Answer: agree
+
+**4.32 How long is the windup for each side?** By 4.13 the player's punch lands half a beat after the press and a kick a full beat after. By 4.21 the computer shows its attack at least one beat ahead.
+Suggestion: the player's attack starts at once. The computer shows its windup for one extra beat first, and the length of that extra time is a setting.
+
+Answer: not decided, the user wants to iterate on this too. The length of the windup must be easy to change in v0.1.
+
+**4.33 Does a good parry also give the free beat of 4.23, or only a perfect one?**
+Suggestion: both give it. Only the HP differs: +20% for perfect and +10% for good.
+
+Answer: agree
+
+**4.34 Which small rules follow from the answers above?**
+Suggestion:
+1. When two attacks overlap, the rules for the same beat apply (4.18). Otherwise an off-beat punch could stop a well-timed kick, against 4.17.
+2. An off-beat attack takes its normal time from the press, and the fighter also misses the next beat.
+3. A kick lands exactly on a beat, so the free beat after parrying a kick is the one after that (4.23).
+4. Back and then an attack within 50 ms (3.4) is a retreat attack, not a parry.
+5. To parry or block an attack that does not reach changes no HP, and does not count as a block.
+6. The +5% for an advance attack follows the grades: full for perfect, half for good, nothing for a miss (4.16).
+
+Answer: agree with all six. Rules 1 to 3 assume that the press is on the beat. Check them again if the user chooses the other way (4.29).
+
 ## Later: combos
 
 Out of scope for the first version (2.2). Do not answer these now. Already decided in 4.1: each hit in a combo takes more HP than the one before. L5 comes from your example in 3.1.

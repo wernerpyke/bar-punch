@@ -1,6 +1,6 @@
 # Game brief: Bar Fight! Punch!
 
-**Status (2026-12-29):** the brief is complete for the first version, v0.1. Next: the plan for v0.1.
+**Status (2026-12-30):** the brief is complete for the first version, v0.1. Next: the plan for v0.1.
 
 The user's design. The first number of a question is the number of its file, so 4.2 is in `4-COMBAT.md`. V is for visuals, L for later, and R for a balance rule.
 
@@ -37,14 +37,17 @@ The user's design. The first number of a question is the number of its file, so 
 
 ## For the v0.1 plan
 
-The brief does not answer these yet. Ask the user while making the plan:
-- How does the computer opponent fight? For example: how often it attacks, how accurate it is, and when it blocks or parries.
-- How close to the beat is perfect, good and a miss?
-- Can the same character be on both sides? 5.3 lets the user select the opponent.
-- Where are the character, opponent and BPM selected? Only a character select screen is planned (V3).
+The purpose of v0.1 is to play test the feel of the rhythm and timing (2.5).
+
+Not decided on purpose. v0.1 makes these settings, and the user decides after play testing:
+- Is the button press or the hit on the beat? v0.1 must let the user try both (4.29).
+- Is a parry timed against the beat or against the windup of the attack? v0.1 must let the user try both (4.30).
+- How long is the windup of the player and of the computer? v0.1 must make this easy to change (4.32).
 
 Changes to the spike code that the answers need:
-- Paycheck walks more slowly (`bp007`), and his retreat attacks reach further (`bp008`).
+- Each fighter gets two windup poses, for a punch and a kick (4.31).
+- The game writes a log of each fight (2.6, 2.7).
+- Paycheck walks more slowly (`bp007`), and his retreat attacks reach further (`bp008`). The user confirmed on 2026-12-30 that both are part of v0.1. Details are in `dev-docs/ROADMAP.md`.
 - Attack lengths follow the beat: a punch hits after half a beat and a kick after a full beat (4.13 to 4.15).
 - One HP bar for each fighter, which animates. The old health and stamina bars go (V2).
 - Hitboxes, hurtboxes and pushboxes (4.9). The balance test then measures those.
