@@ -1,6 +1,6 @@
 # Specification: v0.1
 
-**Status (2026-12-30):** accepted by the user. It collects the answers in `brief/` in one place. It is the reference for the rules until v0.1 is done. The last step of the plan then moves the rules to `docs/`, and retires this file and the brief.
+**Status (2026-12-31):** accepted by the user, with the changes of 2026-12-31: all settings on the select screen, a pause screen and arcade controls (section 1). It collects the answers in `brief/` in one place. It is the reference for the rules until v0.1 is done. The last step of the plan then moves the rules to `docs/`, and retires this file and the brief.
 
 Numbers in brackets, such as (4.13), point to the brief. **[check]** marks a detail that Claude filled in, because the brief is silent. The user accepted them as starting points. Section 10 lists them all, to check in play testing.
 
@@ -8,11 +8,15 @@ Numbers in brackets, such as (4.13), point to the brief. **[check]** marks a det
 
 ## 1. Fight and screens
 
-- **Select screen:** the player's fighter, the opponent and the BPM (80 to 180, starts at 120). Both sides can be the same character (V14).
+- **Select screen:** the player's fighter, the opponent, the BPM (80 to 180, starts at 120), the timing settings (section 2), and the opponent mode with its settings (section 8). They cannot change during a fight. Both sides can be the same character (V14).
 - **Start:** both fighters have 60% HP (4.1). There are four beats before anybody can act **[check]**.
 - **End:** a fighter with 0% HP is knocked out. The knockout shows for three seconds **[check]**, and then the select screen returns with the last choices. One fight per match, no time limit (5.2).
-- **On screen:** two HP bars that animate, the stage, and four buttons: back, forward, punch, kick. No numbers and no early or late mark (V2).
-- The timing settings and the opponent mode are in the test panel. The page address can set all of them, together with the fighters and the BPM, so that the user can bookmark a combination.
+- **Pause:** the pause button, or Escape on a keyboard, stops the fight. The game also pauses when the browser goes to the background **[check]**. The pause screen has two buttons:
+  - **Continue:** the lantern pulses for two beats while the fighters stay still. Then the fight goes on from the same moment in the beat **[check]**.
+  - **Exit:** the fight ends without a winner, and the select screen returns with the last choices. In practice mode this is the only way to end a fight.
+- **On screen:** two HP bars that animate, the stage, the pause button, and four buttons: back, forward, punch, kick. No numbers and no early or late mark (V2).
+- **Controls:** they look like the panel of an old arcade machine, with round buttons that go down when pressed (`bp002`). Movement uses two buttons, not a joystick. From left to right: back and forward, pause, punch and kick. The pause button is smaller and a little higher than the others, like the start button of an arcade machine, so that a thumb does not press it by mistake **[check]**.
+- **Page address:** it holds the same settings as the select screen, so that the user can bookmark a combination.
 
 ## 2. Timing
 
@@ -131,7 +135,7 @@ It walks towards the player until its punch can reach, and then stays near that 
 - **Grade:** more spit and smear for perfect, less for good, and a weak, off-balance pose for a miss (4.16).
 - **New poses:** a windup for a punch and for a kick, a miss, and a clash.
 
-**Log** (2.6, 2.7, `adr-t14`): one file per fight, with the settings, the fighters and the random seed. It holds each press (tick, exact time in ms, distance from the right moment, grade), each result, the HP, the distance between the fighters, and how the fight ended. The presses and the seed are enough to replay the fight.
+**Log** (2.6, 2.7, `adr-t14`): one file per fight, with the settings, the fighters and the random seed. It holds each press (tick, exact time in ms, distance from the right moment, grade), each result, the HP, the distance between the fighters, each pause, and how the fight ended (knockout or exit). A pause does not change the fight state. The presses and the seed are enough to replay the fight.
 
 ## 10. Details to check in play testing
 
@@ -141,3 +145,4 @@ It walks towards the player until its punch can reach, and then stays near that 
 4. Timed against the windup, a parry is perfect up to 350 ms after the windup starts, and good up to 500 ms. People need about 250 ms to react to something they see.
 5. In practice mode, HP does not go below 5%.
 6. The computer's mix of normal, advance and retreat attacks, its parry grades, and how often it steps back.
+7. The pause button is smaller and higher than the others, the game pauses when the browser goes to the background, and "Continue" gives two beats before the fight goes on.

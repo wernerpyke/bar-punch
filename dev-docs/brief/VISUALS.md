@@ -12,6 +12,8 @@ The game screen is laid out as follows (from top to bottom):
 	- Left/Right buttons (left-aligned)
 	- Punch and Kick buttons (right aligned)
 
+Changed by the user on 2026-12-31: a pause button between the move and attack buttons. The controls look like an old arcade machine, but with buttons for movement and not a joystick.
+
 **V2 What must be on screen during a fight?** For example: HP, round, score, early or late mark.
 Suggestion: the HP bars, rounds won, a short early or late mark after each press, and a short `+20%` or `-10%` at a fighter whose HP changes. The bar is not full at the start, so it must be clear that there is room to gain.
 
@@ -24,10 +26,14 @@ Answer: character select
 
 Claude's reading: there is no result screen, so the game returns to character select after a match.
 
+Changed by the user on 2026-12-31: also a pause screen, with continue and exit.
+
 **V14 What is on the character select screen?**
 Suggestion: the player's fighter, the opponent and the BPM (80 to 180, starts at 120), all on one screen. Both sides can be the same character. After a knockout the game returns here with the last choices still set. The timing settings stay in the test panel.
 
 Answer: agree
+
+Changed by the user on 2026-12-31: the timing settings and the opponent mode are also on this screen, not in the test panel. They do not change during a fight.
 
 ## Settled
 

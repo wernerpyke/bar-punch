@@ -37,11 +37,11 @@ Work for later. The first playable version gets its own plan.
 - **It must come from the fight state,** not from a separate timer. For network play, both sides must slow down on the same tick.
 - **A parry window becomes longer in real time** if it falls in a slow moment. That may make a counter easier.
 
-**Known issues.** None yet. The test panel already has slow motion ("Speed"), so the look can be judged by hand.
+**Known issues.** None yet. Slow motion is already a setting in the address (`speed`), so the look can be judged by hand.
 
 ### bp002. Arcade buttons for the touch controls (priority 2)
 
-**Goal.** The touch buttons look like round arcade buttons that go down when pressed. The user suggested this (2026-12-29), for the actual game.
+**Goal.** The touch buttons look like round arcade buttons that go down when pressed. The user suggested this (2026-12-29), for the actual game. On 2026-12-31 the user asked for the whole control area to look like an old arcade machine, with a pause button in the middle. It is part of v0.1.
 
 **Considerations.**
 - The reference is `input/BarFight Brawler/2d_game/assets/images/buttons.png`: pink, green and red, each up and pressed.
