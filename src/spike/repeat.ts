@@ -4,7 +4,7 @@ import { inputOf } from './scene';
 
 /**
  * The input of "repeat" in the address. A walk is held. An attack comes on every second beat, when
- * the beat goes from `before` to `now`. Both are in beats.
+ * the beat goes from `before` to `now`. Both are in beats, and count from the right moment to press.
  */
 export function repeated(repeat: Tools['repeat'], before: number, now: number): Input {
   if (repeat === 'walk-forward') return { direction: 1, attack: null };

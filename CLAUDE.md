@@ -12,11 +12,11 @@ Do not invent mechanics. Where the brief is silent, ask.
 
 ## Current state and next steps
 
-Status (2026-12-30): the initial research and the **visual spike** are done. The user tested the spike on an iPhone 16e and accepted the look, the poses, the deformation and the bar. Its code is the base of the game (`adr-t10`): two fighters, Paycheck and Postal, with a beat clock, reactions and a camera. There are **no fight rules yet**. What the spike taught us is in `dev-docs/RESEARCH-GRAPHICS.md`, section 8. `src/spike/` holds the scripted scenes, which are not part of the game.
+Status (2026-12-30): the initial research and the **visual spike** are done. The user tested the spike on an iPhone 16e and accepted the look, the poses, the deformation and the bar. Its code is the base of the game (`adr-t10`): two fighters, Paycheck and Postal, with a beat clock, reactions and a camera. What the spike taught us is in `dev-docs/RESEARCH-GRAPHICS.md`, section 8. `src/spike/` holds the scripted scenes, which are not part of the game.
 
 The brief is complete for the first playable version, **v0.1**. The purpose of v0.1 is to play test the feel of the rhythm and timing, so the timing must be easy to change, and the game writes logs for Claude to analyse (2.5 to 2.7).
 
-**Next:** step 3 of `dev-docs/PLAN-first-playable.md`. The user accepted the specification and the plan on 2026-12-31. The fight rules are in `src/fight/`. They are not connected to the screen yet: `src/spike/spike-show.ts` still moves the fighters. `docs/README.md` has the commands. Update this section as the project moves on.
+**Next:** the user tests steps 1 to 3 on the iPhone. Then step 4 of `dev-docs/PLAN-first-playable.md`. The user accepted the specification and the plan on 2026-12-31. The fight rules are in `src/fight/`. They have the beat, walking, and attacks with grades, but no hits yet. `docs/README.md` has the commands. Update this section as the project moves on.
 
 Read in this order:
 1. `dev-docs/SPEC.md`: the rules of v0.1. Where it differs from the research or this file, the specification wins.

@@ -19,7 +19,7 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 - **A tilted shoe turns around its toe or heel,** whichever is lower. The `y` of a foot is the height of its lowest point, so 0 is always on the floor.
 - **The skeleton is in units.** The stage is 180 units wide. Paycheck is 64 high, and Postal about 57.
 - **SVG files use 10 points for each unit.** The origin of each file is the joint. Limbs point down.
-- **Loops are written for 120 BPM,** where a beat has 30 ticks. They follow the tempo. Attacks have a fixed length.
+- **Loops are written for 120 BPM,** where a beat has 30 ticks. They follow the tempo. Attacks also stretch to the beat (`progress` in `src/fight/attack.ts`): the windup and the way back get longer or shorter, but the last 6 ticks before the hit keep their speed.
 
 ## Steps
 
@@ -61,7 +61,7 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 
 Each character has an archetype, which its poses should show: Paycheck is a tank, and Postal is a glass cannon (`brief/4-COMBAT.md`, 4.7).
 
-Every punch hits on tick 12, and every kick on tick 16. A step attack moves the fighter for good.
+In the poses, every punch hits on tick 12, and every kick on tick 16. A step attack moves the fighter for good.
 
 | Attack | Paycheck | Postal |
 |---|---|---|
@@ -75,8 +75,6 @@ Every punch hits on tick 12, and every kick on tick 16. A step attack moves the 
 
 - The user wants Postal's attacks to be distinct from Paycheck's, and Postal's retreat attacks to win on reach (`brief/BALANCE.md`, R1). They stretch the arm and leg by 35%.
 - A head hit or a body hit is chosen by the height of the blow against the neck. There is no reaction for a leg yet, so the sweep shows the body reaction.
-
-These are choices of the visual spike, not rules of the game: an attack always plays to its end, the walking speed follows the tempo, and a direction counts only if it is held already or pressed in the same tick.
 
 ## Every block shakes
 

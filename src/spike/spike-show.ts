@@ -2,7 +2,7 @@ import { insideRoom } from '../camera';
 import type { Fighter } from '../characters/fighters';
 import { BeatClock } from '../clock';
 import { type Input, STILL } from '../fight/input';
-import { EDGE, FURTHEST, NEAREST, ROOM, START_DISTANCE } from '../fight/room';
+import { ROOM, START_DISTANCE } from '../fight/room';
 import type { Actor, Show } from '../render/show';
 import { placeOf } from '../render/stage';
 import { contactPoint } from '../rig/contact';
@@ -10,7 +10,6 @@ import type { Point } from '../rig/matrix';
 import { MovePlayer } from '../rig/move-player';
 import { legLength } from '../rig/skeleton';
 import type { Tools } from '../settings';
-import { repeated } from './repeat';
 import { type Command, inputOf, type Result, SCENE_LENGTH, Scene } from './scene';
 
 const PLACES: Readonly<Record<Tools['place'], number>> = {
@@ -41,11 +40,27 @@ export class SpikeShow implements Show {
   private readonly sides: readonly [MovePlayer, MovePlayer];
   private readonly pair: readonly [Fighter, Fighter];
   private readonly tools: Tools;
+  private readonly attack: Input;
+  private readonly result: Result;
   private xs: [number, number] = [0, 0];
   private scene: { readonly script: Scene; tick: number } | null = null;
   blow: Point | null = null;
 
-  constructor(pair: readonly [Fighter, Fighter], bpm: number, tools: Tools) {
+  /** Null when the address does not ask for a scene. */
+  static from(pair: readonly [Fighter, Fighter], bpm: number, tools: Tools): SpikeShow | null {
+    const [attack, result] = [inputOf(tools.repeat), RESULTS[tools.result]];
+    return attack && result ? new SpikeShow(pair, bpm, tools, attack, result) : null;
+  }
+
+  private constructor(
+    pair: readonly [Fighter, Fighter],
+    bpm: number,
+    tools: Tools,
+    attack: Input,
+    result: Result,
+  ) {
+    this.attack = attack;
+    this.result = result;
     this.pair = pair;
     this.tools = tools;
     this.clock = new BeatClock(bpm);
@@ -66,20 +81,10 @@ export class SpikeShow implements Show {
     return { fighter: this.pair[1], x: this.xs[1], mover: this.sides[1] };
   }
 
-  tick(input: Input): void {
+  tick(): void {
     const before = this.beat;
     this.clock.advance();
-    const { result, repeat, attacker } = this.tools;
-    const [outcome, attack] = [RESULTS[result], inputOf(repeat)];
-    if (!outcome || !attack) {
-      const free = input.direction === 0 && !input.attack;
-      const wanted = free ? repeated(repeat, before, this.beat) : input;
-      this.move({ input: wanted, reaction: null });
-      this.xs[0] = Math.max(this.xs[0], EDGE, this.xs[1] - FURTHEST);
-      this.xs[0] = Math.min(this.xs[0], this.xs[1] - NEAREST);
-      return;
-    }
-    const leftAttacks = attacker === 'left';
+    const leftAttacks = this.tools.attacker === 'left';
     // A scene starts on a beat.
     if (
       Math.floor(this.beat) !== Math.floor(before) &&
@@ -87,7 +92,7 @@ export class SpikeShow implements Show {
     ) {
       const [left, right] = this.pair;
       const [from, to] = leftAttacks ? [left, right] : [right, left];
-      this.scene = { script: new Scene(from, to, attack, outcome), tick: 0 };
+      this.scene = { script: new Scene(from, to, this.attack, this.result), tick: 0 };
       this.stand(this.scene.script.distance);
     }
     if (!this.scene) {

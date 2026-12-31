@@ -3,6 +3,9 @@
  * address. A mistake there throws, so that nobody tests something else than the address says.
  */
 
+import type { Rules } from './fight/attack';
+import { BEAT } from './fight/beat';
+
 interface Choice<T extends string> {
   readonly label: string;
   /** What the address says, and what the select screen shows. */
@@ -44,6 +47,23 @@ export const FIGHT_SETTINGS = {
   left: choice('You', 'paycheck', FIGHTERS),
   right: choice('Opponent', 'postal', FIGHTERS),
   tempo: range<number>('Tempo', 120, [80, 180, 1], 'BPM'),
+  'on-beat': choice('On the beat', 'press', [
+    ['press', 'Press'],
+    ['hit', 'Hit'],
+  ]),
+  perfect: range<number>('Perfect', 50, [20, 80, 10], 'ms'),
+  good: range<number>('Good', 100, [80, 150, 10], 'ms'),
+  'punch-time': choice('Punch time', '0.5', [
+    ['0.25', '¼'],
+    ['0.5', '½'],
+    ['0.75', '¾'],
+  ]),
+  'kick-time': choice('Kick time', '1', [
+    ['0.75', '¾'],
+    ['1', '1'],
+    ['1.25', '1¼'],
+    ['1.5', '1½'],
+  ]),
 };
 export type FightSettings = Values<typeof FIGHT_SETTINGS>;
 
@@ -51,7 +71,20 @@ export type FightSettings = Values<typeof FIGHT_SETTINGS>;
 export const GROUPS: readonly (readonly [string, readonly (keyof FightSettings)[]])[] = [
   ['Fighters', ['left', 'right']],
   ['Tempo', ['tempo']],
+  ['Timing', ['on-beat', 'perfect', 'good', 'punch-time', 'kick-time']],
 ];
+
+/** The settings as the fight needs them. */
+export const rulesOf = (settings: FightSettings): Rules => ({
+  bpm: settings.tempo,
+  onBeat: settings['on-beat'],
+  perfect: settings.perfect,
+  good: settings.good,
+  time: {
+    punch: Number(settings['punch-time']) * BEAT,
+    kick: Number(settings['kick-time']) * BEAT,
+  },
+});
 
 const SWITCH = [
   ['on', 'On'],
@@ -99,6 +132,7 @@ export const TOOLS = {
   ]),
   deformation: choice('Deformation', 'on', SWITCH),
   lantern: choice('Lantern pulse', 'on', SWITCH),
+  grades: choice('Grades', 'off', SWITCH),
   measure: choice('Measure', 'off', SWITCH),
 };
 export type Tools = Values<typeof TOOLS>;

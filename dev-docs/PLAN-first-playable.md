@@ -1,6 +1,6 @@
 # Plan: first playable version, v0.1
 
-**Status (2026-12-31):** accepted by the user, with the changes of 2026-12-31. Steps 1 and 2 are done. Next: step 3. The rules are in [SPEC.md](SPEC.md).
+**Status (2026-12-31):** accepted by the user, with the changes of 2026-12-31. Steps 1 to 3 are done. Next: a quick test by the user, and then step 4. The rules are in [SPEC.md](SPEC.md).
 
 **Goal:** a complete fight on the iPhone, from the select screen to the knockout, to find out which timing feels right. When v0.1 is done, the user can:
 
@@ -32,7 +32,7 @@ Each step can be run, and ends with tests, pictures (`shot.sh`) where the look c
 |---|---|---|
 | 1 | **Fight clock and state.** Beat in whole numbers, inputs from any source, save and restore, random generator, one list of settings. The test of `adr-t16` | Nothing new on screen. The idle and walk run on the new clock |
 | 2 | **Select screen and pause.** Both fighters and the tempo. The address follows the screen. The controls as an arcade machine (`bp002`): round buttons, with the pause button in the middle. The pause screen, with continue and exit. Remove the test panel: its tools for screenshots become settings in the address | You choose both fighters and the tempo, start, pause, continue and exit |
-| 3 | **Attacks on the beat.** Attack animations stretch to the beat. Grades. Both ways to be "on the beat", as a setting on the select screen | Punch and kick at any tempo. Tests check the grades, and how early or late each press is |
+| 3 | **Attacks on the beat.** Attack animations stretch to the beat. Grades. Both ways to be "on the beat", as a setting on the select screen | Punch and kick at any tempo. `grades` in the address shows the last grade, and how early or late it was |
 | 4 | **Boxes and hits.** Hitboxes, hurtboxes, pushboxes, HP and the HP bars. An overlay, set in the address, shows the boxes. The balance test measures the boxes. The return to the select screen after a knockout | You can hit an opponent who stands still, and knock them out |
 | 5 | **Pose changes.** `bp007`, `bp008`, and the windups for punch and kick on both fighters. Check rule R1 | Paycheck is slower, and his retreat attacks can reach |
 | 6 | **Block and parry.** Both ways to time a parry, the free beat, blocks in a row | Tested with a scripted attacker |

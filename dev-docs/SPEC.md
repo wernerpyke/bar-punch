@@ -44,6 +44,8 @@ The fight runs at 60 ticks per second, with whole numbers (`adr-t15`). One beat 
 - With perfect or good, the hit lands at the exact moment in the table. An early or late press only makes the windup longer or shorter.
 - With a miss, the attack takes its normal time from the press.
 - A punch costs one beat and a kick two (4.15). After a miss, the fighter also misses the next beat (4.34).
+- With "the hit" on the beat, an attack costs its beats from the right moment to press, so a punch after a punch hits on the next beat **[check]**.
+- A press while the fighter is still busy does nothing, and has no grade **[check]**.
 - "Can act on a beat" includes the good window before that beat.
 
 ## 3. Movement
@@ -146,3 +148,4 @@ It walks towards the player until its punch can reach, and then stays near that 
 5. In practice mode, HP does not go below 5%.
 6. The computer's mix of normal, advance and retreat attacks, its parry grades, and how often it steps back.
 7. The pause button is smaller and higher than the others, the game pauses when the browser goes to the background, and "Continue" gives two beats before the fight goes on.
+8. From step 3, not accepted yet: a press while the fighter is busy does nothing. With "the hit" on the beat, an attack costs its beats from the right moment to press.

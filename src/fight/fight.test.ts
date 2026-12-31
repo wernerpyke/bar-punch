@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Rules } from './attack';
 import { BEAT } from './beat';
 import { Fight, type FightState, LEAD_IN, UNIT } from './fight';
 import { type Input, STILL } from './input';
@@ -7,10 +8,25 @@ import { EDGE, FURTHEST, NEAREST, ROOM, START_DISTANCE } from './room';
 
 const FORWARD: Input = { direction: 1, attack: null };
 const BACK: Input = { direction: -1, attack: null };
-const slow = { walk: { forward: 130, back: 100 } };
-const fast = { walk: { forward: 173, back: 146 } };
+const punch = (travel: number) => ({ contact: 12, length: 30, travel });
+const kick = (travel: number) => ({ contact: 16, length: 40, travel });
+const attacks = {
+  punch: { normal: punch(0), advance: punch(100), retreat: punch(-90) },
+  kick: { normal: kick(0), advance: kick(110), retreat: kick(-80) },
+};
+const slow = { walk: { forward: 130, back: 100 }, attacks };
+const fast = { walk: { forward: 173, back: 146 }, attacks };
+const rules = (bpm: number, more: Partial<Rules> = {}): Rules => ({
+  bpm,
+  onBeat: 'press',
+  perfect: 50,
+  good: 100,
+  time: { punch: BEAT / 2, kick: BEAT },
+  ...more,
+});
 
-const newFight = (bpm = 120) => new Fight([slow, fast], { bpm }, 1);
+const newFight = (bpm = 120, more: Partial<Rules> = {}) =>
+  new Fight([slow, fast], rules(bpm, more), 1);
 
 function run(fight: Fight, ticks: number, left = STILL, right = STILL) {
   for (let i = 0; i < ticks; i++) fight.step([left, right]);
@@ -73,7 +89,7 @@ describe('walking', () => {
   it.each(['left', 'right'] as const)('catches up with a slower opponent: %s', (side) => {
     const isLeft = side === 'left';
     const data = isLeft ? ([fast, slow] as const) : ([slow, fast] as const);
-    const fight = new Fight(data, { bpm: 120 }, 1);
+    const fight = new Fight(data, rules(120), 1);
     const inputs = isLeft ? ([FORWARD, BACK] as const) : ([BACK, FORWARD] as const);
     run(fight, leadIn());
     // Close behind each other first, because the slower one soon reaches the wall.
@@ -102,6 +118,85 @@ describe('walking', () => {
     const both = newFight();
     run(both, leadIn());
     expect(run(both, 600, BACK, BACK).gap).toBe(FURTHEST);
+  });
+});
+
+describe('attacks', () => {
+  const PUNCH: Input = { direction: 0, attack: 'punch' };
+  const KICK: Input = { direction: 0, attack: 'kick' };
+  /** Goes to a tick and presses there. At 120 BPM a beat has 30 ticks, and beat 4 is tick 120. */
+  const press = (fight: Fight, tick: number, input: Input) => {
+    run(fight, tick - 1 - fight.state.tick);
+    run(fight, 1, input);
+    return fight.state.fighters[0];
+  };
+
+  it('cannot start in the first four beats, except a little early for the fifth', () => {
+    expect(press(newFight(), 113, PUNCH).attack).toBeNull();
+    expect(press(newFight(), 114, PUNCH).press).toMatchObject({ grade: 'good' });
+  });
+
+  it('is at the hit in the exact tick, whether the press is early or late', () => {
+    for (const tick of [114, 117, 120, 123, 126]) {
+      const fight = newFight();
+      press(fight, tick, PUNCH);
+      run(fight, 134 - tick);
+      expect(fight.progressOf(0)).toBeLessThan(12_000);
+      run(fight, 1);
+      expect(fight.progressOf(0)).toBe(12_000);
+    }
+  });
+
+  it('costs one beat for a punch and two for a kick', () => {
+    for (const [input, free] of [
+      [PUNCH, 150],
+      [KICK, 180],
+    ] as const) {
+      const early = newFight();
+      press(early, 120, input);
+      expect(press(early, free - 7, PUNCH).press?.count).toBe(1);
+      expect(press(early, free - 6, PUNCH).press?.count).toBe(2);
+      const idle = newFight();
+      press(idle, 120, input);
+      run(idle, free - 121);
+      expect(idle.state.fighters[0].attack).not.toBeNull();
+      run(idle, 1);
+      expect(idle.state.fighters[0].attack).toBeNull();
+    }
+  });
+
+  it('takes a direction until 50 ms after the button', () => {
+    for (const [late, step] of [
+      [0, 'advance'],
+      [3, 'advance'],
+      [4, 'normal'],
+    ] as const) {
+      const fight = newFight();
+      press(fight, 120, late === 0 ? { direction: 1, attack: 'punch' } : PUNCH);
+      if (late > 0) press(fight, 120 + late, FORWARD);
+      expect(fight.state.fighters[0].attack?.step, `${late} ticks`).toBe(step);
+    }
+  });
+
+  it('keeps its first direction', () => {
+    const fight = newFight();
+    press(fight, 120, { direction: -1, attack: 'kick' });
+    run(fight, 2, FORWARD);
+    expect(fight.state.fighters[0].attack?.step).toBe('retreat');
+  });
+
+  it.each([120, 137, 180])('moves the full step, and nothing else, at %s BPM', (bpm) => {
+    for (const [direction, distance] of [
+      [0, 0],
+      [1, 10],
+      [-1, -9],
+    ] as const) {
+      const fight = newFight(bpm);
+      const { left } = run(fight, leadIn(bpm));
+      run(fight, 1, { direction, attack: 'punch' });
+      while (fight.state.fighters[0].attack) run(fight, 1);
+      expect(run(fight, 0).left - left).toBeCloseTo(distance, 9);
+    }
   });
 });
 

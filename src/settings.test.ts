@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { FIGHT_SETTINGS, fromAddress, GROUPS, toAddress } from './settings';
+import { FIGHT_SETTINGS, fromAddress, GROUPS, rulesOf, toAddress } from './settings';
 
 const open = (text: string) => fromAddress(new URLSearchParams(text));
 const again = (text: string) => {
@@ -41,4 +41,15 @@ it('explains a mistake', () => {
 it('has every setting on the select screen, once', () => {
   const shown = GROUPS.flatMap(([, keys]) => keys);
   expect([...shown].sort()).toEqual(Object.keys(FIGHT_SETTINGS).sort());
+});
+
+it('gives the fight whole parts of a beat', () => {
+  const { settings } = open('on-beat=hit&punch-time=0.75&kick-time=1.25&good=120');
+  expect(rulesOf(settings)).toEqual({
+    bpm: 120,
+    onBeat: 'hit',
+    perfect: 50,
+    good: 120,
+    time: { punch: 2700, kick: 4500 },
+  });
 });

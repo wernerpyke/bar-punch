@@ -68,9 +68,18 @@ body {
 }
 
 #stage {
+  position: relative;
   width: var(--stage);
   height: var(--stage);
   justify-self: center;
+}
+
+#grade {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  text-align: left;
+  font-size: 14px;
 }
 
 #stage canvas {
