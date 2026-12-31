@@ -16,7 +16,7 @@ Status (2026-12-30): the initial research and the **visual spike** are done. The
 
 The brief is complete for the first playable version, **v0.1**. The purpose of v0.1 is to play test the feel of the rhythm and timing, so the timing must be easy to change, and the game writes logs for Claude to analyse (2.5 to 2.7).
 
-**Next:** step 1 of `dev-docs/PLAN-first-playable.md`. The user accepted the specification and the plan on 2026-12-31. Step 2 replaces the test panel with a select screen. No code for v0.1 is written yet. `docs/README.md` has the commands. Update this section as the project moves on.
+**Next:** step 2 of `dev-docs/PLAN-first-playable.md`. The user accepted the specification and the plan on 2026-12-31. Step 2 replaces the test panel with a select screen. The fight rules are in `src/fight/`. They are not connected to the screen yet. `docs/README.md` has the commands. Update this section as the project moves on.
 
 Read in this order:
 1. `dev-docs/SPEC.md`: the rules of v0.1. Where it differs from the research or this file, the specification wins.

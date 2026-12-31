@@ -1,0 +1,39 @@
+import { expect, it } from 'vitest';
+import { fromAddress, toAddress } from './settings';
+
+const open = (text: string) => fromAddress(new URLSearchParams(text));
+const again = (text: string) => {
+  const { settings, tools } = open(text);
+  return toAddress(settings, tools);
+};
+
+it('has start values for an empty address', () => {
+  expect(open('').settings).toMatchObject({ left: 'paycheck', right: 'postal', tempo: 120 });
+  expect(open('').tools).toMatchObject({ tick: null, repeat: 'nothing', measure: 'off' });
+});
+
+it('reads settings, in small or large letters', () => {
+  expect(open('left=Postal&tempo=150').settings).toMatchObject({ left: 'postal', tempo: 150 });
+  expect(open('repeat=Advance punch&speed=1/4').tools).toMatchObject({
+    repeat: 'advance-punch',
+    speed: '1/4',
+  });
+  expect(open('measure').tools.measure).toBe('on');
+});
+
+it('writes only what differs, and reads it back', () => {
+  expect(again('')).toBe('');
+  expect(again('left=paycheck&tempo=120')).toBe('');
+  const all = '?left=postal&right=paycheck&tempo=90&tick=0&repeat=kick&speed=1/2';
+  expect(again(all)).toBe(all);
+});
+
+it('explains a mistake', () => {
+  expect(() => open('repeat=slap')).toThrow('use nothing, walk-forward');
+  for (const wrong of ['999', '1', 'fast', '', '120.5']) {
+    expect(() => open(`tempo=${wrong}`)).toThrow('a whole number from 80 to 180');
+  }
+  expect(() => open('tick=')).toThrow('from 0 to 36000');
+  expect(() => open('panel&left=postal')).toThrow('No setting "panel"');
+  expect(() => open('tempo=90&tempo=100')).toThrow('twice');
+});

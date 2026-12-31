@@ -1,4 +1,4 @@
-import type { Attack, Intent } from './rig/move-player';
+import type { Attack, Input } from './fight/input';
 
 type Control = 'left' | 'right' | Attack;
 
@@ -40,12 +40,12 @@ export class Controls {
   }
 
   /** The player faces right, so right is forward. */
-  read(): Intent {
+  read(): Input {
     const right = this.held.has('right') ? 1 : 0;
     const left = this.held.has('left') ? 1 : 0;
     const attack = this.pressed;
     this.pressed = null;
-    return { direction: (right - left) as Intent['direction'], attack };
+    return { direction: (right - left) as Input['direction'], attack };
   }
 
   private press(control: Control): void {

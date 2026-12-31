@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
-import { cameraX, EDGE, FLOOR, insideRoom, lyingSpace, project, pulse, ROOM, VIEW } from './camera';
+import { cameraX, FLOOR, insideRoom, lyingSpace, project, pulse } from './camera';
 import { fighters } from './characters/fighters';
+import { EDGE, ROOM, VIEW } from './fight/room';
 import { sampleMove } from './rig/pose';
 
 const at = (x: number, behind = EDGE) => ({ x, behind });

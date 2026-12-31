@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { type Fighter, fighters } from '../characters/fighters';
 import { BeatClock } from '../clock';
+import { STILL } from '../fight/input';
 import { contactPoint } from '../rig/contact';
 import { MovePlayer } from '../rig/move-player';
 import { legLength } from '../rig/skeleton';
-import { intentOf, type Result, SCENE_LENGTH, Scene, STILL } from './scene';
+import { intentOf, type Result, SCENE_LENGTH, Scene } from './scene';
 
 const ATTACKS = [
   'punch',

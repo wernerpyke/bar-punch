@@ -1,17 +1,12 @@
+import { EDGE, ROOM, VIEW } from './fight/room';
 import { transform } from './rig/matrix';
 import type { Pose } from './rig/pose';
 import { applyPose, type Skeleton } from './rig/skeleton';
 
-/** The stage shows a square of this many units. A fighter is 64 units high. */
-export const VIEW = 180;
-/** Width of the room. The camera stops at its walls. */
-export const ROOM = 240;
 /** Height at which the fighters stand, measured from the top of the view. */
 export const FLOOR = 150;
 /** Height of the eye. Everything that is further away moves closer to this line. */
 export const HORIZON = 90;
-/** The nearest that a fighter can come to a wall, and to the edge of the view. */
-export const EDGE = 25;
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 

@@ -1,37 +1,23 @@
 import { Application, Container } from 'pixi.js';
-import {
-  cameraX,
-  EDGE,
-  FLOOR,
-  insideRoom,
-  lyingSpace,
-  type Place,
-  pulse,
-  ROOM,
-  VIEW,
-} from './camera';
+import { cameraX, FLOOR, insideRoom, lyingSpace, type Place, pulse } from './camera';
 import { type Fighter, fighters } from './characters/fighters';
-import { BeatClock, TICKS_PER_SECOND } from './clock';
+import { BeatClock } from './clock';
 import { Controls } from './controls';
+import { TICKS_PER_SECOND } from './fight/beat';
+import { type Input, STILL } from './fight/input';
+import { EDGE, FURTHEST, NEAREST, ROOM, START_DISTANCE, VIEW } from './fight/room';
 import { loadCharacter } from './render/art';
 import { BarView, CEILING_COLOUR } from './render/bar';
 import { FighterView } from './render/fighter-view';
 import { contactPoint } from './rig/contact';
 import { effectsOf, lostHat } from './rig/effects';
 import type { Point } from './rig/matrix';
-import { type Intent, MovePlayer, type Reaction } from './rig/move-player';
+import { MovePlayer, type Reaction } from './rig/move-player';
 import { rigid } from './rig/pose';
 import { applyPose, legLength, NORMAL, type Proportions, placement } from './rig/skeleton';
 import { smearOf } from './rig/smear';
 import { Panel } from './spike/panel';
-import { SCENE_LENGTH, Scene, STILL } from './spike/scene';
-
-/** The nearest that a fighter can come to the opponent. */
-const NEAREST = 42;
-/** Between the fighters at the start. */
-const START_DISTANCE = 70;
-/** Then both fighters are visible, wherever they stand. */
-const FURTHEST = VIEW - 2 * EDGE;
+import { SCENE_LENGTH, Scene } from './spike/scene';
 
 const START_BPM = 120;
 const parameters = new URLSearchParams(location.search);
@@ -103,10 +89,10 @@ async function start(): Promise<void> {
     player.reset();
     opponent.reset();
   };
-  const movePlayer = (intent: Intent, reaction: Reaction | null = null) => {
+  const movePlayer = (intent: Input, reaction: Reaction | null = null) => {
     playerX += (player.step(intent, reaction) * legLength(fighter.skeleton)) / 100;
   };
-  const moveOpponent = (intent: Intent, reaction: Reaction | null = null) => {
+  const moveOpponent = (intent: Input, reaction: Reaction | null = null) => {
     opponentX -= (opponent.step(intent, reaction) * legLength(rival.skeleton)) / 100;
   };
   const placeOf = (x: number, { moves, move, pose }: MovePlayer, { skeleton }: Fighter): Place => ({
@@ -121,7 +107,7 @@ async function start(): Promise<void> {
     const walked = (((travel * contact.tick) / length) * legLength(skeleton)) / 100;
     return { x: opponentX - playerX - (x - walked), y };
   };
-  const tick = (input: Intent) => {
+  const tick = (input: Input) => {
     const beat = Math.floor(clock.beat);
     clock.advance();
     const chosen = panel?.scene;

@@ -1,8 +1,9 @@
 import './panel.css';
-import { ROOM } from '../camera';
 import { type Fighter, fighters } from '../characters/fighters';
 import type { BeatClock } from '../clock';
-import type { Intent, MoveName, MovePlayer } from '../rig/move-player';
+import type { Input } from '../fight/input';
+import { ROOM } from '../fight/room';
+import type { MoveName, MovePlayer } from '../rig/move-player';
 import { NORMAL, type Proportions } from '../rig/skeleton';
 import { checkKeys, chosenIndex, chosenNumber } from './address';
 import { intentOf, type Result } from './scene';
@@ -179,14 +180,14 @@ export class Panel {
   }
 
   /** The scene that is chosen. Null when there is no attack or no result. */
-  get scene(): { intent: Intent; result: Result; leftAttacks: boolean } | null {
+  get scene(): { intent: Input; result: Result; leftAttacks: boolean } | null {
     const intent = intentOf(this.repeat);
     if (!intent || !this.result) return null;
     return { intent, result: this.result, leftAttacks: this.leftAttacks };
   }
 
   /** Adds the repeated move, unless the player does something. Call once in each tick. */
-  intent(input: Intent): Intent {
+  intent(input: Input): Input {
     const beat = Math.floor(this.clock.beat);
     const start = beat !== this.lastBeat && beat % 2 === 0;
     this.lastBeat = beat;
@@ -211,7 +212,7 @@ export class Panel {
   }
 
   /** Starts from the same place each time, so that he never stops at a wall or the opponent. */
-  private repeatStep(start: boolean, direction: 1 | -1): Intent {
+  private repeatStep(start: boolean, direction: 1 | -1): Input {
     if (!start || !this.player.free) return { direction: 0, attack: null };
     this.actions.toStart();
     return { direction, attack: this.repeat.endsWith('Kick') ? 'kick' : 'punch' };

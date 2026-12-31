@@ -1,7 +1,7 @@
 import type { BeatClock } from '../clock';
+import type { Attack, Input } from '../fight/input';
 import { type Move, mixPose, type Pose, sampleMove, shifted } from './pose';
 
-export type Attack = 'punch' | 'kick';
 /** What happens to a fighter in a fight. */
 export type Reaction = 'block' | 'parry' | 'hitHead' | 'hitBody' | 'knockoutHead' | 'knockoutBody';
 export type MoveName =
@@ -20,17 +20,10 @@ const ADVANCE = { punch: 'advancePunch', kick: 'advanceKick' } as const;
 const RETREAT = { punch: 'retreatPunch', kick: 'retreatKick' } as const;
 
 /** The move for a held direction and an attack that is pressed. */
-function moveFor({ direction, attack }: Intent): MoveName {
+function moveFor({ direction, attack }: Input): MoveName {
   if (direction === 1) return attack ? ADVANCE[attack] : 'walkForward';
   if (direction === -1) return attack ? RETREAT[attack] : 'walkBack';
   return attack ?? 'idle';
-}
-
-/** What a fighter is asked to do in one tick. */
-export interface Intent {
-  /** 1 is forward, -1 is back. */
-  readonly direction: 1 | 0 | -1;
-  readonly attack: Attack | null;
 }
 
 /** Looping moves follow the beat. Their keys are written for 120 BPM, where a beat has 30 ticks. */
@@ -99,7 +92,7 @@ export class MovePlayer {
    * Call once after each tick of the clock. Returns how far to move, in percent of the leg length. A
    * reaction stops any move, and its first pose shows in this same tick.
    */
-  step(intent: Intent, reaction: Reaction | null = null): number {
+  step(intent: Input, reaction: Reaction | null = null): number {
     const beats = this.clock.beat - this.lastBeat;
     this.lastBeat = this.clock.beat;
 

@@ -1,5 +1,6 @@
 import { Container, Graphics, Matrix } from 'pixi.js';
-import { FLOOR, HORIZON, project, ROOM, VIEW } from '../camera';
+import { FLOOR, HORIZON, project } from '../camera';
+import { ROOM, VIEW } from '../fight/room';
 
 /** Depth of the two layers behind the fighters. See `project`. */
 const WALL = 0.6;

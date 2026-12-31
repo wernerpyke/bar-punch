@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { fighters } from '../characters/fighters';
 import { BeatClock } from '../clock';
+import { type Input, STILL } from '../fight/input';
 import { contactPoint } from './contact';
 import { RELAXED } from './elastic';
 import { distance, transform } from './matrix';
-import { type Intent, MovePlayer } from './move-player';
+import { MovePlayer } from './move-player';
 import { type Move, type Pose, rigid, sampleMove } from './pose';
 import {
   applyPose,
@@ -16,9 +17,8 @@ import {
 } from './skeleton';
 import { smearOf } from './smear';
 
-const STILL: Intent = { direction: 0, attack: null };
-const FORWARD: Intent = { direction: 1, attack: null };
-const KICK: Intent = { direction: 0, attack: 'kick' };
+const FORWARD: Input = { direction: 1, attack: null };
+const KICK: Input = { direction: 0, attack: 'kick' };
 
 const { moves } = fighters[0];
 
