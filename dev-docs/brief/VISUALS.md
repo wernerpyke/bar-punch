@@ -19,6 +19,8 @@ Suggestion: the HP bars, rounds won, a short early or late mark after each press
 
 Answer: just the HP bar. When the HP changes the bar should animate. I do NOT want the % to be rendered on screen.
 
+Changed by the user on 2026-12-31: also three stars below the HP bar, for the grade of an attack. Three for perfect, two for good and none for a miss.
+
 **V3 Which screens are needed besides the fight?** For example: title, pause, result, tutorial. 2.1 already asks for a character select screen.
 Suggestion: character select and result. The others come later.
 

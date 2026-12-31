@@ -1,6 +1,6 @@
 # Plan: first playable version, v0.1
 
-**Status (2026-12-31):** accepted by the user, with the changes of 2026-12-31. Steps 1 to 3 are done. Next: a quick test by the user, and then step 4. The rules are in [SPEC.md](SPEC.md).
+**Status (2026-12-31):** accepted by the user, with the changes of 2026-12-31. Steps 1 to 3 are done. The user tested them and asked for stars that show the grade. Next: the user judges the timing with the stars, and then step 4. The rules are in [SPEC.md](SPEC.md).
 
 **Goal:** a complete fight on the iPhone, from the select screen to the knockout, to find out which timing feels right. When v0.1 is done, the user can:
 

@@ -32,9 +32,11 @@ export class FightShow implements Show {
     return this.actor(1);
   }
 
-  /** The last attack of the player. */
-  get press(): { attack: Attack; grade: Grade; milliseconds: number; count: number } | null {
-    const { press } = this.fight.state.fighters[0];
+  /** The last attack of a fighter. */
+  pressOf(
+    side: 0 | 1,
+  ): { attack: Attack; grade: Grade; milliseconds: number; count: number } | null {
+    const { press } = this.fight.state.fighters[side];
     if (!press) return null;
     return { ...press, milliseconds: toMilliseconds(press.off, this.fight.rules.bpm) };
   }

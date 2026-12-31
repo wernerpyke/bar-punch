@@ -57,14 +57,50 @@ body {
   background: #c8452f;
 }
 
-.stamina {
-  width: 70%;
-  height: 8px;
-  background: #d9a441;
+.stars {
+  display: flex;
+  gap: 4px;
 }
 
-.fighter:last-child .stamina {
-  justify-self: end;
+.fighter:last-child .stars {
+  justify-content: end;
+}
+
+/* An empty star is dark, with a dim edge. */
+.stars span {
+  --star: polygon(
+    50% 0,
+    64% 34%,
+    100% 38%,
+    73% 62%,
+    81% 98%,
+    50% 79%,
+    19% 98%,
+    27% 62%,
+    0 38%,
+    36% 34%
+  );
+  position: relative;
+  width: 22px;
+  height: 22px;
+  background: #6b5a44;
+  clip-path: var(--star);
+}
+
+.stars span::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: #17130f;
+  clip-path: var(--star);
+}
+
+.stars .filled {
+  background: #ffd36b;
+}
+
+.stars .filled::before {
+  background: #ffd36b;
 }
 
 #stage {

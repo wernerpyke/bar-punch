@@ -7,6 +7,7 @@ import type { Show } from './render/show';
 import { Stage } from './render/stage';
 import { Flow } from './screens/flow';
 import { selectScreen } from './screens/select';
+import { Stars } from './screens/stars';
 import { type FightSettings, fromAddress, rulesOf, type Tools, toAddress } from './settings';
 import { repeated } from './spike/repeat';
 import { SpikeShow } from './spike/spike-show';
@@ -97,6 +98,9 @@ async function start(): Promise<void> {
   }
   update();
 
+  const stars = [...document.querySelectorAll<HTMLElement>('.stars')].map(
+    (each) => new Stars(each),
+  );
   const stage = await Stage.create(element('#stage'));
   // Half a tick of slack: on a 60 Hz screen, small timing errors then never skip or double a tick.
   let pending = 0.5;
@@ -109,6 +113,9 @@ async function start(): Promise<void> {
       if (flow.screen !== screen) update();
     }
     const lantern = tools.lantern === 'on' ? show.beat - flow.behind : null;
+    stars.forEach((each, side) => {
+      each.show(show instanceof FightShow ? show.pressOf(side as 0 | 1) : null, !frozen);
+    });
     if (tools.grades === 'on') showGrade(show);
     stage.draw(show, lantern, tools.deformation === 'on');
   });
@@ -118,7 +125,7 @@ async function start(): Promise<void> {
 
 /** Add ?grades to the address to show the last attack: its grade, and how early or late it was. */
 function showGrade(show: Show): void {
-  const press = show instanceof FightShow ? show.press : null;
+  const press = show instanceof FightShow ? show.pressOf(0) : null;
   let text = '';
   if (press) {
     const { attack, grade, milliseconds, count } = press;

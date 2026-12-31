@@ -11,7 +11,7 @@ This installs the packages if needed, starts the game and prints two addresses. 
 ## Screens
 
 - **Select screen:** choose both fighters and the settings, then tap **Fight**. The bar at the top shows the fighters at the chosen tempo.
-- **Fight:** the pause button is in the middle, a little higher than the others. Nobody can act in the first four beats. Attacks have a grade, but do not hit yet.
+- **Fight:** the pause button is in the middle, a little higher than the others. Nobody can act in the first four beats. Attacks do not hit yet. The stars below the bar show the grade of the last attack: three for perfect, two for good, none for a miss.
 - **Pause:** **Continue** gives two beats of lantern pulse, and then the fight goes on. **Exit** goes back to the select screen. The game also pauses when the browser goes to the background.
 
 ## Keyboard

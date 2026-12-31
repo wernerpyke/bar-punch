@@ -15,6 +15,7 @@ Numbers in brackets, such as (4.13), point to the brief. **[check]** marks a det
   - **Continue:** the lantern pulses for two beats while the fighters stay still. Then the fight goes on from the same moment in the beat **[check]**.
   - **Exit:** the fight ends without a winner, and the select screen returns with the last choices. In practice mode this is the only way to end a fight.
 - **On screen:** two HP bars that animate, the stage, the pause button, and four buttons: back, forward, punch, kick. No numbers and no early or late mark (V2).
+- **Stars:** three stars below each HP bar show the grade of the last attack: three for perfect, two for good and none for a miss. The user asked for this on 2026-12-31. They change at the press, and stay until the next attack. Each attack also moves them: they pop for perfect and good, and shake for a miss **[check]**.
 - **Controls:** they look like the panel of an old arcade machine, with round buttons that go down when pressed (`bp002`). Movement uses two buttons, not a joystick. From left to right: back and forward, pause, punch and kick. The pause button is smaller and a little higher than the others, like the start button of an arcade machine, so that a thumb does not press it by mistake **[check]**.
 - **Page address:** it holds the same settings as the select screen, so that the user can bookmark a combination.
 
@@ -45,7 +46,7 @@ The fight runs at 60 ticks per second, with whole numbers (`adr-t15`). One beat 
 - With a miss, the attack takes its normal time from the press.
 - A punch costs one beat and a kick two (4.15). After a miss, the fighter also misses the next beat (4.34).
 - With "the hit" on the beat, an attack costs its beats from the right moment to press, so a punch after a punch hits on the next beat **[check]**.
-- A press while the fighter is still busy does nothing, and has no grade **[check]**.
+- A press while the fighter is still busy does nothing, and has no grade.
 - "Can act on a beat" includes the good window before that beat.
 
 ## 3. Movement
@@ -134,7 +135,7 @@ It walks towards the player until its punch can reach, and then stays near that 
 ## 9. What the player sees
 
 - **Beat:** the bob, and the pulse of the lantern.
-- **Grade:** more spit and smear for perfect, less for good, and a weak, off-balance pose for a miss (4.16).
+- **Grade:** the stars (section 1). Also more spit and smear for perfect, less for good, and a weak, off-balance pose for a miss (4.16).
 - **New poses:** a windup for a punch and for a kick, a miss, and a clash.
 
 **Log** (2.6, 2.7, `adr-t14`): one file per fight, with the settings, the fighters and the random seed. It holds each press (tick, exact time in ms, distance from the right moment, grade), each result, the HP, the distance between the fighters, each pause, and how the fight ended (knockout or exit). A pause does not change the fight state. The presses and the seed are enough to replay the fight.
@@ -148,4 +149,4 @@ It walks towards the player until its punch can reach, and then stays near that 
 5. In practice mode, HP does not go below 5%.
 6. The computer's mix of normal, advance and retreat attacks, its parry grades, and how often it steps back.
 7. The pause button is smaller and higher than the others, the game pauses when the browser goes to the background, and "Continue" gives two beats before the fight goes on.
-8. From step 3, not accepted yet: a press while the fighter is busy does nothing. With "the hit" on the beat, an attack costs its beats from the right moment to press.
+8. Not accepted yet, because the user needs the stars to judge it: with "the hit" on the beat, an attack costs its beats from the right moment to press.

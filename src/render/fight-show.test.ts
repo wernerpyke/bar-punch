@@ -44,7 +44,7 @@ describe('showing a fight', () => {
     const show = newShow('tempo=180');
     run(show, 85);
     run(show, 1, PUNCH);
-    expect(show.press).toMatchObject({ grade: 'good', milliseconds: 100, count: 1 });
+    expect(show.pressOf(0)).toMatchObject({ grade: 'good', milliseconds: 100, count: 1 });
     run(show, 3);
     expect(show.left.mover.pose).not.toEqual(sampleMove(paycheck.moves.punch, 12));
     run(show, 1);
@@ -66,7 +66,9 @@ describe('showing a fight', () => {
     run(show, 23);
     const before = show.left.mover.pose.nearArm;
     run(show, 1, PUNCH);
-    expect(show).toMatchObject({ press: { count: 2 }, left: { mover: { moveTick: 0 } } });
+    expect(show.pressOf(0)?.count).toBe(2);
+    expect(show.pressOf(1)).toBeNull();
+    expect(show.left.mover.moveTick).toBe(0);
     const start = sampleMove(paycheck.moves.punch, 0).nearArm;
     const jump = distance(before, start);
     expect(jump).toBeGreaterThan(5);
@@ -86,7 +88,7 @@ describe('showing a fight', () => {
       }
       before = pose.nearArm;
     }
-    expect(show.press?.count).toBe(5);
+    expect(show.pressOf(0)?.count).toBe(5);
   });
 
   it('keeps the standing foot in place when an attack moves the fighter', () => {
