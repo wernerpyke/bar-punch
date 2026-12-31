@@ -8,6 +8,7 @@ import { applyPose, placement } from '../rig/skeleton';
 import { smearOf } from '../rig/smear';
 import { loadCharacter } from './art';
 import { BarView, CEILING_COLOUR } from './bar';
+import { BoxView, type ShownBox } from './boxes';
 import { FighterView } from './fighter-view';
 import type { Actor, Show } from './show';
 
@@ -25,6 +26,7 @@ export class Stage {
   private readonly world = new Container();
   /** The fighters, in units of the room. */
   private readonly actors = new Container({ sortableChildren: true });
+  private readonly boxes = new BoxView();
   private readonly app: Application;
   private readonly leftViews: Views;
   private readonly rightViews: Views;
@@ -36,6 +38,8 @@ export class Stage {
     for (const view of [...rightViews.values(), ...leftViews.values()]) {
       this.actors.addChild(view.container);
     }
+    this.boxes.graphics.zIndex = 9;
+    this.actors.addChild(this.boxes.graphics);
     this.world.addChild(this.bar.container, this.actors);
     app.stage.addChild(this.world);
     const resize = () => {
@@ -79,7 +83,8 @@ export class Stage {
   }
 
   /** The lantern can have its own beat. It does not pulse without one. */
-  draw(show: Show, lantern: number | null, elastic: boolean): void {
+  draw(show: Show, lantern: number | null, elastic: boolean, boxes: readonly ShownBox[]): void {
+    this.boxes.draw(boxes);
     const { left, right, blow } = show;
     const camera = cameraX(placeOf(left), placeOf(right));
     this.actors.x = -camera;

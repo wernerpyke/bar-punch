@@ -8,7 +8,7 @@ Numbers in brackets, such as (4.13), point to the brief. **[check]** marks a det
 
 ## 1. Fight and screens
 
-- **Select screen:** the player's fighter, the opponent, the BPM (80 to 180, starts at 120), the timing settings (section 2), and the opponent mode with its settings (section 8). They cannot change during a fight. Both sides can be the same character (V14).
+- **Select screen:** the player's fighter, the opponent, the BPM (80 to 180, starts at 100), the timing settings (section 2), and the opponent mode with its settings (section 8). They cannot change during a fight. Both sides can be the same character (V14).
 - **Start:** both fighters have 60% HP (4.1). There are four beats before anybody can act **[check]**.
 - **End:** a fighter with 0% HP is knocked out. The knockout shows for three seconds **[check]**, and then the select screen returns with the last choices. One fight per match, no time limit (5.2).
 - **Pause:** the pause button, or Escape on a keyboard, stops the fight. The game also pauses when the browser goes to the background **[check]**. The pause screen has two buttons:
@@ -16,7 +16,7 @@ Numbers in brackets, such as (4.13), point to the brief. **[check]** marks a det
   - **Exit:** the fight ends without a winner, and the select screen returns with the last choices. In practice mode this is the only way to end a fight.
 - **On screen:** two HP bars that animate, the stage, the pause button, and four buttons: back, forward, punch, kick. No numbers and no early or late mark (V2).
 - **Stars:** three stars below each HP bar show the grade of the last attack: three for perfect, two for good and none for a miss. The user asked for this on 2026-12-31. They change at the press, and stay until the next attack. Each attack also moves them: they pop for perfect and good, and shake for a miss **[check]**.
-- **Controls:** they look like the panel of an old arcade machine, with round buttons that go down when pressed (`bp002`). Movement uses two buttons, not a joystick. From left to right: back and forward, pause, punch and kick. The pause button is smaller and a little higher than the others, like the start button of an arcade machine, so that a thumb does not press it by mistake **[check]**.
+- **Controls:** they look like the panel of an old arcade machine, with round buttons that go down when pressed. Movement uses two buttons, not a joystick. From left to right: back and forward, pause, punch and kick. The pause button is smaller and a little higher than the others, like the start button of an arcade machine, so that a thumb does not press it by mistake **[check]**.
 - **Page address:** it holds the same settings as the select screen, so that the user can bookmark a combination.
 
 ## 2. Timing
@@ -45,14 +45,14 @@ The fight runs at 60 ticks per second, with whole numbers (`adr-t15`). One beat 
 - With perfect or good, the hit lands at the exact moment in the table. An early or late press only makes the windup longer or shorter.
 - With a miss, the attack takes its normal time from the press.
 - A punch costs one beat and a kick two (4.15). After a miss, the fighter also misses the next beat (4.34).
-- With "the hit" on the beat, an attack costs its beats from the right moment to press, so a punch after a punch hits on the next beat **[check]**.
+- With "the hit" on the beat, an attack costs its beats from the right moment to press, so a punch after a punch hits on the next beat. A kick cannot hit on the beat straight after a punch. The user accepted this on 2026-12-31, after a test on the iPhone.
 - A press while the fighter is still busy does nothing, and has no grade.
 - "Can act on a beat" includes the good window before that beat.
 
 ## 3. Movement
 
 - Hold forward or back to walk. Walking is free and does not need the beat. No jump, crouch or dash (3.3).
-- Speeds in units per beat: Paycheck about 13 forward and 10 back (`bp007`). Postal 17.3 and 14.6, as now.
+- Speeds in units per beat: Paycheck 13 forward and 10 back. Postal 17.3 and 14.6.
 - Pushboxes keep the fighters at least 42 units apart. They start 70 units apart, and cannot be further apart than the view.
 
 ## 4. Attacks
@@ -61,7 +61,9 @@ The fight runs at 60 ticks per second, with whole numbers (`adr-t15`). One beat 
 - An attack hits if its hitbox touches a hurtbox at the moment of the hit. Head and body count. Legs count only for a low attack, and arms never (4.12).
 - Height changes only the reaction that is shown (4.10).
 - **Hit:** the victim loses HP, stops what they were doing and moves back a little. Both can act on the first beat after the hit (4.27).
-- **Retreat attacks** miss an opponent who stands still (4.11). Paycheck's reach further than in the spike (`bp008`), and Postal keeps the better reach.
+- **Retreat attacks** miss an opponent who stands still (4.11). Paycheck's reach an opponent who uses the same normal attack, and Postal keeps the better reach. Two exceptions:
+  - Paycheck's retreat kick does not reach Postal's normal kick, because Postal leans far back in it.
+  - With the back against the wall, a fighter cannot step back. Some retreat attacks then hit a Paycheck who stands still, but only from very close **[check]**.
 
 ## 5. When both attack
 
@@ -149,4 +151,4 @@ It walks towards the player until its punch can reach, and then stays near that 
 5. In practice mode, HP does not go below 5%.
 6. The computer's mix of normal, advance and retreat attacks, its parry grades, and how often it steps back.
 7. The pause button is smaller and higher than the others, the game pauses when the browser goes to the background, and "Continue" gives two beats before the fight goes on.
-8. Not accepted yet, because the user needs the stars to judge it: with "the hit" on the beat, an attack costs its beats from the right moment to press.
+8. With the back against the wall, some retreat attacks hit a Paycheck who stands still.

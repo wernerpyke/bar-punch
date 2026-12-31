@@ -49,12 +49,35 @@ body {
 }
 
 .bar {
-  height: 12px;
+  position: relative;
+  height: 16px;
   border: 2px solid #000;
+  background: #3a2618;
 }
 
-.health {
+.fill,
+.trail {
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+
+.fighter:last-child :is(.fill, .trail) {
+  inset: 0 0 0 auto;
+}
+
+.fill {
   background: #c8452f;
+  transition: width 160ms ease-out;
+}
+
+/* Stays behind for a moment, so that a loss is easy to see. */
+.trail {
+  background: #f1e3c4;
+  transition: width 350ms ease-in 250ms;
+}
+
+.still :is(.fill, .trail) {
+  transition: none;
 }
 
 .stars {

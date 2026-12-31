@@ -5,6 +5,9 @@ export const TICKS_PER_SECOND = 60;
  */
 export const BEAT = 60 * TICKS_PER_SECOND;
 
+/** The poses are written for 120 BPM, where a beat has this many ticks. */
+export const TICKS_PER_BEAT = 30;
+
 /** The parts of a beat in some milliseconds, times 1000, so that the result is a whole number. */
 export const thousandthsIn = (milliseconds: number, bpm: number): number =>
   milliseconds * bpm * TICKS_PER_SECOND;

@@ -10,7 +10,7 @@ import { fromAddress, rulesOf } from '../settings';
 import { FightShow } from './fight-show';
 
 const [paycheck, postal] = [fighters[0], fighters[1] ?? fighters[0]];
-const newShow = (address = '') =>
+const newShow = (address = 'tempo=120') =>
   new FightShow([paycheck, postal], rulesOf(fromAddress(new URLSearchParams(address)).settings), 1);
 const run = (show: FightShow, ticks: number, input: Input = STILL) => {
   for (let i = 0; i < ticks; i++) show.tick(input);
@@ -21,7 +21,7 @@ it.each(fighters)('has whole numbers from the poses: $name', (fighter) => {
   const { walk, attacks } = fightData(fighter);
   const { travel = 0 } = fighter.moves.walkBack;
   expect(walk.back / 10).toBeCloseTo((-travel * legLength(fighter.skeleton)) / 200, 1);
-  expect(attacks.punch.normal).toEqual({ contact: 12, length: 30, travel: 0 });
+  expect(attacks.punch.normal).toMatchObject({ contact: 12, length: 30, travel: 0 });
   expect(attacks.kick.retreat.travel).toBeLessThan(0);
   const numbers = JSON.stringify([walk, attacks]).match(/-?\d+(\.\d+)?/g) ?? [];
   expect(numbers.map(Number).every(Number.isInteger)).toBe(true);
@@ -104,5 +104,35 @@ describe('showing a fight', () => {
       show.tick(STILL);
       expect(foot(), `tick ${tick}`).toBeCloseTo(start, 1);
     }
+  });
+
+  it('shows the blow in the tick of the hit, and then the knockout', () => {
+    const show = newShow('tempo=120&left=paycheck');
+    // Walk into range first: from beat 4 to beat 6.
+    run(show, 119);
+    run(show, 60, { direction: 1, attack: null });
+    const hp = [show.hpOf(1)];
+    for (let i = 0; i < 4; i++) {
+      run(show, 1, { direction: 1, attack: 'punch' });
+      run(show, 14);
+      expect(show.right.mover.move).not.toMatch(/knockout/);
+      run(show, 1);
+      const last = i === 3;
+      expect(show.right.mover).toMatchObject({
+        move: last ? 'knockoutBody' : 'hitBody',
+        moveTick: 0,
+      });
+      expect(show.right.mover.pose).toEqual(
+        sampleMove(postal.moves[last ? 'knockoutBody' : 'hitBody'], 0),
+      );
+      // The fist lands on the front of the body, not behind it or in the air.
+      expect(Math.abs(show.blow?.x ?? 99)).toBeLessThan(20);
+      hp.push(show.hpOf(1));
+      if (!last) run(show, 14);
+    }
+    expect(hp).toEqual([0.6, 0.45, 0.3, 0.15, 0]);
+    run(show, 180);
+    expect(show.over).toBe(true);
+    expect(show.right.mover.move).toBe('knockoutBody');
   });
 });

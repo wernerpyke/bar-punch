@@ -1,8 +1,34 @@
 # Plan: first playable version, v0.1
 
-**Status (2026-12-31):** accepted by the user, with the changes of 2026-12-31. Steps 1 to 3 are done. The user tested them and asked for stars that show the grade. Next: the user judges the timing with the stars, and then step 4. The rules are in [SPEC.md](SPEC.md).
+**Status (2026-12-31):** accepted by the user, with the changes of 2026-12-31. The rules are in [SPEC.md](SPEC.md).
 
-**Goal:** a complete fight on the iPhone, from the select screen to the knockout, to find out which timing feels right. When v0.1 is done, the user can:
+| Steps | Status |
+|---|---|
+| 1 to 3 | Done, and tested by the user on the iPhone. The timing, the delay and the fast tempo are fine. The start tempo is now 100 BPM |
+| 4 and 5 | Done, and tested in Chromium and WebKit on the computer. **Not tested on a phone yet** |
+| 6 | Next, after the phone test below |
+
+Until step 8, two attacks at the same time do not follow the rules for "when both attack": each one that reaches simply hits.
+
+## Next: phone test of steps 4 and 5
+
+Start the game with `./dev-scripts/run.sh` and open the **Network** address on the iPhone. The opponent only stands still. It does not attack, block or parry yet.
+
+| # | Try this | Question |
+|---|---|---|
+| 1 | Start a fight without changing the tempo | Does 100 BPM feel right for the first level? |
+| 2 | Walk in, punch and kick | Is it easy to see that an attack hits, and how much HP it takes? |
+| 3 | Hold forward or back during an attack | Do you notice the HP that you win? An advance attack gives up to 5%. A retreat attack gives up to 10%, but it should miss an opponent who stands still |
+| 4 | Knock the opponent out | Is three seconds long enough before the select screen returns? |
+| 5 | Walk with Paycheck, then with Postal | Does Paycheck feel like a slow tank, but not too slow? |
+| 6 | Punch, then kick, with both fighters | Can you tell a punch from a kick early enough? This matters for the parry in step 6 |
+| 7 | Use all three kicks with both fighters | Do the new kick poses look right? |
+
+**One decision for the user:** with the back against the wall, a fighter cannot step back. Some retreat attacks then hit a Paycheck who stands still, but only from very close. Keep this, or stop it? To stop it, these attacks must be shorter everywhere. It is marked **[check]** in the specification, section 4.
+
+## Goal
+
+A complete fight on the iPhone, from the select screen to the knockout, to find out which timing feels right. When v0.1 is done, the user can:
 
 1. **Choose the fight.** Play as Paycheck or Postal, against Paycheck or Postal. All four pairs work.
 2. **Choose the settings on the same screen:** tempo, timing, and what the opponent does. No setting changes during a fight.
@@ -31,10 +57,10 @@ Each step can be run, and ends with tests, pictures (`shot.sh`) where the look c
 | # | Step | Result that you can see |
 |---|---|---|
 | 1 | **Fight clock and state.** Beat in whole numbers, inputs from any source, save and restore, random generator, one list of settings. The test of `adr-t16` | Nothing new on screen. The idle and walk run on the new clock |
-| 2 | **Select screen and pause.** Both fighters and the tempo. The address follows the screen. The controls as an arcade machine (`bp002`): round buttons, with the pause button in the middle. The pause screen, with continue and exit. Remove the test panel: its tools for screenshots become settings in the address | You choose both fighters and the tempo, start, pause, continue and exit |
+| 2 | **Select screen and pause.** Both fighters and the tempo. The address follows the screen. The controls as an arcade machine: round buttons, with the pause button in the middle. The pause screen, with continue and exit. Remove the test panel: its tools for screenshots become settings in the address | You choose both fighters and the tempo, start, pause, continue and exit |
 | 3 | **Attacks on the beat.** Attack animations stretch to the beat. Grades. Both ways to be "on the beat", as a setting on the select screen | Punch and kick at any tempo. `grades` in the address shows the last grade, and how early or late it was |
 | 4 | **Boxes and hits.** Hitboxes, hurtboxes, pushboxes, HP and the HP bars. An overlay, set in the address, shows the boxes. The balance test measures the boxes. The return to the select screen after a knockout | You can hit an opponent who stands still, and knock them out |
-| 5 | **Pose changes.** `bp007`, `bp008`, and the windups for punch and kick on both fighters. Check rule R1 | Paycheck is slower, and his retreat attacks can reach |
+| 5 | **Pose changes.** Paycheck's walk and retreat attacks, and the windups for punch and kick on both fighters. Check rule R1 | Paycheck is slower, and his retreat attacks can reach |
 | 6 | **Block and parry.** Both ways to time a parry, the free beat, blocks in a row | Tested with a scripted attacker |
 | 7 | **Practice mode and logs.** Patterns and the chosen defence. The select screen now has all timing and practice settings. One log file per fight | **First play test on the iPhone** |
 | 8 | **Both attack.** Reach, grade, advantage and clash. The poses for a miss and a clash. More or less spit and smear for each grade | You can trade blows with the pattern |
@@ -93,8 +119,8 @@ An example, with names that are not final: `/?left=postal&right=paycheck&tempo=1
 
 ## Risks
 
-- **Fast tempo.** At 180 BPM, half a beat is 167 ms. After a good press that is 100 ms late, only 67 ms (4 ticks) are left for the windup of a punch. Step 3 shows if that still looks right.
-- **Delay of the phone.** The screen and touch layer add a delay that we do not know. If the logs show that presses are always late by the same amount, we can add an offset as a setting.
+- **Fast tempo.** At 180 BPM, half a beat is 167 ms. After a good press that is 100 ms late, only 67 ms (4 ticks) are left for the windup of a punch. The user tested this after step 3: it looks right.
+- **Delay of the phone.** The screen and touch layer add a delay that we do not know. The user tested it on 2026-12-31: it is fine, so there is no offset. If the logs show that presses are always late by the same amount, we can still add one.
 - **Browser bars on the phone.** The address bar and the edges of the screen take space from the select screen. Step 2 checks on the iPhone that "Fight" is easy to reach, and that nobody presses pause by mistake during a fight.
 - **Too many settings at once.** Change one timing setting per play test, or neither of us can tell what made the difference.
 

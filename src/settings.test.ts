@@ -8,7 +8,7 @@ const again = (text: string) => {
 };
 
 it('has start values for an empty address', () => {
-  expect(open('').settings).toMatchObject({ left: 'paycheck', right: 'postal', tempo: 120 });
+  expect(open('').settings).toMatchObject({ left: 'paycheck', right: 'postal', tempo: 100 });
   expect(open('').tools).toMatchObject({ tick: null, repeat: 'nothing', measure: 'off' });
 });
 
@@ -23,7 +23,7 @@ it('reads settings, in small or large letters', () => {
 
 it('writes only what differs, and reads it back', () => {
   expect(again('')).toBe('');
-  expect(again('left=paycheck&tempo=120')).toBe('');
+  expect(again('left=paycheck&tempo=100')).toBe('');
   const all = '?left=postal&right=paycheck&tempo=90&tick=0&repeat=kick&speed=1/2';
   expect(again(all)).toBe(all);
 });
@@ -44,7 +44,7 @@ it('has every setting on the select screen, once', () => {
 });
 
 it('gives the fight whole parts of a beat', () => {
-  const { settings } = open('on-beat=hit&punch-time=0.75&kick-time=1.25&good=120');
+  const { settings } = open('tempo=120&on-beat=hit&punch-time=0.75&kick-time=1.25&good=120');
   expect(rulesOf(settings)).toEqual({
     bpm: 120,
     onBeat: 'hit',

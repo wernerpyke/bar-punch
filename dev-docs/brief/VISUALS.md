@@ -35,7 +35,7 @@ Suggestion: the player's fighter, the opponent and the BPM (80 to 180, starts at
 
 Answer: agree
 
-Changed by the user on 2026-12-31: the timing settings and the opponent mode are also on this screen, not in the test panel. They do not change during a fight.
+Changed by the user on 2026-12-31: the timing settings and the opponent mode are also on this screen, not in the test panel. They do not change during a fight. The tempo starts at 100 BPM, because 120 is too fast for the first level.
 
 ## Settled
 

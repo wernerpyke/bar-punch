@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type AttackData, progress, type Rules, timingOf } from './attack';
+import { progress, type Rules, timingOf } from './attack';
 import { BEAT } from './beat';
 
 const rules = (more: Partial<Rules> = {}): Rules => ({
@@ -91,7 +91,7 @@ it('always hits after the press, also with the shortest windup and the largest w
 });
 
 describe('progress', () => {
-  const punch: AttackData = { contact: 12, length: 30, travel: 0 };
+  const punch = { contact: 12, length: 30 };
   const played = (start: number, hitAt: number, freeAt: number, bpm = 120) => {
     const list: number[] = [];
     for (let now = start; now <= freeAt; now += bpm) {

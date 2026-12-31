@@ -6,6 +6,7 @@ import { FightShow } from './render/fight-show';
 import type { Show } from './render/show';
 import { Stage } from './render/stage';
 import { Flow } from './screens/flow';
+import { HpBar } from './screens/hp-bar';
 import { selectScreen } from './screens/select';
 import { Stars } from './screens/stars';
 import { type FightSettings, fromAddress, rulesOf, type Tools, toAddress } from './settings';
@@ -101,6 +102,7 @@ async function start(): Promise<void> {
   const stars = [...document.querySelectorAll<HTMLElement>('.stars')].map(
     (each) => new Stars(each),
   );
+  const bars = [...document.querySelectorAll<HTMLElement>('.bar')].map((each) => new HpBar(each));
   const stage = await Stage.create(element('#stage'));
   // Half a tick of slack: on a 60 Hz screen, small timing errors then never skip or double a tick.
   let pending = 0.5;
@@ -110,14 +112,24 @@ async function start(): Promise<void> {
       const { screen } = flow;
       if (flow.tick(settings.tempo)) show.tick(inputOf(controls.read()));
       else controls.forgetAttack();
+      if (show instanceof FightShow && show.over) {
+        flow.finish();
+        controls.clear();
+        show = newShow();
+      }
       if (flow.screen !== screen) update();
     }
     const lantern = tools.lantern === 'on' ? show.beat - flow.behind : null;
-    stars.forEach((each, side) => {
-      each.show(show instanceof FightShow ? show.pressOf(side as 0 | 1) : null, !frozen);
-    });
+    const fight = show instanceof FightShow ? show : null;
+    // The bars of a new fight are at their start at once.
+    const animate = !frozen && flow.screen !== 'select';
+    for (const side of [0, 1] as const) {
+      stars[side]?.show(fight?.pressOf(side) ?? null, animate);
+      bars[side]?.show(fight?.hpOf(side) ?? 1, animate);
+    }
     if (tools.grades === 'on') showGrade(show);
-    stage.draw(show, lantern, tools.deformation === 'on');
+    const boxes = tools.boxes === 'on' ? (fight?.boxes ?? []) : [];
+    stage.draw(show, lantern, tools.deformation === 'on', boxes);
   });
   // For the screenshot script.
   element('#stage').dataset.ready = 'true';

@@ -33,6 +33,11 @@ export class Flow {
     this.left = COUNT_IN * BEAT;
   }
 
+  /** After a knockout. */
+  finish(): void {
+    if (this.open === 'fight') this.open = 'select';
+  }
+
   exit(): void {
     if (this.open !== 'paused') return;
     this.open = 'select';

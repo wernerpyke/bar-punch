@@ -1,4 +1,4 @@
-import type { MoveName, MoveSet } from '../rig/move-player';
+import { BLOWS, type MoveName, type MoveSet } from '../rig/move-player';
 import { mixPose, type Pose, sampleMove, shifted } from '../rig/pose';
 import type { Mover } from './show';
 
@@ -39,8 +39,8 @@ export class FightMover implements Mover {
     Object.assign(this, { move, moveTick, started });
     const { contact } = this.moves[move];
     const pose = sampleMove(this.moves[move], moveTick);
-    // The hit always shows its full pose, also after a very short windup.
-    const done = this.age > BLEND || (contact && moveTick >= contact.tick);
+    // A blow shows at once. The hit always shows its full pose, also after a very short windup.
+    const done = this.age > BLEND || BLOWS.has(move) || (contact && moveTick >= contact.tick);
     this.pose = done ? pose : mixPose(this.from, pose, this.age / (BLEND + 1));
   }
 }

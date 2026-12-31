@@ -28,7 +28,7 @@ The user's design. The first number of a question is the number of its file, so 
 - One player against the computer, at least at first.
 - The game plays like a rhythm game and is simple to learn. Combos and special attacks come later.
 - One fight per match. A ladder of opponents comes later (5.2, 5.6).
-- The beat starts at 120 BPM. In v0.1 the user sets the BPM for play testing. It speeds up as part of the difficulty in a later version (5.4).
+- The beat starts at 100 BPM. It was 120, but the user found that too fast to start with (2026-12-31). In v0.1 the user sets the BPM for play testing. It speeds up as part of the difficulty in a later version (5.4).
 - No sound. The bob of the fighters and the pulse of the lantern show the beat.
 - Move forward and back. No jump, crouch or dash. Pressing back also blocks.
 - Both fighters can attack on the same beat. Reach comes first, then the better grade (perfect, good, miss), then advantage (4.18 to 4.20, 4.25).
@@ -47,7 +47,7 @@ Not decided on purpose. v0.1 makes these settings, and the user decides after pl
 Changes to the spike code that the answers need:
 - Each fighter gets two windup poses, for a punch and a kick (4.31).
 - The game writes a log of each fight (2.6, 2.7).
-- Paycheck walks more slowly (`bp007`), and his retreat attacks reach further (`bp008`). The user confirmed on 2026-12-30 that both are part of v0.1. Details are in `dev-docs/ROADMAP.md`.
+- Paycheck walks more slowly, and his retreat attacks reach further. The user confirmed on 2026-12-30 that both are part of v0.1. Details are in `dev-docs/ROADMAP-completed.md`.
 - Attack lengths follow the beat: a punch hits after half a beat and a kick after a full beat (4.13 to 4.15).
 - One HP bar for each fighter, which animates. The old health and stamina bars go (V2).
 - Hitboxes, hurtboxes and pushboxes (4.9). The balance test then measures those.

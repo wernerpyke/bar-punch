@@ -1,17 +1,28 @@
+import { insideRoom } from '../camera';
 import { ATTACK_MOVES, fightData } from '../characters/fight-data';
 import type { Fighter } from '../characters/fighters';
 import type { Grade, Rules } from '../fight/attack';
 import { BEAT, toMilliseconds } from '../fight/beat';
-import { Fight, UNIT } from '../fight/fight';
+import { Fight, FULL_HP, type HurtState, UNIT } from '../fight/fight';
 import { type Attack, type Input, STILL } from '../fight/input';
-import { TICKS_PER_BEAT } from '../rig/move-player';
+import { NEAREST } from '../fight/room';
+import { contactPoint } from '../rig/contact';
+import type { Point } from '../rig/matrix';
+import { type MoveName, TICKS_PER_BEAT } from '../rig/move-player';
 import { legLength } from '../rig/skeleton';
+import type { ShownBox } from './boxes';
 import { FightMover } from './fight-mover';
 import type { Actor, Show } from './show';
+import { placeOf } from './stage';
+
+const HURT: Readonly<Record<HurtState['where'], readonly [hit: MoveName, out: MoveName]>> = {
+  head: ['hitHead', 'knockoutHead'],
+  body: ['hitBody', 'knockoutBody'],
+};
 
 /** Shows a fight. It only reads the state of the fight. */
 export class FightShow implements Show {
-  readonly blow = null;
+  blow: Point | null = null;
   private readonly fight: Fight;
   private readonly pair: readonly [Fighter, Fighter];
   private readonly movers: readonly [FightMover, FightMover];
@@ -32,6 +43,15 @@ export class FightShow implements Show {
     return this.actor(1);
   }
 
+  /** From 0 to 1. */
+  hpOf(side: 0 | 1): number {
+    return this.fight.state.fighters[side].hp / FULL_HP;
+  }
+  /** True when the knockout has been on screen long enough. */
+  get over(): boolean {
+    return this.fight.over;
+  }
+
   /** The last attack of a fighter. */
   pressOf(
     side: 0 | 1,
@@ -44,14 +64,20 @@ export class FightShow implements Show {
   tick(input: Input): void {
     const before = this.fight.state.fighters.map(({ x }) => x);
     this.fight.step([input, STILL]);
+    const { tick } = this.fight.state;
     this.movers.forEach((mover, i) => {
       const side = i as 0 | 1;
-      const { x, walking, attack } = this.fight.state.fighters[side];
+      const { x, walking, attack, hurt } = this.fight.state.fighters[side];
       const steps = ((x - (before[i] ?? x)) / UNIT) * (side === 0 ? 1 : -1);
       const moved = (steps * 100) / legLength(this.pair[side].skeleton);
       if (attack) {
         const name = ATTACK_MOVES[attack.kind][attack.step];
         mover.show(name, this.fight.progressOf(side) / 1000, attack.start, moved);
+        return;
+      }
+      if (hurt) {
+        if (hurt.tick === tick) this.blow = this.landing(side === 0 ? 1 : 0);
+        mover.show(HURT[hurt.where][hurt.out ? 1 : 0], tick - hurt.tick, hurt.tick, moved);
         return;
       }
       const name = walking === 0 ? 'idle' : walking === 1 ? 'walkForward' : 'walkBack';
@@ -60,8 +86,43 @@ export class FightShow implements Show {
     });
   }
 
+  /** The boxes of the fight rules in this tick. A hitbox shows from the hit until the next move. */
+  get boxes(): readonly ShownBox[] {
+    return ([0, 1] as const).flatMap((side): ShownBox[] => {
+      const { x: place, attack } = this.fight.state.fighters[side];
+      const shown = { x: place / UNIT, facing: side === 0 ? 1 : -1 } as const;
+      const { body, legs } = this.fight.targetOf(side);
+      const half = NEAREST * 5;
+      const push = { back: -half, front: half, bottom: 0, top: 640 };
+      const hit = attack && attack.landed !== null && this.fight.dataOf(side, attack).hit;
+      return [
+        { ...shown, kind: 'push', box: push },
+        ...legs.map((box) => ({ ...shown, kind: 'legs', box }) as const),
+        ...body.map((box) => ({ ...shown, kind: 'body', box }) as const),
+        ...(hit ? [{ ...shown, kind: 'hit', box: hit } as const] : []),
+      ];
+    });
+  }
+
+  /** Where the attack of a fighter lands, relative to the other one. They face each other. */
+  private landing(side: 0 | 1): Point | null {
+    const { fighters } = this.fight.state;
+    const { attack } = fighters[side];
+    if (!attack) return null;
+    const { skeleton, moves } = this.pair[side];
+    const move = moves[ATTACK_MOVES[attack.kind][attack.step]];
+    if (!move.contact) return null;
+    const { x, y } = contactPoint(skeleton, move, move.contact);
+    const { tick } = move.contact;
+    const walked = ((((move.travel ?? 0) * tick) / move.length) * legLength(skeleton)) / 100;
+    return { x: (fighters[1].x - fighters[0].x) / UNIT - (x - walked), y };
+  }
+
   private actor(side: 0 | 1): Actor {
-    const { x } = this.fight.state.fighters[side];
-    return { fighter: this.pair[side], x: x / UNIT, mover: this.movers[side] };
+    const { x, hurt } = this.fight.state.fighters[side];
+    const actor = { fighter: this.pair[side], x: x / UNIT, mover: this.movers[side] };
+    if (!hurt?.out) return actor;
+    // Somebody who lies on the floor needs more space than the feet, so the picture moves over.
+    return { ...actor, x: insideRoom(placeOf(actor), side === 0 ? 'left' : 'right') };
   }
 }

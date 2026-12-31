@@ -11,7 +11,7 @@ This installs the packages if needed, starts the game and prints two addresses. 
 ## Screens
 
 - **Select screen:** choose both fighters and the settings, then tap **Fight**. The bar at the top shows the fighters at the chosen tempo.
-- **Fight:** the pause button is in the middle, a little higher than the others. Nobody can act in the first four beats. Attacks do not hit yet. The stars below the bar show the grade of the last attack: three for perfect, two for good, none for a miss.
+- **Fight:** the pause button is in the middle, a little higher than the others. Nobody can act in the first four beats. The opponent only stands still for now. A hit takes HP, and some attacks give HP back. At zero, the fighter is knocked out, and the select screen returns after three seconds. The stars below the bar show the grade of the last attack: three for perfect, two for good, none for a miss.
 - **Pause:** **Continue** gives two beats of lantern pulse, and then the fight goes on. **Exit** goes back to the select screen. The game also pauses when the browser goes to the background.
 
 ## Keyboard
@@ -34,7 +34,7 @@ The address follows the select screen, so you can set up a fight and bookmark it
 | Setting | Values | Start value |
 |---|---|---|
 | `left`, `right` | `paycheck`, `postal`. You are on the left | `paycheck`, `postal` |
-| `tempo` | 80 to 180 beats per minute | 120 |
+| `tempo` | 80 to 180 beats per minute | 100 |
 | `on-beat` | `press`: press on the beat, and the hit comes later. `hit`: press earlier, and the hit is on the beat | `press` |
 | `perfect` | 20 to 80 ms before or after the right moment, in steps of 10 | 50 |
 | `good` | 80 to 150 ms, in steps of 10 | 100 |
@@ -45,7 +45,7 @@ These tools are only in the address. They are for tests and pictures. With `tick
 
 | Tool | What it does | Example |
 |---|---|---|
-| `tick` | Goes to this tick and stops there. One beat at 120 BPM is 30 ticks | `tick=60` |
+| `tick` | Goes to this tick and stops there. One beat at 100 BPM is 36 ticks | `tick=60` |
 | `repeat` | Plays one move again and again. Attacks start on every second beat | `repeat=advance-punch` |
 | `result` | What the attack in `repeat` does to the other fighter: `hit`, `blocked`, `parry-and-counter` or `knockout`. A scene starts again about every two seconds | `result=knockout` |
 | `attacker` | The side that attacks in such a scene | `attacker=right` |
@@ -53,6 +53,7 @@ These tools are only in the address. They are for tests and pictures. With `tick
 | `speed` | Slow motion | `speed=1/4` |
 | `deformation` | Stretch, squash, dents and smears | `deformation=off` |
 | `lantern` | The pulse of the lantern | `lantern=off` |
+| `boxes` | Shows the boxes of the fight rules. Blue: head and body. Light blue: legs. Red: the fist or foot, from the hit on. Yellow: how close the fighters can come | `boxes` |
 | `grades` | Shows your last attack: its grade, and how early or late it was | `grades` |
 | `measure` | Shows the sizes that the phone gives us | `measure` |
 
@@ -73,7 +74,7 @@ npx playwright-core install webkit
 
 The text after the name is the page address, without the `?`. You can also open it in your own browser: `/?left=postal&tick=60`. The same address with a `tick` always shows the same picture.
 
-With `repeat` but no `result`, the first attack starts on beat 4, which is tick 120 at 120 BPM. A scene with a result starts on the first beat, does not follow the timing settings, so at 120 BPM a punch lands at about tick 42 and a kick at about tick 46.
+With `repeat` but no `result`, the first attack starts on beat 4, which is tick 144 at 100 BPM. If it reaches, it hits. A scene with a result starts on the first beat and does not follow the timing settings. At 100 BPM its punch lands at about tick 48, and its kick at about tick 52.
 
 | Option | What it does |
 |---|---|

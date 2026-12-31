@@ -1,21 +1,20 @@
 import { type Fighter, fighters } from '../characters/fighters';
-import type { MoveName } from '../rig/move-player';
-import { height, hitTick, reach } from './measure';
+import { type AttackId, height, hitTick, reach, TEMPOS } from './measure';
 
 const ATTACKS = {
-  punch: 'punch',
-  kick: 'kick',
-  'advance punch': 'advancePunch',
-  'advance kick': 'advanceKick',
-  'retreat punch': 'retreatPunch',
-  'retreat kick': 'retreatKick',
-} as const satisfies Record<string, MoveName>;
+  punch: ['punch', 'normal'],
+  kick: ['kick', 'normal'],
+  'advance punch': ['punch', 'advance'],
+  'advance kick': ['kick', 'advance'],
+  'retreat punch': ['punch', 'retreat'],
+  'retreat kick': ['kick', 'retreat'],
+} as const satisfies Record<string, AttackId>;
 const UNITS = { reach: 'units', speed: 'ticks', height: 'units' } as const;
 const SITUATIONS = ['both attack', 'opponent stands still'] as const;
 
 export interface Side {
   readonly fighter: Fighter;
-  readonly attacks: readonly MoveName[];
+  readonly attacks: readonly AttackId[];
 }
 
 /** One row of `dev-docs/brief/BALANCE.md`. */
@@ -78,8 +77,8 @@ function readRow(row: string): Rule {
 }
 
 export interface Comparison {
-  readonly winner: MoveName;
-  readonly loser: MoveName;
+  readonly winner: AttackId;
+  readonly loser: AttackId;
   /** By how much the winner is better. Negative if the other one is better. */
   readonly margin: number;
 }
@@ -87,12 +86,14 @@ export interface Comparison {
 /** Measures every pair of attacks in a rule. */
 export function compare({ winner, loser, on, when }: Rule): Comparison[] {
   const [a, b] = [winner.fighter, loser.fighter];
-  const margin = (mine: MoveName, other: MoveName): number => {
-    if (on === 'speed') return hitTick(b, other) - hitTick(a, mine);
+  const margin = (mine: AttackId, other: AttackId): number => {
+    if (on === 'speed') return hitTick(other) - hitTick(mine);
     if (on === 'height') return height(a, mine) - height(b, other);
-    return when === 'both attack'
-      ? reach(a, mine, b, other) - reach(b, other, a, mine)
-      : reach(a, mine, b, 'idle') - reach(b, other, a, 'idle');
+    if (when === 'opponent stands still') return reach(a, mine, b, null) - reach(b, other, a, null);
+    // The tempo changes how far one attack is when the other one lands. The rule must always hold.
+    return Math.min(
+      ...TEMPOS.map((bpm) => reach(a, mine, b, other, bpm) - reach(b, other, a, mine, bpm)),
+    );
   };
   return winner.attacks.flatMap((mine) =>
     loser.attacks.map((other) => ({ winner: mine, loser: other, margin: margin(mine, other) })),

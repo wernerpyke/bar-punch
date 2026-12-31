@@ -12,8 +12,8 @@ const ruled = rules.flatMap((rule) =>
   compare(rule).map((result) => {
     const { winner, loser, on } = rule;
     const [a, b] = [
-      `${winner.fighter.name} ${result.winner}`,
-      `${loser.fighter.name} ${result.loser}`,
+      `${winner.fighter.name} ${result.winner.join(' ')}`,
+      `${loser.fighter.name} ${result.loser.join(' ')}`,
     ];
     return [`${rule.id}: ${a} beats ${b} on ${on}`, result.margin, rule.by] as const;
   }),
@@ -39,7 +39,13 @@ describe('reading a rule', () => {
       ),
     );
     expect(rule).toMatchObject({ id: 'R7', on: 'speed', by: 2, when: 'both attack' });
-    expect(rule?.winner).toEqual({ fighter: postal, attacks: ['kick', 'retreatPunch'] });
+    expect(rule?.winner).toEqual({
+      fighter: postal,
+      attacks: [
+        ['kick', 'normal'],
+        ['punch', 'retreat'],
+      ],
+    });
     expect(rule?.loser.fighter).toBe(paycheck);
     expect(rule?.loser.attacks).toHaveLength(6);
   });
@@ -76,17 +82,25 @@ describe('comparing', () => {
   it('prefers the earlier hit and the higher hit', () => {
     const pair = (on: string) =>
       margin(`| R1 | Postal: punch | Postal: advance kick | ${on} | both attack |`);
-    const ticks = hitTick(postal, 'advanceKick') - hitTick(postal, 'punch');
+    const ticks = hitTick(['kick', 'advance']) - hitTick(['punch', 'normal']);
     expect(ticks).toBeGreaterThan(0);
     expect(pair('speed | 1 ticks')).toBe(ticks);
     expect(pair('height | 1 units')).toBeGreaterThan(20);
   });
 
-  it('measures the head and body, and the legs only for a sweep', () => {
-    // The same distances as measured on the pictures in the visual spike.
-    expect(reach(paycheck, 'advancePunch', postal, 'retreatPunch')).toBeCloseTo(46, 0);
-    expect(reach(paycheck, 'advancePunch', postal, 'retreatKick')).toBeCloseTo(51, 0);
+  it('takes the worst tempo for reach', () => {
+    const row =
+      '| R1 | Postal: retreat punch | Paycheck: advance kick | reach | 1 units | both attack |';
+    const at = (bpm: number) =>
+      reach(postal, ['punch', 'retreat'], paycheck, ['kick', 'advance'], bpm) -
+      reach(paycheck, ['kick', 'advance'], postal, ['punch', 'retreat'], bpm);
+    expect(at(80)).toBeLessThan(at(180) - 1);
+    expect(margin(row)).toBeLessThanOrEqual(at(80));
+  });
+
+  it('measures the legs only for a sweep', () => {
     // The shoe against a shin. The knee would touch the body only from much closer.
-    expect(reach(postal, 'advanceKick', paycheck, 'idle')).toBeCloseTo(68, 0);
+    const sweep = reach(postal, ['kick', 'advance'], paycheck, null);
+    expect(sweep).toBeGreaterThan(reach(postal, ['kick', 'normal'], paycheck, null) + 10);
   });
 });

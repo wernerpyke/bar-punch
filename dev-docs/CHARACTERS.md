@@ -12,6 +12,7 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 | Sweat, spit, stars and a tooth, `src/characters/shared/effects.ts` | Nothing. They use the cheek, neck and hat of the skeleton. A hat flies off in a knockout, unless it hovers |
 | Block, parry, hits and knockout, `src/characters/shared/reactions.ts` | How far a hit pushes him, how high he lies, and if he likes, his own block |
 | Order and timing of the kick, `src/characters/shared/kick.ts` | Guard, walk style, punches and kick poses, `moves.ts` |
+| Boxes for the fight rules, `src/characters/boxes.ts`. They come from the poses and the body parts | HP sheet, `hp.ts` |
 
 ## Units
 
@@ -28,11 +29,13 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 3. **Guard.** Two poses: the top of the bob, and the lowest point, which is exactly on the beat. The guard shows who the character is, so do it before the attacks.
 4. **Walk.** Set the stride, lift, lean and hand paths for walking forward and back.
 5. **Punch.** Four or five poses: windup, extension, hit, and one or two for the way back. The windup must look clearly different from the guard.
-6. **Kick.** Four poses: lift, windup, extension, hit. Short legs may need stretch, as Paycheck's do. Long legs do not, except for an extra long reach.
+6. **Kick.** Five poses: ready, windup, extension, hit, and a lift for the way back. The ready pose comes at once, with the knee up and both fists low, so that nobody takes the kick for a punch. With a step the feet are busy, and only the fists show it. A test checks that both windups look different from the guard and from each other. Short legs may need stretch, as Paycheck's do. Long legs do not, except for an extra long reach.
 7. **Advance and retreat attacks.** The punches need their own poses. A kick can use the normal kick with a step and a lean, as Paycheck's do. To make characters different, give the kicks their own poses too, and vary the height: Postal sweeps low going forward, and kicks high going back.
 8. **Swing.** Give each move a `swing` for the ornament. Keep it small in the idle (about 7 degrees each way), so that it does not compete with the bob.
 9. **Reactions.** Call `reactions()` with the guard. Give an own block if it shows who the character is: Postal holds up his bag as a shield, with `carry`.
 10. **Contact.** Give each attack its hit tick and its limb. Set the skeleton's `hand` (wrist to knuckles).
+11. **HP sheet.** Set what a hit takes and what an attack gives back, in `hp.ts`.
+12. **Boxes.** They follow from the poses. Add `boxes` to the address and check them.
 
 `input/Example_Character_Assembled` shows how a body moves. Copy the intent of a pose, not its joint positions.
 
@@ -67,13 +70,15 @@ In the poses, every punch hits on tick 12, and every kick on tick 16. A step att
 |---|---|---|
 | Style | Heavy: wide stance, stamp, low lunge | Light: narrow stance, rear heel up |
 | Punch | Level with the body | At the height of the head |
+| Walk | Slow: 13 units per beat forward, 10 back | 17.3 and 14.6 |
 | Kick | The leg stretches by 40%, because it is short | No stretch |
 | Advance punch | Low lunge | The torso dives forward, level with the hips |
 | Retreat punch | Goes up and reaches every head | Leans far back, fist 20 degrees upwards |
-| Advance kick | The normal kick with a step | Squats, low sweep into the shin |
-| Retreat kick | The normal kick with a step back | Leans far back, long kick 32 degrees upwards |
+| Advance kick | The normal kick with a step and less stretch | Squats, low sweep into the shin |
+| Retreat kick | A shorter kick with a small step back | Dodges first, then leans far back, long kick 32 degrees upwards |
 
 - The user wants Postal's attacks to be distinct from Paycheck's, and Postal's retreat attacks to win on reach (`brief/BALANCE.md`, R1). They stretch the arm and leg by 35%.
+- **Reach is tight.** The two retreat attacks of each fighter must miss an opponent who stands still at 42 units, the smallest distance. Against Paycheck they stop only 0.2 to 0.5 units short. A small change to a pose can break this, or R1. The tests show it.
 - A head hit or a body hit is chosen by the height of the blow against the neck. There is no reaction for a leg yet, so the sweep shows the body reaction.
 
 ## Every block shakes

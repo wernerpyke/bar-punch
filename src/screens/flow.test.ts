@@ -54,3 +54,14 @@ it('goes back to the select screen only from a pause', () => {
   flow.exit();
   expect(flow).toMatchObject({ screen: 'select', behind: 0 });
 });
+
+it('goes back to the select screen after a knockout, but not from a pause', () => {
+  const flow = new Flow();
+  flow.start();
+  flow.pause();
+  flow.finish();
+  expect(flow.screen).toBe('paused');
+  flow.start();
+  flow.finish();
+  expect(flow.screen).toBe('select');
+});

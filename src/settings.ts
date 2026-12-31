@@ -46,7 +46,7 @@ const FIGHTERS = [
 export const FIGHT_SETTINGS = {
   left: choice('You', 'paycheck', FIGHTERS),
   right: choice('Opponent', 'postal', FIGHTERS),
-  tempo: range<number>('Tempo', 120, [80, 180, 1], 'BPM'),
+  tempo: range<number>('Tempo', 100, [80, 180, 1], 'BPM'),
   'on-beat': choice('On the beat', 'press', [
     ['press', 'Press'],
     ['hit', 'Hit'],
@@ -132,6 +132,7 @@ export const TOOLS = {
   ]),
   deformation: choice('Deformation', 'on', SWITCH),
   lantern: choice('Lantern pulse', 'on', SWITCH),
+  boxes: choice('Boxes', 'off', SWITCH),
   grades: choice('Grades', 'off', SWITCH),
   measure: choice('Measure', 'off', SWITCH),
 };

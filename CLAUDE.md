@@ -16,7 +16,7 @@ Status (2026-12-30): the initial research and the **visual spike** are done. The
 
 The brief is complete for the first playable version, **v0.1**. The purpose of v0.1 is to play test the feel of the rhythm and timing, so the timing must be easy to change, and the game writes logs for Claude to analyse (2.5 to 2.7).
 
-**Next:** the user tests the timing on the iPhone again, now with stars for the grade. Then step 4 of `dev-docs/PLAN-first-playable.md`. The user accepted the specification and the plan on 2026-12-31. The fight rules are in `src/fight/`. They have the beat, walking, and attacks with grades, but no hits yet. `docs/README.md` has the commands. Update this section as the project moves on.
+**Next:** the user tests hits, HP and the new poses on the iPhone. Then step 6 of `dev-docs/PLAN-first-playable.md`, block and parry. The user accepted the specification and the plan on 2026-12-31. The fight rules are in `src/fight/`. They have the beat, walking, attacks with grades, hits, HP and the knockout. The opponent only stands still. `docs/README.md` has the commands. Update this section as the project moves on.
 
 Read in this order:
 1. `dev-docs/SPEC.md`: the rules of v0.1. Where it differs from the research or this file, the specification wins.
@@ -42,7 +42,7 @@ From the user, ahead of the brief:
 - Simple to learn. No complex multi-button combos.
 - Accurate parrying is central.
 - A combo is a sequence of attacks on a rhythm schedule, for example punch, punch, kick. Combos are not in the first version.
-- A metronome sets the pace. It starts at 120 BPM (0.5 s per beat) and speeds up as part of the difficulty ramp.
+- A metronome sets the pace. It starts at 100 BPM (0.6 s per beat) and speeds up as part of the difficulty ramp.
 - **No sound.** Animation alone shows the beat, for example an idle bob, sway or head nod.
 - The player moves forward and back. There is no jump or crouch. Pressing back also blocks.
 - Both fighters can attack on the same beat. Reach comes first, then the better grade (perfect, good, miss), then advantage (4.18 to 4.20, 4.25).

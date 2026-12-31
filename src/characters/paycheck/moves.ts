@@ -174,7 +174,7 @@ const punch: Move = {
 const ADVANCE = 45;
 const advanceHit: Pose = {
   ...punchHit,
-  hips: { x: 36, y: -68, angle: 10 },
+  hips: { x: 34, y: -68, angle: 10 },
   lean: 30,
   twist: 0.8,
   head: { x: 0, y: 1, angle: 14 },
@@ -229,15 +229,16 @@ const advancePunch: Move = {
 };
 
 /** His only attack that reaches a head. He drops back onto the rear foot and punches up as the front foot leaves the floor. */
-const RETREAT = -45;
+const RETREAT = -35;
 const retreatHit: Pose = {
   ...punchExtend,
-  hips: { x: -52, y: -80, angle: -6 },
+  hips: { x: -36, y: -80, angle: -6 },
   lean: -20,
   twist: 0.8,
   head: { x: 1, y: 0, angle: -12 },
   swing: -10,
-  nearArm: arm([91, -36]),
+  // A little stretch, so that it reaches an opponent who punches, but not one who stands still.
+  nearArm: { ...arm([91, -36]), stretch: 1.1 },
   farArm: arm([-4, 30]),
   nearLeg: leg(-32 + RETREAT),
   farLeg: leg(-6, -7, -22),
@@ -249,9 +250,9 @@ const retreatPunch: Move = {
       tick: 6,
       pose: {
         ...punchWindup,
-        hips: { x: -22, y: -84, angle: -4 },
+        hips: { x: -17, y: -84, angle: -4 },
         lean: -6,
-        nearLeg: leg(-62, -10, 12),
+        nearLeg: leg(-54, -10, 12),
         farLeg: leg(32),
         farArm: arm([30, -14]),
         farArmInFront: false,
@@ -262,7 +263,7 @@ const retreatPunch: Move = {
       tick: 10,
       pose: {
         ...punchExtend,
-        hips: { x: -32, y: -82, angle: -4 },
+        hips: { x: -21, y: -82, angle: -4 },
         lean: -12,
         twist: 0,
         nearArm: arm([66, 2]),
@@ -310,6 +311,19 @@ const KICK_STRETCH = 1.4;
 
 /** He stands on the far foot. It stays where it is in the guard, and the body moves over it. */
 const kickPoses = {
+  kickReady: {
+    ...guard,
+    hips: { x: 38, y: -92, angle: -4 },
+    lean: -4,
+    twist: 0.2,
+    head: { x: 0, y: 0, angle: 0 },
+    swing: -8,
+    nearArm: arm([-37, 51]),
+    farArm: arm([42, 42]),
+    nearLeg: leg(80, -38, 8),
+    farLeg: leg(30),
+    nearLegInFront: true,
+  },
   kickLift: {
     ...guard,
     hips: { x: 32, y: -86, angle: 2 },
@@ -364,12 +378,31 @@ const kickPoses = {
   },
 } satisfies KickPoses;
 
+/** With a step the leg stretches less, so that these kicks do not reach further than Postal's. */
+const shorter = (x: number, stretch: number): KickPoses => ({
+  ...kickPoses,
+  kickHit: { ...kickPoses.kickHit, nearLeg: leg(x, -98, -100, { stretch }) },
+});
+
+/** The foot starts nearer to the body, so that the short kick is still a fast swing. */
+const retreatKickPoses: KickPoses = {
+  ...shorter(199, 1.2),
+  kickWindup: { ...kickPoses.kickWindup, nearLeg: leg(95, -35, -10) },
+  kickExtend: { ...kickPoses.kickExtend, nearLeg: leg(169, -58, -60, { stretch: 1.15 }) },
+};
+
+const advanceKickPoses: KickPoses = {
+  ...shorter(215, 1.25),
+  kickExtend: { ...kickPoses.kickExtend, nearLeg: leg(183, -51, -60, { stretch: 1.15 }) },
+};
+
 export const paycheckMoves: MoveSet = {
   ...reactions(guard, { stagger: 26, lying: 57, rest: 4 }),
   idle,
   walkForward: walk(1, {
     base: guard,
-    stride: 91,
+    // Slow for a tank: 13 units per beat, and 10 back.
+    stride: 59,
     lift: 0.7,
     landing: -18,
     lean: [5, 6, 2, 1],
@@ -383,7 +416,7 @@ export const paycheckMoves: MoveSet = {
   }),
   walkBack: walk(-1, {
     base: guard,
-    stride: 64,
+    stride: 45.5,
     lift: 0.6,
     landing: -5,
     lean: [-8, -6, -4, -5],
@@ -399,6 +432,6 @@ export const paycheckMoves: MoveSet = {
   kick: late(kick(guard, kickPoses), 16),
   advancePunch: late(advancePunch, 12),
   retreatPunch: late(retreatPunch, 12),
-  advanceKick: late(kick(guard, kickPoses, { travel: 50, lean: 16 }), 16),
-  retreatKick: late(kick(guard, kickPoses, { travel: -45, lean: -12 }), 16),
+  advanceKick: late(kick(guard, advanceKickPoses, { travel: 50, lean: 16 }), 16),
+  retreatKick: late(kick(guard, retreatKickPoses, { travel: -35, lean: -12 }), 16),
 };

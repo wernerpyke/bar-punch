@@ -1,4 +1,5 @@
 import { BEAT, thousandthsIn } from './beat';
+import type { Box, Target } from './boxes';
 import type { Attack } from './input';
 
 export type Grade = 'perfect' | 'good' | 'miss';
@@ -34,6 +35,10 @@ export interface Timing {
 export const within = (distance: number, milliseconds: number, bpm: number): boolean =>
   distance * 1000 <= thousandthsIn(milliseconds, bpm);
 
+/** The first right moment to press after a time, if an attack needs `before` until its beat. */
+export const nextMoment = (time: number, before: number): number =>
+  (Math.floor((time + before) / BEAT) + 1) * BEAT - before;
+
 export function timingOf(attack: Attack, press: number, rules: Rules): Timing {
   const { bpm, onBeat, perfect, good, time } = rules;
   // The right moment is on a beat, or this much before it.
@@ -51,8 +56,12 @@ export function timingOf(attack: Attack, press: number, rules: Rules): Timing {
     };
   }
   // The fighter also misses the next beat.
-  const next = (Math.floor((press + before) / BEAT) + 1) * BEAT - before;
-  return { grade: 'miss', off, hitAt: press + time[attack], freeAt: next + cost };
+  return {
+    grade: 'miss',
+    off,
+    hitAt: press + time[attack],
+    freeAt: nextMoment(press, before) + cost,
+  };
 }
 
 /** The shape of an attack, from the poses. Ticks are on the scale of the poses. */
@@ -61,6 +70,10 @@ export interface AttackData {
   readonly length: number;
   /** In tenths of a unit. Forward is above 0. */
   readonly travel: number;
+  /** The fist or foot at the contact. */
+  readonly hit: Box;
+  /** The fighter's own body, for every tick of the poses. */
+  readonly body: readonly Target[];
 }
 
 /** The last ticks before the hit always have the same speed, so that a slow windup hits as hard. */
@@ -71,7 +84,7 @@ const STRIKE = 6;
  * back stretch to the beat.
  */
 export function progress(
-  { contact, length }: AttackData,
+  { contact, length }: Pick<AttackData, 'contact' | 'length'>,
   { start, hitAt, freeAt }: { start: number; hitAt: number; freeAt: number },
   now: number,
   bpm: number,

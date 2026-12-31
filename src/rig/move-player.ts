@@ -1,4 +1,5 @@
 import type { BeatClock } from '../clock';
+import { TICKS_PER_BEAT } from '../fight/beat';
 import type { Attack, Input } from '../fight/input';
 import { type Move, mixPose, type Pose, sampleMove, shifted } from './pose';
 
@@ -26,12 +27,12 @@ function moveFor({ direction, attack }: Input): MoveName {
   return attack ?? 'idle';
 }
 
-/** Looping moves follow the beat. Their keys are written for 120 BPM, where a beat has 30 ticks. */
-export const TICKS_PER_BEAT = 30;
+export { TICKS_PER_BEAT };
 
 /** Ticks to go from any pose into a new move. */
 const BLEND = 4;
-const BLOWS: ReadonlySet<MoveName> = new Set([
+/** Blows show their first pose at once. */
+export const BLOWS: ReadonlySet<MoveName> = new Set([
   'block',
   'hitHead',
   'hitBody',

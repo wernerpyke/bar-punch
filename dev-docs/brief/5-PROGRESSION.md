@@ -25,6 +25,8 @@ Suggestion: with each fight that the player wins in the first version, and with 
 
 Answer: in the first version we will have to be able to specify the BPM for play testing. Progressions will come in a later version.
 
+Changed by the user on 2026-12-31: the start tempo is 100 BPM, not 120.
+
 **5.9 How does the computer opponent fight in v0.1?** For example: how often it attacks, how accurate it is, and when it blocks or parries. Only its blocks and parries can stop a player who punches perfectly on every beat.
 Suggestion: it walks into range, then attacks every 2 to 4 beats. Its attacks are 30% perfect, 60% good and 10% miss. It blocks about 35% of the player's attacks and parries about 15%, and parries more often when the player repeats an attack. The test panel can change all the numbers.
 

@@ -94,7 +94,7 @@ Each character can have up to two decorations:
 
 **Rationale.** Both fighters of the visual spike use them. They stay sharp on every screen, Claude can write them, and a person can open them in a drawing program. The tests can also read their shapes, to measure reach.
 
-**How to apply.** One file for each part, in the `parts/` folder of the character. Use only polygons with `points`: the measurement in `src/balance/` reads nothing else.
+**How to apply.** One file for each part, in the `parts/` folder of the character. Use only polygons with `points`: `src/characters/boxes.ts` makes the boxes of the fight rules from them, and reads nothing else.
 
 ## adr-t12. Balance rules are a table that a test checks (2026-12-29)
 
@@ -102,7 +102,7 @@ Each character can have up to two decorations:
 
 **Rationale.** Short rules are easy to write and compare. A pose change can break the balance without anybody seeing it, and the test finds that. One table for the user and the test means that they cannot differ.
 
-**How to apply.** If a rule fails, do not change the rule to make the test pass: ask the user. Now the test measures the drawn poses, without deformation. When the hitboxes exist, measure those (`adr-t8`).
+**How to apply.** If a rule fails, do not change the rule to make the test pass: ask the user. The test measures the boxes of the fight rules. They come from the drawn poses, without deformation (`adr-t8`).
 
 ## adr-t13. How we test and look at the game (2026-12-29)
 

@@ -25,7 +25,7 @@ If the test cannot read a row, it says which one and why.
 
 ## What is measured
 
-- The poses as they are drawn, without the cartoon deformation.
+- The hitboxes and hurtboxes of the fight rules (4.9). They come from the poses as they are drawn, without the cartoon deformation, so a pose change also changes the boxes. Add `boxes` to the address to see them.
+- Both attacks start on the same beat, with a perfect press and the start values of the timing settings. A rule about reach must hold at every tempo from 80 to 180 BPM, because the tempo changes how far one attack is when the other one lands.
 - A blow counts when the fist or foot touches the **head or body**. Arms never count. Legs count only for an attack that is too low for the body, such as Postal's sweep. This follows 4.12 in [4-COMBAT.md](4-COMBAT.md).
-- The game will have hitboxes, hurtboxes and pushboxes (4.9). When they exist, the test must measure those.
-- HP is not here yet. When the fight rules exist, a rule can also compare HP, for example how much a hit takes. The values are in 4.8 in [4-COMBAT.md](4-COMBAT.md).
+- HP is not here yet. A rule could also compare HP, for example how much a hit takes. The values are in 4.8 in [4-COMBAT.md](4-COMBAT.md).

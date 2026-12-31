@@ -151,6 +151,16 @@ const punch: Move = {
 
 /** Long legs need no stretch. The knee comes up high, and the kick goes to the head. */
 const kickPoses = {
+  kickReady: {
+    ...guard,
+    hips: { x: 20, y: -94, angle: -5 },
+    lean: -8,
+    twist: 0.2,
+    nearArm: arm([-24, 48]),
+    farArm: arm([32, 40]),
+    nearLeg: leg(44, -56, 5),
+    nearLegInFront: true,
+  },
   kickLift: {
     ...guard,
     hips: { x: 16, y: -91, angle: 0 },
@@ -211,12 +221,13 @@ const highKickPoses = {
     lean: -50,
     twist: 0.8,
     head: { x: 2, y: 0.5, angle: -22 },
-    nearLeg: leg(182, -148, -122, { stretch: LONG_REACH }),
+    nearLeg: leg(167, -148, -122, { stretch: LONG_REACH }),
   },
 };
 
 /** Forward and kick: he squats, and the heel sweeps just above the floor into the shin. */
 const sweepPoses = {
+  kickReady: kickPoses.kickReady,
   kickLift: { ...kickPoses.kickLift, hips: { x: 18, y: -78, angle: 0 }, lean: 10 },
   kickWindup: {
     ...kickPoses.kickWindup,
@@ -330,8 +341,8 @@ const advancePunch: Move = {
 const RETREAT = -55;
 const retreatHit: Pose = {
   ...punchExtend,
-  hips: { x: -44, y: -84, angle: -14 },
-  lean: -42,
+  hips: { x: -41, y: -84, angle: -14 },
+  lean: -36,
   twist: 0.9,
   head: { x: 1.5, y: 0.5, angle: -26 },
   nearArm: { ...arm([93, -34]), stretch: LONG_REACH },
@@ -460,5 +471,13 @@ export const postalMoves: MoveSet = {
   advancePunch,
   retreatPunch,
   advanceKick: { ...kick(guard, sweepPoses, { travel: 60, lean: 0, drop: 28 }), swing: KICK_SWING },
-  retreatKick: { ...kick(guard, highKickPoses, { travel: -50, lean: 0 }), swing: KICK_SWING },
+  retreatKick: {
+    ...kick(guard, highKickPoses, {
+      travel: -50,
+      lean: 0,
+      drop: 8,
+      dodge: { hips: -48, lean: -47 },
+    }),
+    swing: KICK_SWING,
+  },
 };
