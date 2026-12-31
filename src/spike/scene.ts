@@ -8,11 +8,11 @@ import { legLength } from '../rig/skeleton';
 export type Result = 'hit' | 'blocked' | 'parried' | 'knockout';
 
 export interface Command {
-  readonly intent: Input;
+  readonly input: Input;
   readonly reaction: Reaction | null;
 }
 
-const WAIT: Command = { intent: STILL, reaction: null };
+const WAIT: Command = { input: STILL, reaction: null };
 
 /** How deep the fist or foot goes into the body. */
 const DEPTH = 4;
@@ -41,19 +41,19 @@ export class Scene {
   private readonly counterAttack = new Map<number, Input>();
   private readonly counterReaction = new Map<number, Reaction>();
 
-  constructor(attacker: Fighter, defender: Fighter, intent: Input, result: Result) {
-    const attack = attackOf(attacker, intent);
+  constructor(attacker: Fighter, defender: Fighter, input: Input, result: Result) {
+    const attack = attackOf(attacker, input);
     const zone = zoneOf(defender, attack.height);
     // A parry happens where the attack would have landed. The counter then reaches too.
     const { block } = defender.front;
     const surface = result === 'blocked' ? block : defender.front[zone] - DEPTH;
     this.distance = attack.x + surface;
-    this.attacks.set(0, intent);
+    this.attacks.set(0, input);
     if (result === 'parried') {
       const { contact, length } = defender.moves.parry;
       const start = attack.tick - (contact?.tick ?? 0);
       this.reactions.set(start, 'parry');
-      this.counter(attacker, defender, start + length, intent);
+      this.counter(attacker, defender, start + length, input);
     } else {
       const knockout = zone === 'hitHead' ? 'knockoutHead' : 'knockoutBody';
       const reaction = { hit: zone, blocked: 'block', knockout } as const;
@@ -74,9 +74,9 @@ export class Scene {
     const gap = this.distance - attack;
     const near = attackOf(defender, { direction: 0, attack: 'punch' });
     const reaches = near.x + attacker.front[zoneOf(attacker, near.height)] >= gap;
-    const intent: Input = { direction: reaches ? 0 : 1, attack: 'punch' };
-    const { tick, height } = attackOf(defender, intent);
-    this.counterAttack.set(start, intent);
+    const input: Input = { direction: reaches ? 0 : 1, attack: 'punch' };
+    const { tick, height } = attackOf(defender, input);
+    this.counterAttack.set(start, input);
     this.counterReaction.set(start + tick, zoneOf(attacker, height));
   }
 }
@@ -84,12 +84,12 @@ export class Scene {
 const zoneOf = (fighter: Fighter, height: number): 'hitHead' | 'hitBody' =>
   height > fighter.front.neck ? 'hitHead' : 'hitBody';
 
-const command = (intent: Input = STILL, reaction: Reaction | null = null): Command =>
-  intent === STILL && !reaction ? WAIT : { intent, reaction };
+const command = (input: Input = STILL, reaction: Reaction | null = null): Command =>
+  input === STILL && !reaction ? WAIT : { input, reaction };
 
-/** For the lists in the test panel, for example "advancePunch". */
-export function intentOf(move: string): Input | null {
-  const match = /^(advance|retreat)?(punch|kick)$/i.exec(move);
+/** For the names in the address, for example "advance-punch". */
+export function inputOf(move: string): Input | null {
+  const match = /^(advance|retreat)?-?(punch|kick)$/i.exec(move);
   if (!match) return null;
   const direction = match[1] === 'advance' ? 1 : match[1] === 'retreat' ? -1 : 0;
   return { direction, attack: match[2]?.toLowerCase() as Attack };

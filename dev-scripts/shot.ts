@@ -73,7 +73,7 @@ async function take({ name, address }: (typeof pictures)[number]): Promise<void>
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
   });
-  await page.goto(address ? `${home}?panel&${address}` : home);
+  await page.goto(address ? `${home}?${address}` : home);
   // Stop waiting as soon as the page reports an error.
   const ready = page.waitForSelector('#stage[data-ready]', { timeout: 15_000 }).then(
     () => true,
@@ -85,7 +85,6 @@ async function take({ name, address }: (typeof pictures)[number]): Promise<void>
   );
   const shown = problems.length === 0 && (await Promise.race([ready, broken]));
   if (shown) {
-    await page.addStyleTag({ content: '#panel { visibility: hidden }' });
     // The first frame draws the picture, and the second one shows it.
     await page.evaluate(
       () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),

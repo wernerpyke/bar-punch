@@ -47,6 +47,12 @@ export const FIGHT_SETTINGS = {
 };
 export type FightSettings = Values<typeof FIGHT_SETTINGS>;
 
+/** The order on the select screen. */
+export const GROUPS: readonly (readonly [string, readonly (keyof FightSettings)[]])[] = [
+  ['Fighters', ['left', 'right']],
+  ['Tempo', ['tempo']],
+];
+
 const SWITCH = [
   ['on', 'On'],
   ['off', 'Off'],

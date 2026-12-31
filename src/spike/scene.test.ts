@@ -5,7 +5,7 @@ import { STILL } from '../fight/input';
 import { contactPoint } from '../rig/contact';
 import { MovePlayer } from '../rig/move-player';
 import { legLength } from '../rig/skeleton';
-import { intentOf, type Result, SCENE_LENGTH, Scene } from './scene';
+import { inputOf, type Result, SCENE_LENGTH, Scene } from './scene';
 
 const ATTACKS = [
   'punch',
@@ -32,9 +32,9 @@ const cases = fighters.flatMap((attacker) =>
 
 /** Plays a scene and records every tick. */
 function play(attacker: Fighter, defender: Fighter, attack: string, result: Result) {
-  const intent = intentOf(attack);
-  if (!intent) throw new Error(attack);
-  const scene = new Scene(attacker, defender, intent, result);
+  const input = inputOf(attack);
+  if (!input) throw new Error(attack);
+  const scene = new Scene(attacker, defender, input, result);
   const clock = new BeatClock(120);
   const [a, d] = [new MovePlayer(attacker.moves, clock), new MovePlayer(defender.moves, clock)];
   let gap = scene.distance;
@@ -42,12 +42,10 @@ function play(attacker: Fighter, defender: Fighter, attack: string, result: Resu
     clock.advance();
     const commands = scene.commands(tick);
     gap -=
-      (a.step(commands.attacker.intent, commands.attacker.reaction) *
-        legLength(attacker.skeleton)) /
+      (a.step(commands.attacker.input, commands.attacker.reaction) * legLength(attacker.skeleton)) /
       100;
     gap -=
-      (d.step(commands.defender.intent, commands.defender.reaction) *
-        legLength(defender.skeleton)) /
+      (d.step(commands.defender.input, commands.defender.reaction) * legLength(defender.skeleton)) /
       100;
     return { gap, a: a.move, aTick: a.moveTick, d: d.move, dTick: d.moveTick };
   });
@@ -104,7 +102,7 @@ describe('scenes', () => {
   it('does nothing before the attack and after the reaction', () => {
     const [paycheck] = fighters;
     const scene = new Scene(paycheck, paycheck, { direction: 0, attack: 'punch' }, 'hit');
-    expect(scene.commands(1).attacker.intent).toBe(STILL);
+    expect(scene.commands(1).attacker.input).toBe(STILL);
     expect(play(paycheck, paycheck, 'punch', 'hit').at(-1)).toMatchObject({ a: 'idle', d: 'idle' });
     expect(play(paycheck, paycheck, 'punch', 'knockout').at(-1)).toMatchObject({
       d: 'knockoutBody',

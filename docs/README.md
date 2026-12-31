@@ -8,13 +8,11 @@ You need Node.js 22.18 or later.
 
 This installs the packages if needed, starts the game and prints two addresses. **Local** is for this computer. **Network** is for a phone.
 
-## Pages
+## Screens
 
-| Address | What it shows |
-|---|---|
-| `/` | The game: bars, stage and buttons. The left fighter walks, punches and kicks. There are no fight rules yet |
-| `/?panel` | The same, with the test panel |
-| `/?measure` | The same, with the sizes that the phone gives us |
+- **Select screen:** choose both fighters and the settings, then tap **Fight**. The bar at the top shows the fighters at the chosen tempo.
+- **Fight:** the pause button is in the middle, a little higher than the others. There are no hits yet.
+- **Pause:** **Continue** gives two beats of lantern pulse, and then the fight goes on. **Exit** goes back to the select screen. The game also pauses when the browser goes to the background.
 
 ## Keyboard
 
@@ -25,26 +23,32 @@ This installs the packages if needed, starts the game and prints two addresses. 
 | X | Kick |
 | Hold right arrow, press Z or X | Advance punch or kick |
 | Hold left arrow, press Z or X | Retreat punch or kick |
+| Escape | Pause |
 
 The touch buttons work in the same way.
 
-## Test panel
+## Settings in the address
 
-| Control | What it does |
-|---|---|
-| Repeat | Plays one move again and again. Attacks start on every second beat. Advance and retreat attacks start from the same place each time |
-| Result | What the attack in "Repeat" does to the other fighter: hit, blocked, parry and counter, or knockout. The scene starts again about every two seconds. The arrow keys, Z and X do nothing during a scene |
-| Attacker | The left or the right fighter. Choose "Right" to see the left fighter block or fall |
-| Left Character, Right Character | Paycheck or Postal, for each side. The keys move the left one |
-| Place | Starts the fighters in the middle of the room, or near the left or right wall |
-| Lantern pulse | The lantern is brightest on the beat. Turn this off to judge the beat from the bob alone |
-| Deformation | Turns stretch, squash, dents and smears on or off. The poses and the timing stay the same |
-| Tempo | Beats per minute. The idle and the walk follow the beat. Attacks have a fixed length |
-| Speed | Slow motion |
-| Pause, Step | Stops the game, and moves it forward by one tick (1/60 s) |
-| Head, Arm, Fist | Changes the proportions of both fighters |
+The address follows the select screen, so you can set up a fight and bookmark it. Only settings that differ from the start value are in the address. A bookmark opens the select screen with its settings. A mistake in the address shows a message.
 
-The square lights up on each beat. The text shows the move, its tick, the beat and the frame time.
+| Setting | Values | Start value |
+|---|---|---|
+| `left`, `right` | `paycheck`, `postal`. You are on the left | `paycheck`, `postal` |
+| `tempo` | 80 to 180 beats per minute | 120 |
+
+These tools are only in the address. They are for tests and pictures. With `tick` or `repeat`, the game goes straight to the fight:
+
+| Tool | What it does | Example |
+|---|---|---|
+| `tick` | Goes to this tick and stops there. One beat at 120 BPM is 30 ticks | `tick=60` |
+| `repeat` | Plays one move again and again. Attacks start on every second beat | `repeat=advance-punch` |
+| `result` | What the attack in `repeat` does to the other fighter: `hit`, `blocked`, `parry-and-counter` or `knockout`. A scene starts again about every two seconds | `result=knockout` |
+| `attacker` | The side that attacks in such a scene | `attacker=right` |
+| `place` | Where such a scene takes place: `left-wall`, `middle` or `right-wall` | `place=right-wall` |
+| `speed` | Slow motion | `speed=1/4` |
+| `deformation` | Stretch, squash, dents and smears | `deformation=off` |
+| `lantern` | The pulse of the lantern | `lantern=off` |
+| `measure` | Shows the sizes that the phone gives us | `measure` |
 
 ## Screenshots
 
@@ -61,18 +65,7 @@ npx playwright-core install --only-shell chromium
 npx playwright-core install webkit
 ```
 
-**The address** sets the test panel. You can also open it in your own browser: `/?panel&left=postal&tick=60`. The same address always shows the same picture. Each control uses the first word of its name, and each option uses its name in small letters with `-` for a space:
-
-| Setting | Example |
-|---|---|
-| `tick` | `tick=60` goes to tick 60 and stops there. One beat at 120 BPM is 30 ticks |
-| `repeat` | `repeat=advance-punch` |
-| `result`, `attacker` | `result=parry-and-counter&attacker=right` |
-| `left`, `right` | `left=postal&right=paycheck` |
-| `place` | `place=right-wall` |
-| `tempo`, `speed` | `tempo=150&speed=1/4` |
-| `deformation`, `lantern` | `deformation=off&lantern=off` |
-| `head`, `arm`, `fist` | `head=1.2` |
+The text after the name is the page address, without the `?`. You can also open it in your own browser: `/?left=postal&tick=60`. The same address with a `tick` always shows the same picture.
 
 A scene with a result starts on the first beat, so at 120 BPM a punch lands at about tick 42 and a kick at about tick 46.
 

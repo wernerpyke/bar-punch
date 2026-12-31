@@ -55,15 +55,6 @@ export interface Skeleton {
 export const armLength = ({ upperArm, forearm }: Skeleton): number => upperArm + forearm;
 export const legLength = ({ thigh, shin }: Skeleton): number => thigh + shin;
 
-/** 1 is the size as drawn. */
-export interface Proportions {
-  readonly head: number;
-  readonly arm: number;
-  readonly fist: number;
-}
-
-export const NORMAL: Proportions = { head: 1, arm: 1, fist: 1 };
-
 export interface Rigged {
   /** From the space of each part, with its joint at the origin, to the space of the fighter. */
   readonly parts: Readonly<Record<PartId, Matrix>>;
@@ -97,8 +88,6 @@ function deformed(m: Matrix, deform: Deform | undefined): Matrix {
 /** Longer along y and thinner, or shorter and wider. */
 const longer = (size: number): Deform => ({ scaleX: 1 / size, scaleY: size });
 
-const scaled = (size: number): Deform => ({ scaleX: size, scaleY: size });
-
 /** The angle that points the y axis of a part along a bone. */
 function boneAngle(from: Point, to: Point): number {
   return (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI - 90;
@@ -121,7 +110,7 @@ export function soleTarget(skeleton: Skeleton, side: Side, p: LegPose): Point {
   };
 }
 
-export function applyPose(skeleton: Skeleton, pose: Pose, proportions = NORMAL): Rigged {
+export function applyPose(skeleton: Skeleton, pose: Pose): Rigged {
   const { twist } = pose;
   const percent = legLength(skeleton) / 100;
   const pelvis = { x: pose.hips.x * percent, y: pose.hips.y * percent };
@@ -130,23 +119,17 @@ export function applyPose(skeleton: Skeleton, pose: Pose, proportions = NORMAL):
   // The neck and shoulders follow the shape of the torso.
   const torso = deformed(rotation(pelvis, pose.lean), longer(elastic.body));
   const neck = add(transform(torso, turned(skeleton.neck, twist)), pose.head);
-  const head = deformed(
-    deformed(rotation(neck, pose.head.angle), scaled(proportions.head)),
-    longer(elastic.head),
-  );
+  const head = deformed(rotation(neck, pose.head.angle), longer(elastic.head));
   const joint = transform(torso, turned(skeleton.ornament?.joint ?? skeleton.neck, twist));
   const hanging = add(joint, pose.carry ?? { x: 0, y: 0 });
   const { joint: hat = { x: 0, y: 0 }, hovers = false } = skeleton.headdress ?? {};
-  const size = proportions.head;
-  const headdress = hovers
-    ? deformed(rotation(add(neck, { x: hat.x * size, y: hat.y * size }), 0), scaled(size))
-    : multiply(head, rotation(hat, 0));
+  const headdress = hovers ? rotation(add(neck, hat), 0) : multiply(head, rotation(hat, 0));
 
   const dent = (p: Point) => dented(p, skeleton.cheek, elastic.dent);
 
   const arm = (side: Side, p: ArmPose) => {
     const { arm: extra, fist } = side === 'near' ? elastic : RELAXED;
-    const length = proportions.arm * p.stretch * extra;
+    const length = p.stretch * extra;
     const root = transform(torso, turned(skeleton.shoulder[side], twist));
     const target = wristTarget(skeleton, root, p, length);
     const upper = skeleton.upperArm * length;
@@ -157,10 +140,7 @@ export function applyPose(skeleton: Skeleton, pose: Pose, proportions = NORMAL):
       limb,
       upperArm: deformed(rotation(root, boneAngle(root, limb.middle)), long),
       forearm: deformed(rotation(limb.middle, forearmAngle), long),
-      hand: deformed(
-        deformed(rotation(limb.end, forearmAngle + p.angle), scaled(proportions.fist)),
-        longer(fist),
-      ),
+      hand: deformed(rotation(limb.end, forearmAngle + p.angle), longer(fist)),
     };
   };
 

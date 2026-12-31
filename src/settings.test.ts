@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { fromAddress, toAddress } from './settings';
+import { FIGHT_SETTINGS, fromAddress, GROUPS, toAddress } from './settings';
 
 const open = (text: string) => fromAddress(new URLSearchParams(text));
 const again = (text: string) => {
@@ -36,4 +36,9 @@ it('explains a mistake', () => {
   expect(() => open('tick=')).toThrow('from 0 to 36000');
   expect(() => open('panel&left=postal')).toThrow('No setting "panel"');
   expect(() => open('tempo=90&tempo=100')).toThrow('twice');
+});
+
+it('has every setting on the select screen, once', () => {
+  const shown = GROUPS.flatMap(([, keys]) => keys);
+  expect([...shown].sort()).toEqual(Object.keys(FIGHT_SETTINGS).sort());
 });

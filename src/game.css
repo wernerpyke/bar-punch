@@ -77,37 +77,140 @@ body {
   display: block;
 }
 
+/* The control panel of an arcade machine. */
 #controls {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 20px;
+  /* The room at the top is for the pause button. */
+  padding: 58px 18px 0;
+  background: linear-gradient(#0d0a08 0 4px, #6b4526 4px 7px, #3a2618 7px 60%, #2a1b11);
+}
+
+/* Bolts in the corners. */
+#controls::before,
+#controls::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  width: 10px;
+  height: 10px;
+  background: #8a6d3e;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+
+#controls::before {
+  left: 14px;
+}
+
+#controls::after {
+  right: 14px;
 }
 
 .group {
   display: flex;
-  gap: 12px;
+  gap: 10px;
 }
 
-button {
-  width: 72px;
-  height: 72px;
+/* A round button with flat sides. The cap goes down into its ring. */
+.arcade {
+  --size: 76px;
+  --cap: #d9a441;
+  --light: #f0c878;
+  --side: #8a5f1c;
+  --round: polygon(
+    50% 0,
+    75% 6.7%,
+    93.3% 25%,
+    100% 50%,
+    93.3% 75%,
+    75% 93.3%,
+    50% 100%,
+    25% 93.3%,
+    6.7% 75%,
+    0 50%,
+    6.7% 25%,
+    25% 6.7%
+  );
+  position: relative;
+  width: var(--size);
+  height: var(--size);
   padding: 0;
-  border: 3px solid #000;
-  clip-path: polygon(14% 0, 86% 0, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0 86%, 0 14%);
-  background: #5a4632;
-  color: inherit;
+  border: 0;
+  background: #0d0a08;
+  clip-path: var(--round);
+  color: #17130f;
   font: inherit;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
   touch-action: none;
 }
 
-button.attack {
-  background: #a33a28;
+.arcade::before,
+.arcade span {
+  content: "";
+  position: absolute;
+  inset: 9% 8% 7%;
+  background: var(--side);
+  clip-path: var(--round);
 }
 
-button:active {
-  filter: brightness(1.4);
+.arcade span {
+  inset: 5% 8% 16%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(155deg, var(--light) 0 34%, var(--cap) 34%);
+}
+
+.arcade.down span {
+  transform: translateY(9%);
+  filter: brightness(0.85);
+}
+
+.arcade[data-control="punch"] {
+  --cap: #c8452f;
+  --light: #e2735c;
+  --side: #7a2417;
+  color: #fff3d6;
+}
+
+.arcade[data-control="kick"] {
+  --cap: #4f8a4a;
+  --light: #7fb274;
+  --side: #2a4f28;
+  color: #fff3d6;
+}
+
+.arcade:is([data-control="left"], [data-control="right"]) span::before {
+  content: "";
+  width: 22px;
+  height: 26px;
+  background: #17130f;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.arcade[data-control="left"] span::before {
+  transform: scaleX(-1);
+}
+
+/* Small and higher than the others, so that a thumb does not press it by mistake. */
+.arcade[data-control="pause"] {
+  --size: 46px;
+  --cap: #d8cdb4;
+  --light: #f1e3c4;
+  --side: #7d735f;
+  position: absolute;
+  top: 14px;
+  left: calc(50% - 23px);
+}
+
+.arcade[data-control="pause"] span::before {
+  content: "";
+  width: 12px;
+  height: 14px;
+  border: solid #17130f;
+  border-width: 0 4px;
 }
 
 #measure {

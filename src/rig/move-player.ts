@@ -92,7 +92,7 @@ export class MovePlayer {
    * Call once after each tick of the clock. Returns how far to move, in percent of the leg length. A
    * reaction stops any move, and its first pose shows in this same tick.
    */
-  step(intent: Input, reaction: Reaction | null = null): number {
+  step(input: Input, reaction: Reaction | null = null): number {
     const beats = this.clock.beat - this.lastBeat;
     this.lastBeat = this.clock.beat;
 
@@ -103,7 +103,7 @@ export class MovePlayer {
     if (reaction) {
       this.start(reaction, attacked);
     } else if (this.free) {
-      const next = moveFor(intent);
+      const next = moveFor(input);
       if (next !== this.current || !playing.loop) this.start(next, attacked);
     }
     const pose = sampleMove(this.moves[this.current], this.moveTick);

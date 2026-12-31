@@ -24,7 +24,7 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 ## Steps
 
 1. **Skeleton.** Set the bone lengths, joints and shoe. Choose up to two decorations: a body ornament that swings, and a headdress.
-2. **Rough parts.** One SVG file for each part. Add the character to `src/characters/fighters.ts` to see it in the test panel.
+2. **Rough parts.** One SVG file for each part. Add the character to `src/characters/fighters.ts` and `src/settings.ts` to see it on the select screen.
 3. **Guard.** Two poses: the top of the bob, and the lowest point, which is exactly on the beat. The guard shows who the character is, so do it before the attacks.
 4. **Walk.** Set the stride, lift, lean and hand paths for walking forward and back.
 5. **Punch.** Four or five poses: windup, extension, hit, and one or two for the way back. The windup must look clearly different from the guard.
@@ -55,7 +55,7 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 
 - Each move has an `elastic` track with its own timing. The poses do not change. It never moves the contact point, and a test checks this.
 - A leg that stands on the floor must not change its length, or the foot slides.
-- "Deformation off" in the test panel keeps the stretch that an attack needs for its reach (`stretch` in the pose), the larger bag in Postal's block, and the late swing of a tie.
+- `deformation=off` in the address keeps the stretch that an attack needs for its reach (`stretch` in the pose), the larger bag in Postal's block, and the late swing of a tie.
 
 ## The attacks of the two fighters
 
@@ -88,4 +88,4 @@ The user's decision, 2026-12-28. When a block takes a blow, the blocker is drive
 
 ## Checks
 
-Run `./dev-scripts/test.sh` after every pose change. The tests cover every move of every fighter: reach, shoes above the floor, sliding feet, and shins that are bent too far at the ankle. They also check the balance rules in `brief/BALANCE.md`. Then look at the move in the test panel, in slow motion and at full speed, or take pictures with `./dev-scripts/shot.sh`.
+Run `./dev-scripts/test.sh` after every pose change. The tests cover every move of every fighter: reach, shoes above the floor, sliding feet, and shins that are bent too far at the ankle. They also check the balance rules in `brief/BALANCE.md`. Then look at the move with `repeat` and `speed` in the address, in slow motion and at full speed, or take pictures with `./dev-scripts/shot.sh`.

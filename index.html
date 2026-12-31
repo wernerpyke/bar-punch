@@ -7,9 +7,10 @@
     <title>Bar Fight! Punch!</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/game.css" />
+    <link rel="stylesheet" href="/src/screens/screens.css" />
   </head>
   <body>
-    <main id="game">
+    <main id="game" data-screen="select">
       <header id="bars">
         <div class="fighter"><div class="bar health"></div><div class="bar stamina"></div></div>
         <div class="fighter"><div class="bar health"></div><div class="bar stamina"></div></div>
@@ -17,15 +18,31 @@
       <div id="stage"></div>
       <div id="controls">
         <div class="group">
-          <button type="button" data-control="left" aria-label="Move left">◀</button>
-          <button type="button" data-control="right" aria-label="Move right">▶</button>
+          <button type="button" class="arcade" data-control="left" aria-label="Move left"><span></span></button>
+          <button type="button" class="arcade" data-control="right" aria-label="Move right"><span></span></button>
         </div>
+        <button type="button" class="arcade" data-control="pause" aria-label="Pause"><span></span></button>
         <div class="group">
-          <button type="button" class="attack" data-control="punch">Punch</button>
-          <button type="button" class="attack" data-control="kick">Kick</button>
+          <button type="button" class="arcade" data-control="punch"><span>Punch</span></button>
+          <button type="button" class="arcade" data-control="kick"><span>Kick</span></button>
         </div>
       </div>
+      <section id="select">
+        <h1>Bar Fight! Punch!</h1>
+        <div id="settings"></div>
+        <button type="button" id="fight" class="wide">Fight</button>
+      </section>
+      <section id="pause" aria-label="Paused">
+        <h2>Paused</h2>
+        <button type="button" id="continue" class="wide">Continue</button>
+        <button type="button" id="exit" class="wide quiet">Exit</button>
+      </section>
     </main>
+    <section id="problem" role="alert" hidden>
+      <h2>The game cannot start</h2>
+      <p id="problem-text"></p>
+      <a href="/">Open the game with the normal settings</a>
+    </section>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

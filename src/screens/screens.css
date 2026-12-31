@@ -1,0 +1,173 @@
+#select,
+#pause,
+#problem {
+  display: none;
+}
+
+#game[data-screen="select"] {
+  grid-template-rows: calc(var(--stage) * 0.55) minmax(0, 1fr);
+}
+
+#game[data-screen="select"] :is(#bars, #controls) {
+  display: none;
+}
+
+/* Only the fighters: the ceiling and the front of the floor are cut off. */
+#game[data-screen="select"] #stage {
+  height: 100%;
+  overflow: hidden;
+}
+
+#game[data-screen="select"] #stage canvas {
+  margin-top: calc(var(--stage) * -0.37);
+}
+
+#game[data-screen="select"] #select {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  max-width: 480px;
+  justify-self: center;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 800;
+  text-align: center;
+}
+
+h1 {
+  padding: 8px 0 4px;
+  font-size: 20px;
+}
+
+/* The list scrolls. The rest of the page never does. */
+#settings {
+  padding: 0 16px;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 10px;
+  border: 0;
+}
+
+legend {
+  padding: 6px 0 2px;
+  color: #d9a441;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 52px;
+}
+
+.options {
+  display: flex;
+  gap: 8px;
+  grid-column: 2 / -1;
+}
+
+.options label {
+  position: relative;
+  flex: 1;
+}
+
+.options input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.options span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  background: #3a2618;
+  border: 2px solid #000;
+  text-align: center;
+}
+
+.options input:checked + span {
+  background: #d9a441;
+  color: #17130f;
+  font-weight: 700;
+}
+
+.options input:focus-visible + span,
+:is(button, a):focus-visible {
+  outline: 2px solid #f1e3c4;
+  outline-offset: 2px;
+}
+
+.setting input[type="range"] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: #d9a441;
+  touch-action: pan-y;
+}
+
+output {
+  min-width: 68px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.wide {
+  min-height: 56px;
+  margin: 10px 16px;
+  border: 3px solid #000;
+  background: #c8452f;
+  color: #fff3d6;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.wide.quiet {
+  background: #5a4632;
+}
+
+.wide:active {
+  filter: brightness(1.3);
+}
+
+#game[data-screen="paused"] #pause {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  grid-template-columns: min(100%, 320px);
+  gap: 6px;
+  background: #17130fd9;
+}
+
+#problem:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: #17130f;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+#problem a {
+  color: #ffd36b;
+}

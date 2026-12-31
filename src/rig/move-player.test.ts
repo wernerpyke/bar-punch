@@ -26,11 +26,11 @@ function game(bpm = 120) {
   const clock = new BeatClock(bpm);
   const player = new MovePlayer(moves, clock);
   /** Plays some ticks and returns the distance walked. */
-  const run = (ticks: number, intent = STILL) => {
+  const run = (ticks: number, input = STILL) => {
     let distance = 0;
     for (let i = 0; i < ticks; i++) {
       clock.advance();
-      distance += player.step(intent);
+      distance += player.step(input);
     }
     return distance;
   };
