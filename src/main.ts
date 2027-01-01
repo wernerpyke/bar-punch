@@ -1,3 +1,4 @@
+import '@fontsource/press-start-2p/latin-400.css';
 import { type Fighter, fighters } from './characters/fighters';
 import { Controls } from './controls';
 import { BEAT, TICKS_PER_SECOND } from './fight/beat';
@@ -5,6 +6,7 @@ import { type Input, STILL } from './fight/input';
 import { FightShow } from './render/fight-show';
 import type { Show } from './render/show';
 import { Stage } from './render/stage';
+import { Announcer, announcementAt } from './screens/announcer';
 import { Flow } from './screens/flow';
 import { HpBar } from './screens/hp-bar';
 import { selectScreen } from './screens/select';
@@ -103,7 +105,12 @@ async function start(): Promise<void> {
     (each) => new Stars(each),
   );
   const bars = [...document.querySelectorAll<HTMLElement>('.bar')].map((each) => new HpBar(each));
-  const stage = await Stage.create(element('#stage'));
+  const announcer = new Announcer(element('#announcer'));
+  const [stage] = await Promise.all([
+    Stage.create(element('#stage')),
+    // Before the first fight needs it. Without the font, the texts use another one.
+    document.fonts.load('16px "Press Start 2P"').catch(() => []),
+  ]);
   // Half a tick of slack: on a 60 Hz screen, small timing errors then never skip or double a tick.
   let pending = 0.5;
   stage.onFrame((milliseconds) => {
@@ -127,6 +134,7 @@ async function start(): Promise<void> {
       stars[side]?.show(fight?.pressOf(side) ?? null, animate);
       bars[side]?.show(fight?.hpOf(side) ?? 1, animate);
     }
+    announcer.show(fight && flow.screen !== 'select' ? announcementAt(fight.beat) : null);
     if (tools.grades === 'on') showGrade(show);
     const boxes = tools.boxes === 'on' ? (fight?.boxes ?? []) : [];
     stage.draw(show, lantern, tools.deformation === 'on', boxes);

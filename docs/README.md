@@ -11,7 +11,7 @@ This installs the packages if needed, starts the game and prints two addresses. 
 ## Screens
 
 - **Select screen:** choose both fighters and the settings, then tap **Fight**. The bar at the top shows the fighters at the chosen tempo.
-- **Fight:** the pause button is in the middle, a little higher than the others. Nobody can act in the first four beats. The opponent only stands still for now. A hit takes HP, and some attacks give HP back. At zero, the fighter is knocked out, and the select screen returns after three seconds. The stars below the bar show the grade of the last attack: three for perfect, two for good, none for a miss.
+- **Fight:** the pause button is in the middle, a little higher than the others. A fight starts with two beats in which nobody can act: the screen shows "Ready", then "Fight!". The opponent only stands still for now. A hit takes HP, and some attacks give HP back. At zero, the fighter is knocked out, and the select screen returns after three seconds. The stars below the bar show the grade of the last attack: three for perfect, two for good, none for a miss.
 - **Pause:** **Continue** gives two beats of lantern pulse, and then the fight goes on. **Exit** goes back to the select screen. The game also pauses when the browser goes to the background.
 
 ## Keyboard
@@ -74,7 +74,7 @@ npx playwright-core install webkit
 
 The text after the name is the page address, without the `?`. You can also open it in your own browser: `/?left=postal&tick=60`. The same address with a `tick` always shows the same picture.
 
-With `repeat` but no `result`, the first attack starts on beat 4, which is tick 144 at 100 BPM. If it reaches, it hits. A scene with a result starts on the first beat and does not follow the timing settings. At 100 BPM its punch lands at about tick 48, and its kick at about tick 52.
+With `repeat` but no `result`, the first attack starts on beat 2, which is tick 72 at 100 BPM. If it reaches, it hits. A scene with a result starts on the first beat and does not follow the timing settings. At 100 BPM its punch lands at about tick 48, and its kick at about tick 52.
 
 | Option | What it does |
 |---|---|

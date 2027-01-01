@@ -14,6 +14,7 @@
     "lint": "biome check . && tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/press-start-2p": "^6.0.1",
     "pixi.js": "^8.24.0"
   },
   "devDependencies": {

@@ -2,6 +2,12 @@
 
 Newest first. The open items are in [ROADMAP.md](ROADMAP.md).
 
+### Both fighters walk 20% faster (2027-01-01)
+
+**Goal.** The user wanted more speed after a test on the iPhone.
+
+**Result.** In units per beat, Paycheck walks 15.6 forward and 12 back, and Postal 20.7 and 17.5. The steps are longer, so the feet still step on the beat and do not slide.
+
 ### Paycheck walks more slowly than Postal (2026-12-31)
 
 **Goal.** Paycheck is a tank, so he walks more slowly (brief, 4.7).

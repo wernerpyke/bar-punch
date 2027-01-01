@@ -70,7 +70,7 @@ In the poses, every punch hits on tick 12, and every kick on tick 16. A step att
 |---|---|---|
 | Style | Heavy: wide stance, stamp, low lunge | Light: narrow stance, rear heel up |
 | Punch | Level with the body | At the height of the head |
-| Walk | Slow: 13 units per beat forward, 10 back | 17.3 and 14.6 |
+| Walk | Slow: 15.6 units per beat forward, 12 back | 20.7 and 17.5 |
 | Kick | The leg stretches by 40%, because it is short | No stretch |
 | Advance punch | Low lunge | The torso dives forward, level with the hips |
 | Retreat punch | Goes up and reaches every head | Leans far back, fist 20 degrees upwards |

@@ -1,30 +1,25 @@
 # Plan: first playable version, v0.1
 
-**Status (2026-12-31):** accepted by the user, with the changes of 2026-12-31. The rules are in [SPEC.md](SPEC.md).
+**Status (2027-01-01):** accepted by the user, with the changes of 2026-12-31. The rules are in [SPEC.md](SPEC.md).
 
 | Steps | Status |
 |---|---|
 | 1 to 3 | Done, and tested by the user on the iPhone. The timing, the delay and the fast tempo are fine. The start tempo is now 100 BPM |
-| 4 and 5 | Done, and tested in Chromium and WebKit on the computer. **Not tested on a phone yet** |
-| 6 | Next, after the phone test below |
+| 4 and 5 | Done, and tested by the user on the iPhone. See below for the changes |
+| 6 | Next |
 
 Until step 8, two attacks at the same time do not follow the rules for "when both attack": each one that reaches simply hits.
 
-## Next: phone test of steps 4 and 5
+## Phone test of steps 4 and 5
 
-Start the game with `./dev-scripts/run.sh` and open the **Network** address on the iPhone. The opponent only stands still. It does not attack, block or parry yet.
+Done by the user on the iPhone, on 2027-01-01. The tempo, hits, HP, knockout time, windups and kick poses are fine. Two changes came from it:
 
-| # | Try this | Question |
-|---|---|---|
-| 1 | Start a fight without changing the tempo | Does 100 BPM feel right for the first level? |
-| 2 | Walk in, punch and kick | Is it easy to see that an attack hits, and how much HP it takes? |
-| 3 | Hold forward or back during an attack | Do you notice the HP that you win? An advance attack gives up to 5%. A retreat attack gives up to 10%, but it should miss an opponent who stands still |
-| 4 | Knock the opponent out | Is three seconds long enough before the select screen returns? |
-| 5 | Walk with Paycheck, then with Postal | Does Paycheck feel like a slow tank, but not too slow? |
-| 6 | Punch, then kick, with both fighters | Can you tell a punch from a kick early enough? This matters for the parry in step 6 |
-| 7 | Use all three kicks with both fighters | Do the new kick poses look right? |
+- **Both fighters walk 20% faster.**
+- **The start of a fight is two beats, with "Ready" and "Fight!" on the screen.** It was four beats with no sign, which looked like buttons that did not work.
 
-**One decision for the user:** with the back against the wall, a fighter cannot step back. Some retreat attacks then hit a Paycheck who stands still, but only from very close. Keep this, or stop it? To stop it, these attacks must be shorter everywhere. It is marked **[check]** in the specification, section 4.
+The user then tested both changes, and accepted them.
+
+**Decided by the user on 2027-01-01:** with the back against the wall, a fighter cannot step back, so some retreat attacks hit a Paycheck who stands still, but only from very close. This stays.
 
 ## Goal
 

@@ -36,3 +36,6 @@ Thumbs.db
 
 # Local reference art: third-party licences, never commit
 /input/
+
+# The notes of the user
+WERNER notes.md

@@ -24,10 +24,10 @@ const pairs = fighters.flatMap((a) =>
 );
 
 describe('how fast they walk', () => {
-  it('is slower for Paycheck: about 13 units per beat forward and 10 back', () => {
+  it('is slower for Paycheck: about 16 units per beat forward and 12 back', () => {
     const [slow, fast] = [fightData(paycheck).walk, fightData(postal).walk];
-    expect(slow).toEqual({ forward: 130, back: 100 });
-    expect(fast).toEqual({ forward: 173, back: 146 });
+    expect(slow).toEqual({ forward: 156, back: 120 });
+    expect(fast).toEqual({ forward: 207, back: 175 });
   });
 });
 

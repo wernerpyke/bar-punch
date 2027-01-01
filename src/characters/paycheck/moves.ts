@@ -401,8 +401,8 @@ export const paycheckMoves: MoveSet = {
   idle,
   walkForward: walk(1, {
     base: guard,
-    // Slow for a tank: 13 units per beat, and 10 back.
-    stride: 59,
+    // Slow for a tank: 15.6 units per beat, and 12 back.
+    stride: 70.8,
     lift: 0.7,
     landing: -18,
     lean: [5, 6, 2, 1],
@@ -416,7 +416,7 @@ export const paycheckMoves: MoveSet = {
   }),
   walkBack: walk(-1, {
     base: guard,
-    stride: 45.5,
+    stride: 54.6,
     lift: 0.6,
     landing: -5,
     lean: [-8, -6, -4, -5],

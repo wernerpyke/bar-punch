@@ -98,9 +98,9 @@ describe('the beat', () => {
 });
 
 describe('walking', () => {
-  it('starts after four beats', () => {
+  it('starts after two beats', () => {
     const fight = newFight();
-    expect(run(fight, 119, FORWARD, FORWARD).gap).toBe(START_DISTANCE);
+    expect(run(fight, 59, FORWARD, FORWARD).gap).toBe(START_DISTANCE);
     expect(run(fight, 1, FORWARD, FORWARD).gap).toBeLessThan(START_DISTANCE);
   });
 
@@ -174,9 +174,9 @@ describe('attacks', () => {
     return fight.state.fighters[0];
   };
 
-  it('cannot start in the first four beats, except a little early for the fifth', () => {
-    expect(press(newFight(), 113, PUNCH).attack).toBeNull();
-    expect(press(newFight(), 114, PUNCH).press).toMatchObject({ grade: 'good' });
+  it('cannot start in the first two beats, except a little early for the third', () => {
+    expect(press(newFight(), 53, PUNCH).attack).toBeNull();
+    expect(press(newFight(), 54, PUNCH).press).toMatchObject({ grade: 'good' });
   });
 
   it('is at the hit in the exact tick, whether the press is early or late', () => {

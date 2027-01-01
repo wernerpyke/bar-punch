@@ -9,7 +9,7 @@ Numbers in brackets, such as (4.13), point to the brief. **[check]** marks a det
 ## 1. Fight and screens
 
 - **Select screen:** the player's fighter, the opponent, the BPM (80 to 180, starts at 100), the timing settings (section 2), and the opponent mode with its settings (section 8). They cannot change during a fight. Both sides can be the same character (V14).
-- **Start:** both fighters have 60% HP (4.1). There are four beats before anybody can act **[check]**.
+- **Start:** both fighters have 60% HP (4.1). There are two beats before anybody can act. The first shows "Ready" and the second "Fight!", in the middle of the stage. The texts animate in and out, in an old arcade font, like the announcer in Street Fighter II. The user decided this on 2027-01-01. It was four beats with no sign on the screen, which looked like buttons that did not work.
 - **End:** a fighter with 0% HP is knocked out. The knockout shows for three seconds **[check]**, and then the select screen returns with the last choices. One fight per match, no time limit (5.2).
 - **Pause:** the pause button, or Escape on a keyboard, stops the fight. The game also pauses when the browser goes to the background **[check]**. The pause screen has two buttons:
   - **Continue:** the lantern pulses for two beats while the fighters stay still. Then the fight goes on from the same moment in the beat **[check]**.
@@ -52,7 +52,7 @@ The fight runs at 60 ticks per second, with whole numbers (`adr-t15`). One beat 
 ## 3. Movement
 
 - Hold forward or back to walk. Walking is free and does not need the beat. No jump, crouch or dash (3.3).
-- Speeds in units per beat: Paycheck 13 forward and 10 back. Postal 17.3 and 14.6.
+- Speeds in units per beat: Paycheck 15.6 forward and 12 back. Postal 20.7 and 17.5. The user made both 20% faster on 2027-01-01, after a test on the iPhone.
 - Pushboxes keep the fighters at least 42 units apart. They start 70 units apart, and cannot be further apart than the view.
 
 ## 4. Attacks
@@ -63,7 +63,7 @@ The fight runs at 60 ticks per second, with whole numbers (`adr-t15`). One beat 
 - **Hit:** the victim loses HP, stops what they were doing and moves back a little. Both can act on the first beat after the hit (4.27).
 - **Retreat attacks** miss an opponent who stands still (4.11). Paycheck's reach an opponent who uses the same normal attack, and Postal keeps the better reach. Two exceptions:
   - Paycheck's retreat kick does not reach Postal's normal kick, because Postal leans far back in it.
-  - With the back against the wall, a fighter cannot step back. Some retreat attacks then hit a Paycheck who stands still, but only from very close **[check]**.
+  - With the back against the wall, a fighter cannot step back. Some retreat attacks then hit a Paycheck who stands still, but only from very close. The user accepted this on 2027-01-01.
 
 ## 5. When both attack
 
@@ -144,11 +144,10 @@ It walks towards the player until its punch can reach, and then stays near that 
 
 ## 10. Details to check in play testing
 
-1. Four beats before the fight starts, and three seconds of knockout.
+1. Three seconds of knockout. The user accepted this on 2027-01-01.
 2. A blocker stops walking when the attack starts.
 3. If the hit is on the beat, "the beat" for a parry is the beat of the hit. The picture freezes for up to 100 ms, so that a late parry still counts.
 4. Timed against the windup, a parry is perfect up to 350 ms after the windup starts, and good up to 500 ms. People need about 250 ms to react to something they see.
 5. In practice mode, HP does not go below 5%.
 6. The computer's mix of normal, advance and retreat attacks, its parry grades, and how often it steps back.
 7. The pause button is smaller and higher than the others, the game pauses when the browser goes to the background, and "Continue" gives two beats before the fight goes on.
-8. With the back against the wall, some retreat attacks hit a Paycheck who stands still.

@@ -106,7 +106,7 @@ export interface FightState {
 type Pair<T> = readonly [T, T];
 
 /** Beats at the start in which nobody can act. */
-export const LEAD_IN = 4;
+export const LEAD_IN = 2;
 /** A direction still counts in this many ticks after the attack button. This is 50 ms. */
 const LATE_DIRECTION = 3;
 /** How long a knockout shows before the fight is over. */

@@ -433,7 +433,7 @@ export const postalMoves: MoveSet = {
     ],
     ...walk(1, {
       base: guard,
-      stride: 64,
+      stride: 76.8,
       lift: 1,
       landing: -20,
       lean: [8, 9, 5, 5],
@@ -453,7 +453,7 @@ export const postalMoves: MoveSet = {
     ],
     ...walk(-1, {
       base: guard,
-      stride: 54,
+      stride: 64.8,
       lift: 0.7,
       landing: -5,
       lean: [-5, -4, -1, -2],
