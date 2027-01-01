@@ -5,6 +5,7 @@
 
 import type { Rules } from './fight/attack';
 import { BEAT } from './fight/beat';
+import type { Practice } from './fight/computer';
 
 interface Choice<T extends string> {
   readonly label: string;
@@ -70,6 +71,30 @@ export const FIGHT_SETTINGS = {
   ]),
   'windup-perfect': range<number>('Windup perfect', 350, [150, 450, 50], 'ms'),
   'windup-good': range<number>('Windup good', 500, [450, 800, 50], 'ms'),
+  pattern: choice('Attacks', 'punch', [
+    ['nothing', 'None'],
+    ['punch', 'Punch'],
+    ['kick', 'Kick'],
+    ['both', 'Both'],
+    ['all', 'All'],
+  ]),
+  every: choice('Every', '4', [
+    ['2', '2 beats'],
+    ['3', '3 beats'],
+    ['4', '4 beats'],
+  ]),
+  'extra-windup': choice('Shown ahead', '1', [
+    ['0', '0'],
+    ['0.5', '½'],
+    ['1', '1'],
+    ['1.5', '1½'],
+    ['2', '2'],
+  ]),
+  defence: choice('Defence', 'nothing', [
+    ['nothing', 'None'],
+    ['block', 'Block'],
+    ['parry', 'Parry'],
+  ]),
 };
 export type FightSettings = Values<typeof FIGHT_SETTINGS>;
 
@@ -79,7 +104,18 @@ export const GROUPS: readonly (readonly [string, readonly (keyof FightSettings)[
   ['Tempo', ['tempo']],
   ['Timing', ['on-beat', 'perfect', 'good', 'punch-time', 'kick-time']],
   ['Parry', ['parry', 'windup-perfect', 'windup-good']],
+  ['Practice opponent', ['pattern', 'every', 'extra-windup', 'defence']],
 ];
+
+/** In practice nobody goes below this HP, so nobody is knocked out. In tenths of a percent. */
+const PRACTICE_HP = 50;
+
+/** What the computer does. */
+export const practiceOf = ({ pattern, every, defence }: FightSettings): Practice => ({
+  pattern,
+  every: Number(every),
+  defence,
+});
 
 /** The settings as the fight needs them. */
 export const rulesOf = (settings: FightSettings): Rules => ({
@@ -96,6 +132,8 @@ export const rulesOf = (settings: FightSettings): Rules => ({
     perfect: settings['windup-perfect'],
     good: settings['windup-good'],
   },
+  extraWindup: [0, Number(settings['extra-windup']) * BEAT],
+  lowestHp: PRACTICE_HP,
 });
 
 const SWITCH = [
@@ -130,11 +168,6 @@ export const TOOLS = {
   attacker: choice('Attacker', 'left', [
     ['left', 'Left'],
     ['right', 'Right'],
-  ]),
-  defence: choice('Defence', 'nothing', [
-    ['nothing', 'Nothing'],
-    ['block', 'Block'],
-    ['parry', 'Parry'],
   ]),
   place: choice('Place', 'middle', [
     ['middle', 'Middle'],

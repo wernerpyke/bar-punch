@@ -11,7 +11,11 @@ import { FightShow } from './fight-show';
 
 const [paycheck, postal] = [fighters[0], fighters[1] ?? fighters[0]];
 const newShow = (address = 'tempo=120') =>
-  new FightShow([paycheck, postal], rulesOf(fromAddress(new URLSearchParams(address)).settings), 1);
+  new FightShow(
+    [paycheck, postal],
+    { ...rulesOf(fromAddress(new URLSearchParams(address)).settings), lowestHp: 0 },
+    1,
+  );
 const run = (show: FightShow, ticks: number, input: Input = STILL) => {
   for (let i = 0; i < ticks; i++) show.tick(input);
 };

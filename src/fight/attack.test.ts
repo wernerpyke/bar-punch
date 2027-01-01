@@ -9,6 +9,8 @@ const rules = (more: Partial<Rules> = {}): Rules => ({
   good: 100,
   parry: { against: 'beat', perfect: 350, good: 500 },
   time: { punch: BEAT / 2, kick: BEAT },
+  extraWindup: [0, 0],
+  lowestHp: 0,
   ...more,
 });
 /** At 120 BPM: 30 ticks in a beat. */

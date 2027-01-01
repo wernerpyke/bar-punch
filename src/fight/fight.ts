@@ -68,6 +68,8 @@ export interface AttackState {
   /** When it was pressed. */
   tick: number;
   start: number;
+  /** When the extra windup is over. Until then it does not show if it is a step attack. */
+  beginAt: number;
   hitAt: number;
   /** When the hit belongs. It differs from `hitAt` only after a wait for a late parry. */
   dueAt: number;
@@ -130,6 +132,26 @@ export interface FightState {
 }
 
 type Pair<T> = readonly [T, T];
+export type Side = 0 | 1;
+
+/** What happened in a tick. It is for the log, and the rules do not read it. */
+export type FightEvent =
+  | { kind: 'press'; side: Side; attack: Attack; step: Step; grade: Grade; off: number }
+  /** A press while the fighter was busy. */
+  | { kind: 'ignored'; side: Side; attack: Attack }
+  /** A press of back that can be a parry. */
+  | { kind: 'back'; side: Side }
+  | {
+      /** `short` did not reach. */
+      kind: 'hit' | 'block' | 'parry' | 'short';
+      side: Side;
+      attack: Attack;
+      step: Step;
+      grade: Grade;
+      /** The last press of back of the other fighter, if it was for this attack. */
+      defence: { grade: Grade; off: number } | null;
+    }
+  | { kind: 'knockout'; side: Side };
 
 /** Beats at the start in which nobody can act. */
 export const LEAD_IN = 2;
@@ -147,6 +169,7 @@ export class Fight {
   readonly rules: Rules;
   private readonly data: Pair<FighterData>;
   private current: FightState;
+  private happened: FightEvent[] = [];
 
   constructor(data: Pair<FighterData>, rules: Rules, seed: number) {
     this.data = data;
@@ -172,6 +195,17 @@ export class Fight {
     return this.current;
   }
 
+  /** What happened in the last tick. */
+  get events(): readonly FightEvent[] {
+    return this.happened;
+  }
+
+  /** Between the fighters, in parts of a unit. */
+  get gap(): number {
+    const [left, right] = this.current.fighters;
+    return right.x - left.x;
+  }
+
   save(): FightState {
     return structuredClone(this.current);
   }
@@ -182,7 +216,8 @@ export class Fight {
 
   /** One tick. The first input is for the left fighter, who faces right. */
   step(inputs: Pair<Input>): void {
-    const { current, data, rules } = this;
+    const { current, rules } = this;
+    this.happened = [];
     current.tick++;
     current.time += rules.bpm;
     const waiting = this.waiting;
@@ -192,13 +227,10 @@ export class Fight {
     }
     const [left, right] = current.fighters;
     // Read before anybody acts, so that both sides see the other one in the same way.
-    const [threatRight, threatLeft] = [threat(left), threat(right)];
+    const [threatRight, threatLeft] = [attackOf(left), attackOf(right)];
     // After a knockout nobody can act, but the winner still finishes an attack.
     const [first, second] = current.overAt === null ? inputs : [STILL, STILL];
-    this.move(
-      this.act(left, first, data[0], threatLeft),
-      this.act(right, second, data[1], threatRight),
-    );
+    this.move(this.act(0, first, threatLeft), this.act(1, second, threatRight));
     if (current.overAt === null) this.hit();
   }
 
@@ -224,35 +256,57 @@ export class Fight {
     const { attack, hurt, guard, held, freeAt } = fighters[side];
     if (attack || hurt) return null;
     if (guard) return { kind: guard.kind, age: tick - guard.tick };
-    const coming = threat(fighters[side === 0 ? 1 : 0]);
+    const coming = attackOf(fighters[side === 0 ? 1 : 0]);
     if (!coming || time < freeAt) return null;
     const parries = this.parries(fighters[side], coming);
-    if (!parries && held !== -1) return null;
+    if (!parries && (held !== -1 || time < coming.beginAt)) return null;
     return { kind: 'ready', parries, left: Math.ceil((coming.hitAt - time) / this.rules.bpm) };
   }
 
-  dataOf(side: 0 | 1, { kind, step }: Pick<AttackState, 'kind' | 'step'>): AttackData {
-    return this.data[side].attacks[kind][step];
+  /** The attack that shows. During an extra windup a step attack looks like a normal one. */
+  stepOf({ step, beginAt }: AttackState): Step {
+    return this.current.time < beginAt ? 'normal' : step;
+  }
+
+  dataOf(side: 0 | 1, attack: AttackState): AttackData {
+    return this.data[side].attacks[attack.kind][this.stepOf(attack)];
+  }
+
+  /**
+   * The largest distance at which an attack always hits somebody who stands still, in parts of a
+   * unit.
+   */
+  standingReach(side: Side, kind: Attack, step: Step): number {
+    const { hit, travel, contact, length } = this.data[side].attacks[kind][step];
+    const { idle } = this.data[side === 0 ? 1 : 0];
+    const reaches = idle.map((target) => reachOf(hit, target) ?? Number.NEGATIVE_INFINITY);
+    return Math.trunc((Math.min(...reaches) + (travel * contact) / length) * (UNIT / 10));
   }
 
   /** How far the attack of a fighter is, in thousandths of a tick of its poses. */
   progressOf(side: 0 | 1): number {
     const { attack } = this.current.fighters[side];
-    if (!attack) return 0;
-    return progress(this.dataOf(side, attack), attack, this.current.time, this.rules.bpm);
+    return attack ? this.progress(side, attack) : 0;
+  }
+
+  private progress(side: Side, attack: AttackState): number {
+    const { hitAt, freeAt, beginAt } = attack;
+    const start = this.stepOf(attack) === 'normal' ? attack.start : beginAt;
+    const times = { start, hitAt, freeAt };
+    return progress(this.dataOf(side, attack), times, this.current.time, this.rules.bpm);
   }
 
   /** What the other fighter can hit now. */
   targetOf(side: 0 | 1): Target {
     const { attack, hurt, walking } = this.current.fighters[side];
-    const { attacks, hits, idle, walkForward, walkBack } = this.data[side];
+    const { hits, idle, walkForward, walkBack } = this.data[side];
     const at = (list: readonly Target[], tick: number): Target => {
       const target = list[tick] ?? list[list.length - 1];
       if (!target) throw new Error('A move needs a body');
       return target;
     };
     if (attack) {
-      return at(attacks[attack.kind][attack.step].body, Math.floor(this.progressOf(side) / 1000));
+      return at(this.dataOf(side, attack).body, Math.floor(this.progressOf(side) / 1000));
     }
     if (hurt) return at(hits[hurt.where].body, this.current.tick - hurt.tick);
     const loop = walking === 0 ? idle : walking === 1 ? walkForward : walkBack;
@@ -260,19 +314,16 @@ export class Fight {
   }
 
   /** Returns how far the fighter wants to go forward. */
-  private act(
-    fighter: FighterState,
-    input: Input,
-    data: FighterData,
-    coming: AttackState | null,
-  ): number {
+  private act(side: Side, input: Input, coming: AttackState | null): number {
+    const fighter = this.current.fighters[side];
+    const data = this.data[side];
     if (fighter.hurt?.out) return 0;
     const { time, tick } = this.current;
     const { bpm, good } = this.rules;
     const { direction } = input;
     let steps = 0;
     if (fighter.attack && time >= fighter.freeAt) {
-      steps += this.advance(fighter.attack, data);
+      steps += this.advance(side, fighter.attack);
       fighter.attack = null;
     }
     if (fighter.hurt) {
@@ -281,7 +332,7 @@ export class Fight {
     }
     const { guard } = fighter;
     if (guard && tick - guard.tick >= data.guards[guard.kind]) fighter.guard = null;
-    this.hold(fighter, direction, coming);
+    this.hold(side, direction, coming);
     const parries = coming !== null && this.parries(fighter, coming);
     // A press that is a little early already belongs to the beat on which the fighter is free. It
     // cannot stop an attack that has not landed yet.
@@ -289,13 +340,15 @@ export class Fight {
     // Back and then an attack, almost together, is a retreat attack. Later, the parry goes on.
     const open = !parries || tick - (fighter.back?.tick ?? 0) <= LATE_DIRECTION;
     if (input.attack && open && landed && within(fighter.freeAt - time, good, bpm)) {
-      const { grade, off, ...times } = timingOf(input.attack, time, this.rules);
+      const beginAt = time + this.rules.extraWindup[side];
+      const { grade, off, ...times } = timingOf(input.attack, beginAt, this.rules);
       const [kind, step] = [input.attack, stepFor(direction)];
       fighter.attack = {
         kind,
         step,
         tick,
         start: time,
+        beginAt,
         ...times,
         dueAt: times.hitAt,
         waits: false,
@@ -304,11 +357,14 @@ export class Fight {
         landed: null,
       };
       fighter.press = { attack: kind, grade, off, count: (fighter.press?.count ?? 0) + 1 };
+      this.happened.push({ kind: 'press', side, attack: kind, step, grade, off });
       fighter.freeAt = times.freeAt;
       fighter.hurt = null;
       fighter.guard = null;
       fighter.back = null;
       fighter.blocks = 0;
+    } else if (input.attack) {
+      this.happened.push({ kind: 'ignored', side, attack: input.attack });
     }
     const { attack } = fighter;
     if (attack) {
@@ -316,12 +372,12 @@ export class Fight {
       if (attack.step === 'normal' && tick - attack.tick <= LATE_DIRECTION) {
         attack.step = stepFor(direction);
       }
-      return steps + this.advance(attack, data);
+      return steps + this.advance(side, attack);
     }
     fighter.walking = 0;
     if (time < fighter.freeAt) return steps;
     // Nobody walks away from a blow: back is then the guard.
-    const guards = parries || (coming !== null && direction === -1);
+    const guards = parries || (coming !== null && time >= coming.beginAt && direction === -1);
     if (guards) fighter.hurt = null;
     if (guards || fighter.guard || direction === 0) return steps;
     fighter.walking = direction;
@@ -330,15 +386,13 @@ export class Fight {
   }
 
   /** Remembers the direction, and the moment of a press of back that can be a parry. */
-  private hold(
-    fighter: FighterState,
-    direction: Input['direction'],
-    coming: AttackState | null,
-  ): void {
+  private hold(side: Side, direction: Input['direction'], coming: AttackState | null): void {
+    const fighter = this.current.fighters[side];
     const pressed = direction === -1 && this.canParry(fighter);
     fighter.held = direction;
     if (!pressed || (coming && this.parries(fighter, coming))) return;
     fighter.back = { at: this.current.time, tick: this.current.tick };
+    this.happened.push({ kind: 'back', side });
   }
 
   /** True when a press of back in this tick can be a parry: only from neutral. */
@@ -379,7 +433,7 @@ export class Fight {
     if (!attack) return;
     attack.hitAt = time;
     attack.freeAt = attacker.freeAt = Math.max(attacker.freeAt, time + this.rules.bpm);
-    this.hold(victim, input.direction, attack);
+    this.hold(side === 0 ? 1 : 0, input.direction, attack);
     if (input.direction === 0 && !input.attack && this.canWait(victim, attack)) return;
     attack.waits = false;
     this.land(side, attack, this.defence(victim, attack));
@@ -417,7 +471,11 @@ export class Fight {
 
   private finish(): void {
     const { fighters, tick } = this.current;
-    if (fighters.some(({ hurt }) => hurt?.out)) this.current.overAt = tick;
+    for (const side of [0, 1] as const) {
+      if (!fighters[side].hurt?.out) continue;
+      this.current.overAt = tick;
+      this.happened.push({ kind: 'knockout', side });
+    }
   }
 
   /** What the victim does against a blow that reaches. */
@@ -430,27 +488,40 @@ export class Fight {
   private land(side: 0 | 1, attack: AttackState, defence: GuardState['kind'] | null): void {
     attack.landed = true;
     const victim = this.current.fighters[side === 0 ? 1 : 0];
+    let tried: { grade: Grade; off: number } | null = null;
     if (victim.back) {
       const { grade, off } = parryTiming(victim.back.at, attack, this.rules);
       // Somebody who has held back for longer did not try to parry.
       if (defence === 'parry' || Math.abs(off) < BEAT) {
-        victim.parry = { grade, off, count: (victim.parry?.count ?? 0) + 1 };
+        tried = { grade, off };
+        victim.parry = { ...tried, count: (victim.parry?.count ?? 0) + 1 };
       }
     }
+    this.report(defence ?? 'hit', side, attack, tried);
     if (defence === 'parry') this.deflect(side, attack);
     else if (defence === 'block') this.block(side, attack);
     else this.strike(side, attack);
+  }
+
+  private report(
+    kind: 'hit' | 'block' | 'parry' | 'short',
+    side: Side,
+    { kind: attack, step, grade }: AttackState,
+    defence: { grade: Grade; off: number } | null = null,
+  ): void {
+    this.happened.push({ kind, side, attack, step, grade, defence });
   }
 
   /** True when the attack of a fighter reaches the other one in this tick. */
   private reaches(side: 0 | 1, attack: AttackState): boolean {
     const { fighters, time } = this.current;
     if (attack.landed !== null || time < attack.hitAt) return false;
+    const { gap } = this;
     const { hit } = this.dataOf(side, attack);
     const reach = reachOf(hit, this.targetOf(side === 0 ? 1 : 0));
-    const gap = fighters[1].x - fighters[0].x;
     if (reach !== null && reach * (UNIT / 10) >= gap) return true;
     attack.landed = false;
+    this.report('short', side, attack);
     // The timing was right, so the next parry does not have to wait.
     const victim = fighters[side === 0 ? 1 : 0];
     if (this.parries(victim, attack)) victim.back = null;
@@ -476,10 +547,14 @@ export class Fight {
     const victim = this.current.fighters[other];
     victim.blocks++;
     if (victim.blocks > FREE_BLOCKS) {
-      victim.hp = Math.max(victim.hp - this.data[other].hp.block, 0);
+      this.lose(victim, this.data[other].hp.block);
     }
     if (victim.hp === 0) this.stun(side, attack);
     else this.defend(victim, 'block');
+  }
+
+  private lose(victim: FighterState, amount: number): void {
+    victim.hp = Math.max(victim.hp - amount, Math.min(victim.hp, this.rules.lowestHp));
   }
 
   private defend(victim: FighterState, kind: GuardState['kind']): void {
@@ -504,7 +579,7 @@ export class Fight {
     const won = grade === 'perfect' ? reward : grade === 'good' ? reward / 2 : 0;
     attacker.hp = Math.min(attacker.hp + won, FULL_HP);
     const damage = victimData.hp.hitBy[kind];
-    victim.hp = Math.max(victim.hp - (grade === 'miss' ? damage / 2 : damage), 0);
+    this.lose(victim, grade === 'miss' ? damage / 2 : damage);
     this.stun(side, attack);
   }
 
@@ -528,9 +603,9 @@ export class Fight {
   }
 
   /** Returns how far an attack moves the fighter in this tick. */
-  private advance(attack: AttackState, { attacks }: FighterData): number {
-    const data = attacks[attack.kind][attack.step];
-    const done = progress(data, attack, this.current.time, this.rules.bpm);
+  private advance(side: Side, attack: AttackState): number {
+    const data = this.dataOf(side, attack);
+    const done = this.progress(side, attack);
     const moved = Math.trunc((data.travel * (UNIT / 10) * done) / (data.length * 1000));
     const steps = moved - attack.moved;
     attack.moved = moved;
@@ -555,7 +630,7 @@ export class Fight {
 }
 
 /** The attack of a fighter, until its moment of the hit. */
-const threat = ({ attack }: FighterState): AttackState | null =>
+export const attackOf = ({ attack }: FighterState): AttackState | null =>
   attack?.landed === null ? attack : null;
 
 /** Makes two steps shorter, so that together they are `total`. Only a step above 0 gets shorter. */

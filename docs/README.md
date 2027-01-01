@@ -11,7 +11,7 @@ This installs the packages if needed, starts the game and prints two addresses. 
 ## Screens
 
 - **Select screen:** choose both fighters and the settings, then tap **Fight**. The bar at the top shows the fighters at the chosen tempo.
-- **Fight:** the pause button is in the middle, a little higher than the others. A fight starts with two beats in which nobody can act: the screen shows "Ready", then "Fight!". The opponent only stands still for now, unless the address says otherwise (see `attacker` below). A hit takes HP, and some attacks give HP back. At zero, the fighter is knocked out, and the select screen returns after three seconds. Hold back to block. Press back on the beat of an attack, while you stand still, to parry it: that gives HP and a free beat. From the third block in a row, a block costs HP. The stars below the bar show the grade of the last attack: three for perfect, two for good, none for a miss.
+- **Fight:** the pause button is in the middle, a little higher than the others. A fight starts with two beats in which nobody can act: the screen shows "Ready", then "Fight!". The opponent comes into range and repeats the attacks that you chose under **Practice opponent**. It shows each attack ahead of time. A hit takes HP, and some attacks give HP back. Practice has no knockout: HP stops at 5%, and **Exit** on the pause screen ends the fight. Hold back to block. Press back on the beat of an attack, while you stand still, to parry it: that gives HP and a free beat. From the third block in a row, a block costs HP. The stars below the bar show the grade of the last attack: three for perfect, two for good, none for a miss.
 - **Pause:** **Continue** gives two beats of lantern pulse, and then the fight goes on. **Exit** goes back to the select screen. The game also pauses when the browser goes to the background.
 
 ## Keyboard
@@ -43,16 +43,19 @@ The address follows the select screen, so you can set up a fight and bookmark it
 | `parry` | `beat`: press back on the beat of the attack, within `perfect` and `good`. `windup`: press back soon after the windup starts | `beat` |
 | `windup-perfect` | Only for `parry=windup`: 150 to 450 ms after the windup starts, in steps of 50 | 350 |
 | `windup-good` | The same: 450 to 800 ms, in steps of 50 | 500 |
+| `pattern` | The attacks of the opponent: `nothing`, `punch`, `kick`, `both` in turn, or `all` six attacks in turn | `punch` |
+| `every` | Beats from one attack to the next: `2`, `3` or `4`. An attack that does not fit is skipped | `4` |
+| `extra-windup` | How many beats the opponent shows an attack before it starts: `0`, `0.5`, `1`, `1.5` or `2` | `1` |
+| `defence` | What the opponent does against your attacks: `nothing`, `block` or `parry`. It blocks what it cannot parry | `nothing` |
 
 These tools are only in the address. They are for tests and pictures. With `tick` or `repeat`, the game goes straight to the fight:
 
 | Tool | What it does | Example |
 |---|---|---|
 | `tick` | Goes to this tick and stops there. One beat at 100 BPM is 36 ticks | `tick=60` |
-| `repeat` | Plays one move again and again. Attacks start on every second beat | `repeat=advance-punch` |
+| `repeat` | You play one move again and again. Attacks start on every second beat | `repeat=advance-punch` |
 | `result` | What the attack in `repeat` does to the other fighter: `hit`, `blocked`, `parry-and-counter` or `knockout`. A scene starts again about every two seconds | `result=knockout` |
-| `attacker` | The side that does what `repeat` says, in a fight or in such a scene. With `right` you can test your own defence | `attacker=right&repeat=punch` |
-| `defence` | What the other side does against `repeat` in a fight: `block` or `parry` | `defence=parry` |
+| `attacker` | The side that attacks in such a scene | `attacker=right` |
 | `place` | Where such a scene takes place: `left-wall`, `middle` or `right-wall` | `place=right-wall` |
 | `speed` | Slow motion | `speed=1/4` |
 | `deformation` | Stretch, squash, dents and smears | `deformation=off` |
@@ -60,6 +63,12 @@ These tools are only in the address. They are for tests and pictures. With `tick
 | `boxes` | Shows the boxes of the fight rules. Blue: head and body. Light blue: legs. Red: the fist or foot, from the hit on. Yellow: how close the fighters can come | `boxes` |
 | `grades` | Shows your last attack and your last parry: the grade, and how early or late it was | `grades` |
 | `measure` | Shows the sizes that the phone gives us | `measure` |
+
+## Logs
+
+While the game runs from `./dev-scripts/run.sh`, it saves one file for each fight in `logs/`. Git ignores that folder. The file is saved at each pause and at the end, so let the game pause or tap **Exit** before you close the page. The name is the start time, in UTC.
+
+Each file has the settings, every press with its grade and exact time, every result, the HP and the distance. Claude reads the files to tune the game, and can play a fight again from them. A build from `build.sh` saves no logs.
 
 ## Screenshots
 
@@ -78,7 +87,7 @@ npx playwright-core install webkit
 
 The text after the name is the page address, without the `?`. You can also open it in your own browser: `/?left=postal&tick=60`. The same address with a `tick` always shows the same picture.
 
-With `repeat` but no `result`, the first attack starts on beat 2, which is tick 72 at 100 BPM. If it reaches, it hits. A scene with a result starts on the first beat and does not follow the timing settings. At 100 BPM its punch lands at about tick 48, and its kick at about tick 52.
+For a picture of a fight without attacks of the opponent, add `pattern=nothing`. With `repeat` but no `result`, the first attack starts on beat 2, which is tick 72 at 100 BPM. If it reaches, it hits. A scene with a result starts on the first beat and does not follow the timing settings. At 100 BPM its punch lands at about tick 48, and its kick at about tick 52.
 
 | Option | What it does |
 |---|---|

@@ -23,7 +23,7 @@ const HURT: Readonly<Record<HurtState['where'], readonly [hit: MoveName, out: Mo
 /** Shows a fight. It only reads the state of the fight. */
 export class FightShow implements Show {
   blow: Point | null = null;
-  private readonly fight: Fight;
+  readonly fight: Fight;
   private readonly pair: readonly [Fighter, Fighter];
   private readonly movers: readonly [FightMover, FightMover];
 
@@ -68,12 +68,6 @@ export class FightShow implements Show {
     return { ...parry, milliseconds: toMilliseconds(parry.off, this.fight.rules.bpm) };
   }
 
-  /** The attack of a fighter that has not landed yet. Its times are in beats. */
-  attackOf(side: 0 | 1): { hitAt: number } | null {
-    const { attack } = this.fight.state.fighters[side];
-    return attack?.landed === null ? { hitAt: attack.dueAt / BEAT } : null;
-  }
-
   tick(left: Input, right: Input = STILL): void {
     const wasFrozen = this.fight.frozen;
     const before = this.fight.state.fighters.map(({ x }) => x);
@@ -87,7 +81,7 @@ export class FightShow implements Show {
       const steps = ((x - (before[i] ?? x)) / UNIT) * (side === 0 ? 1 : -1);
       const moved = (steps * 100) / legLength(this.pair[side].skeleton);
       if (attack) {
-        const name = ATTACK_MOVES[attack.kind][attack.step];
+        const name = ATTACK_MOVES[attack.kind][this.fight.stepOf(attack)];
         mover.show(name, this.fight.progressOf(side) / 1000, attack.start, moved);
         return;
       }

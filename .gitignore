@@ -39,3 +39,6 @@ Thumbs.db
 
 # The notes of the user
 WERNER notes.md
+
+# Logs of play tests (adr-t14)
+/logs/

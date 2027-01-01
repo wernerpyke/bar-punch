@@ -128,6 +128,21 @@ It uses the same input and the same rules as the player, except for its extra wi
 
 **Practice mode** (5.11): it stands in range and repeats a chosen pattern. Its defence between attacks is a setting: none, always block or always parry. HP moves, but does not go below 5% **[check]**, so nobody is knocked out.
 
+| Practice setting | Options | Start value |
+|---|---|---|
+| Attacks | none, punch, kick, both in turn, all six in turn | punch |
+| Every | 2, 3 or 4 beats | 4 |
+| Shown ahead (the extra windup) | 0, ½, 1, 1½ or 2 beats | 1 |
+| Defence | none, block, parry | none |
+
+Details that Claude filled in while building practice mode **[check]**:
+
+- **In range** means that every attack of the pattern reaches, except a retreat attack. If the player moves away, the computer follows. It does not attack until it is in range again, and waits for the next beat of the pattern.
+- **An attack that does not fit is skipped.** With a kick every 2 beats, shown 1 beat ahead, the computer is still busy, so it kicks every 4 beats.
+- **The player can walk back during the extra windup.** Back becomes the guard only when the attack itself starts.
+- **"Always parry"** follows the same rules as the player. It cannot parry every attack off the beat, and then it blocks.
+- **The defence comes first:** while an attack of the player comes, the computer does not start its own.
+
 **Fight mode** (5.12 to 5.14). All numbers are settings:
 
 | What | Start value |
@@ -159,5 +174,5 @@ It walks towards the player until its punch can reach, and then stays near that 
 4. Timed against the windup, a parry is perfect up to 350 ms after the windup starts, and good up to 500 ms. People need about 250 ms to react to something they see.
 5. In practice mode, HP does not go below 5%.
 6. The computer's mix of normal, advance and retreat attacks, its parry grades, and how often it steps back.
-7. The details of block and parry at the end of section 6.
+7. The details of block and parry at the end of section 6, and of practice mode in section 8.
 8. The pause button is smaller and higher than the others, the game pauses when the browser goes to the background, and "Continue" gives two beats before the fight goes on.

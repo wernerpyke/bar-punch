@@ -2,7 +2,10 @@ import '@fontsource/press-start-2p/latin-400.css';
 import { type Fighter, fighters } from './characters/fighters';
 import { Controls } from './controls';
 import { BEAT, TICKS_PER_SECOND } from './fight/beat';
+import { practiceInput } from './fight/computer';
 import { type Input, STILL } from './fight/input';
+import { FightLog } from './log/log';
+import { sendLog } from './log/send';
 import { FightShow } from './render/fight-show';
 import type { Show } from './render/show';
 import { Stage } from './render/stage';
@@ -11,8 +14,15 @@ import { Flow } from './screens/flow';
 import { HpBar } from './screens/hp-bar';
 import { selectScreen } from './screens/select';
 import { Stars } from './screens/stars';
-import { type FightSettings, fromAddress, rulesOf, type Tools, toAddress } from './settings';
-import { defended, repeated } from './spike/repeat';
+import {
+  type FightSettings,
+  fromAddress,
+  practiceOf,
+  rulesOf,
+  type Tools,
+  toAddress,
+} from './settings';
+import { repeated } from './spike/repeat';
 import { SpikeShow } from './spike/spike-show';
 
 const SPEEDS: Readonly<Record<Tools['speed'], number>> = {
@@ -35,6 +45,9 @@ async function start(): Promise<void> {
   const address = fromAddress(new URLSearchParams(location.search));
   const { tools } = address;
   let { settings } = address;
+  if (tools.attacker === 'right' && tools.result === 'no-reaction') {
+    throw new Error('attacker=right needs a result. For an opponent who attacks, use pattern');
+  }
   if (tools.measure === 'on') showMeasurements();
 
   const game = element('#game');
@@ -47,22 +60,39 @@ async function start(): Promise<void> {
     );
   };
   let show = newShow();
-  /** The input of both fighters. "repeat" and "defence" in the address act for one who does nothing. */
+  /** The player, or "repeat" in the address while the player does nothing. Then the computer. */
   const inputsOf = (input: Input): readonly [Input, Input] => {
-    if (flow.screen !== 'fight') return [input, STILL];
-    const { bpm, onBeat, time, parry } = rulesOf(settings);
+    if (flow.screen !== 'fight' || !(show instanceof FightShow)) return [input, STILL];
+    const { bpm, onBeat, time } = rulesOf(settings);
     const early = onBeat === 'hit' ? time[tools.repeat.endsWith('kick') ? 'kick' : 'punch'] : 0;
     const now = show.beat + early / BEAT;
-    const attack = repeated(tools.repeat, now, now + bpm / BEAT);
-    const isLeft = tools.attacker === 'left';
-    const blow = show instanceof FightShow ? show.attackOf(isLeft ? 0 : 1) : null;
-    const defence = defended(tools.defence, {
-      next: 2 - (now % 2),
-      hit: blow && blow.hitAt - show.beat,
-      late: onBeat === 'hit' && parry.against === 'beat',
-    });
-    const [left, right] = isLeft ? [attack, defence] : [defence, attack];
-    return [input.direction !== 0 || input.attack ? input : left, right];
+    const isIdle = input.direction === 0 && !input.attack;
+    return [
+      isIdle ? repeated(tools.repeat, now, now + bpm / BEAT) : input,
+      practiceInput(show.fight, 1, practiceOf(settings)),
+    ];
+  };
+  let log: FightLog | null = null;
+  /** Only the development server saves logs. */
+  const newLog = (): FightLog | null => {
+    if (!import.meta.env.DEV || tools.tick !== null || !(show instanceof FightShow)) return null;
+    const { fight } = show;
+    const id = `${new Date().toISOString().slice(0, 19).replace(/\D/g, '-')}-${fight.state.seed}`;
+    const head = {
+      id,
+      address: toAddress(settings, tools),
+      fighters: [settings.left, settings.right],
+      settings,
+      rules: fight.rules,
+      seed: fight.state.seed,
+      device: navigator.userAgent,
+    } as const;
+    return new FightLog(head, fight);
+  };
+  const endLog = (end: 'knockout' | 'exit') => {
+    log?.finish(end);
+    if (log) sendLog(log);
+    log = null;
   };
   /** A picture of an exact tick stays as it is. */
   let frozen = false;
@@ -71,12 +101,18 @@ async function start(): Promise<void> {
     game.dataset.screen = flow.screen;
   };
   const pause = () => {
+    const isPaused = flow.screen === 'paused';
     flow.pause();
     controls.clear();
     update();
+    if (isPaused || !log) return;
+    log.note('pause');
+    // The player can close the page now, so the log is saved here too.
+    sendLog(log);
   };
   const fight = () => {
     show = newShow();
+    log = newLog();
     controls.clear();
     flow.start();
     update();
@@ -91,10 +127,12 @@ async function start(): Promise<void> {
   element('#fight').addEventListener('click', fight);
   element('#continue').addEventListener('click', () => {
     flow.continue();
+    log?.note('continue');
     update();
   });
   element('#exit').addEventListener('click', () => {
     flow.exit();
+    endLog('exit');
     frozen = false;
     show = newShow();
     update();
@@ -126,10 +164,15 @@ async function start(): Promise<void> {
     if (!frozen) pending += (milliseconds / 1000) * TICKS_PER_SECOND * SPEEDS[tools.speed];
     for (; pending >= 1; pending--) {
       const { screen } = flow;
-      if (flow.tick(settings.tempo)) show.tick(...inputsOf(controls.read()));
-      else controls.forgetAttack();
+      if (flow.tick(settings.tempo)) {
+        const lag = controls.lag;
+        const inputs = inputsOf(controls.read());
+        show.tick(...inputs);
+        if (flow.screen === 'fight') log?.tick(inputs, lag);
+      } else controls.forgetAttack();
       if (show instanceof FightShow && show.over) {
         flow.finish();
+        endLog('knockout');
         controls.clear();
         show = newShow();
       }

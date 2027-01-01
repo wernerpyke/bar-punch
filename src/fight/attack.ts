@@ -17,6 +17,10 @@ export interface Rules {
   /** From the press to the hit, in parts of a beat. */
   readonly time: Readonly<Record<Attack, number>>;
   readonly parry: ParryRules;
+  /** How long each side shows an attack before it starts, in parts of a beat. */
+  readonly extraWindup: readonly [left: number, right: number];
+  /** Nobody goes below this HP. Above 0, nobody can be knocked out. */
+  readonly lowestHp: number;
 }
 
 export interface ParryRules {
@@ -76,11 +80,11 @@ export function timingOf(attack: Attack, press: number, rules: Rules): Timing {
 /** How well a press of back fits an attack. Below 0 is early. */
 export function parryTiming(
   press: number,
-  { start, dueAt }: { readonly start: number; readonly dueAt: number },
+  { start, beginAt, dueAt }: Readonly<Record<'start' | 'beginAt' | 'dueAt', number>>,
   { bpm, onBeat, perfect, good, parry }: Rules,
 ): { readonly grade: Grade; readonly off: number } {
   const windup = parry.against === 'windup';
-  const beat = Math.round((onBeat === 'hit' ? dueAt : start) / BEAT) * BEAT;
+  const beat = Math.round((onBeat === 'hit' ? dueAt : beginAt) / BEAT) * BEAT;
   const off = press - (windup ? start : beat);
   const windows = windup ? parry : { perfect, good };
   if (windup && off < 0) return { grade: 'miss', off };

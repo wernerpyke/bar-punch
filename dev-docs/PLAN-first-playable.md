@@ -6,8 +6,9 @@
 |---|---|
 | 1 to 3 | Done, and tested by the user on the iPhone. The timing, the delay and the fast tempo are fine. The start tempo is now 100 BPM |
 | 4 and 5 | Done, and tested by the user on the iPhone. See below for the changes |
-| 6 | Done, and tested in Chromium and WebKit on the computer. **Not tested on a phone yet** |
-| 7 | Next. It also brings the extra windup of the computer (4.32) |
+| 6 | Done: block and parry. Tested in Chromium and WebKit on the computer. **Not tested on a phone yet** |
+| 7 | Done: practice mode and logs. Tested in Chromium and WebKit on the computer. Includes the extra windup of the computer (4.32). **Not tested on a phone yet** |
+| 8 | Next, after the play test below |
 
 Until step 8, two attacks at the same time do not follow the rules for "when both attack": each one that reaches simply hits.
 
@@ -22,17 +23,68 @@ The user then tested both changes, and accepted them.
 
 **Decided by the user on 2027-01-01:** with the back against the wall, a fighter cannot step back, so some retreat attacks hit a Paycheck who stands still, but only from very close. This stays.
 
-## Phone test of step 6, if you like
+## Next: first play test, steps 6 and 7
 
-The first full play test is after step 7. To try block and parry now, open `/?attacker=right&repeat=advance-punch&grades` at the **Network** address. The opponent punches on every second beat. It does not show its attack a beat ahead yet, so follow the beat.
+**Where we are:** block, parry, the practice opponent and the logs are built. They are tested on the computer only. The user tests them on the iPhone, in a new session. Step 8 starts after the feedback.
 
-| # | Try this | Question |
+### How to test
+
+1. Run `./dev-scripts/run.sh` and open the **Network** address on the iPhone.
+2. Do the rounds in order. Each round changes one thing. Play each fight for about a minute.
+3. End each fight with pause and **Exit**. The log is then saved in `logs/` on the Mac.
+4. Give feedback after each part, or stop where something feels wrong. Part 1 is the most important. The later parts can wait.
+
+Short answers are enough, for example "1b: no, I see the punch too late".
+
+### Part 1: the basics, with the start values
+
+Change nothing on the select screen. The opponent punches every 4 beats, and shows each punch one beat ahead.
+
+| Round | Do this | Question |
 |---|---|---|
-| 1 | Hold back while it attacks | Is it clear that you block? From the third block in a row, you lose HP |
-| 2 | Stand still, and tap back on the beat of its attack | Is it clear that you parry, and that it is not a block? |
-| 3 | Punch on the beat after a parry | Does the free beat feel like a reward? |
-| 4 | Add `&on-beat=hit` | The picture freezes for up to 100 ms when a blow hits you and you stand still. Do you notice it, and does it disturb? |
-| 5 | Add `&parry=windup` | Is that better or worse than the beat? |
+| 1a | Only watch a few punches | Do you see early enough that a punch comes? |
+| 1b | Hold back before each punch | Is it clear that you block? From the third block in a row you lose HP |
+| 1c | Stand still, and tap back on the beat after the windup starts. That is the beat on which the attack starts, and the fist lands half a beat later | Can you find the right moment? Does a parry look different from a block? |
+| 1d | Parry, and then punch on the next beat | Does the free beat feel like a reward? |
+
+If 1c is hard, add `?grades` to the address. It shows how early or late each parry was.
+
+### Part 2: a little more variety
+
+| Round | Change from the start values | Question |
+|---|---|---|
+| 2a | Attacks: **Kick** | Is a kick easier or harder to parry than a punch? |
+| 2b | Attacks: **Both** | Can you tell a kick from a punch in time? |
+| 2c | Attacks: **None**, Defence: **Block**. You attack | Is it clear that the opponent blocks? |
+| 2d | Attacks: **None**, Defence: **Parry**. You attack | Is it clear that the opponent parries, and that you then lose a beat? |
+
+### Part 3: the three timing questions
+
+Go back to the start values before each round. Compare each one with round 1c.
+
+| Round | Change from the start values | Question |
+|---|---|---|
+| 3a | Shown ahead: **½**, then **1½** | Which is best: ½, 1 or 1½ beats? (4.32) |
+| 3b | Parry on: **Windup** | Better or worse than the beat? (4.30) |
+| 3c | On the beat: **Hit** | Better or worse than the press? When you stand still, the picture freezes for up to 100 ms as a blow lands. Does that disturb you? (4.29) |
+
+### Part 4: a challenge, if you like
+
+| Round | Change from the start values | Question |
+|---|---|---|
+| 4a | Attacks: **All**, Every: **2 beats** | Too much, or fun? |
+| 4b | The same, with a tempo of 130 | Does the timing still work at a faster tempo? |
+
+### Not a fault
+
+- There is no knockout in practice. HP stops at 5%. The computer that fights back comes in step 9.
+- When both attack at the same time, both hit. Step 8 changes this.
+- After a missed parry, a new parry is not possible for one beat.
+- The opponent cannot parry every attack off the beat. It blocks those.
+
+### For Claude, after the test
+
+Read the new files in `logs/` together with the feedback. Each log has the settings of its fight, so match it to its round. The rules marked **[check]** in sections 6 and 8 of the specification are Claude's choices: confirm them with the user, or change them.
 
 ## Goal
 

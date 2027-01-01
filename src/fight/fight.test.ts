@@ -67,6 +67,8 @@ const rules = (bpm: number, more: Partial<Rules> = {}): Rules => ({
   good: 100,
   time: { punch: BEAT / 2, kick: BEAT },
   parry: { against: 'beat', perfect: 350, good: 500 },
+  extraWindup: [0, 0],
+  lowestHp: 0,
   ...more,
 });
 
@@ -719,6 +721,103 @@ describe('block and parry', () => {
       expect(me(fight).hp).toBe(500);
     });
   });
+});
+
+describe('an extra windup', () => {
+  const extra: Partial<Rules> = { extraWindup: [0, BEAT] };
+  const attack = (input: Input, more: Partial<Rules> = {}, left: Input = STILL) => {
+    const fight = newFight(120, { ...extra, ...more });
+    run(fight, 89);
+    const state = fight.save();
+    state.fighters[1].x = state.fighters[0].x + 42 * UNIT;
+    fight.restore(state);
+    // Pressed on beat 3, so that the attack starts on beat 4.
+    fight.step([left, input]);
+    return fight;
+  };
+  const me = (fight: Fight) => fight.state.fighters[0];
+  const other = (fight: Fight) => fight.state.fighters[1];
+
+  it('makes the attack later, but not the grade or the cost', () => {
+    const fight = attack({ direction: 0, attack: 'punch' });
+    expect(other(fight)).toMatchObject({ press: { grade: 'perfect' }, freeAt: 5 * BEAT });
+    run(fight, 44);
+    expect(me(fight).hp).toBe(600);
+    run(fight, 1);
+    expect(me(fight).hp).toBe(500);
+  });
+
+  it('is only for its own side', () => {
+    const fight = attack(STILL, {}, { direction: 0, attack: 'punch' });
+    run(fight, 15);
+    expect(other(fight).hp).toBe(450);
+  });
+
+  it('does not show or move a step attack before it starts', () => {
+    const fight = attack({ direction: 1, attack: 'punch' });
+    const normal = attack({ direction: 0, attack: 'punch' });
+    const { right } = run(fight, 29);
+    run(normal, 29);
+    const shown = (each: Fight) => {
+      const { attack: now } = other(each);
+      return now && each.stepOf(now);
+    };
+    expect(right).toBe(run(normal, 0).right);
+    expect(shown(fight)).toBe('normal');
+    expect(fight.progressOf(1)).toBe(normal.progressOf(1));
+    run(fight, 1);
+    expect(shown(fight)).toBe('advance');
+    while (other(fight).attack) run(fight, 1);
+    // It makes its full step, but not through the opponent.
+    expect(run(fight, 0).gap).toBe(NEAREST);
+  });
+
+  it('can be stopped by a hit', () => {
+    const fight = attack({ direction: 0, attack: 'kick' }, {}, { direction: 0, attack: 'punch' });
+    run(fight, 15);
+    expect(other(fight)).toMatchObject({ attack: null, hp: 450 });
+  });
+
+  it('leaves the player free to walk back until the attack starts', () => {
+    const fight = attack({ direction: 0, attack: 'punch' });
+    const start = me(fight).x;
+    run(fight, 29, BACK);
+    const before = me(fight).x;
+    expect(before).toBeLessThan(start);
+    run(fight, 2, BACK);
+    const x = me(fight).x;
+    run(fight, 10, BACK);
+    expect(me(fight).x).toBe(x);
+  });
+
+  it('is parried on the beat, or from the moment it shows', () => {
+    const beat = attack({ direction: 0, attack: 'punch' });
+    run(beat, 29);
+    run(beat, 1, BACK);
+    run(beat, 15);
+    expect(me(beat)).toMatchObject({ hp: 800, parry: { grade: 'perfect' } });
+    const parry = { against: 'windup', perfect: 350, good: 500 } as const;
+    const windup = attack({ direction: 0, attack: 'punch' }, { parry });
+    run(windup, 20);
+    run(windup, 1, BACK);
+    run(windup, 24);
+    expect(me(windup)).toMatchObject({ hp: 800, parry: { grade: 'perfect' } });
+  });
+});
+
+it('never goes below the lowest HP', () => {
+  const fight = newFight(120, { lowestHp: 50 });
+  const state = fight.save();
+  state.fighters[0].hp = 100;
+  state.fighters[1].x = state.fighters[0].x + 42 * UNIT;
+  fight.restore(state);
+  run(fight, 59);
+  for (let i = 0; i < 3; i++) {
+    run(fight, 1, STILL, { direction: 0, attack: 'punch' });
+    run(fight, 29);
+  }
+  expect(fight.state.fighters[0].hp).toBe(50);
+  expect(fight.state.overAt).toBeNull();
 });
 
 it('gives the same fight for the same inputs, also after it is saved and restored (adr-t16)', () => {
