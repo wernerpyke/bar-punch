@@ -6,7 +6,8 @@
 |---|---|
 | 1 to 3 | Done, and tested by the user on the iPhone. The timing, the delay and the fast tempo are fine. The start tempo is now 100 BPM |
 | 4 and 5 | Done, and tested by the user on the iPhone. See below for the changes |
-| 6 | Next |
+| 6 | Done, and tested in Chromium and WebKit on the computer. **Not tested on a phone yet** |
+| 7 | Next. It also brings the extra windup of the computer (4.32) |
 
 Until step 8, two attacks at the same time do not follow the rules for "when both attack": each one that reaches simply hits.
 
@@ -20,6 +21,18 @@ Done by the user on the iPhone, on 2027-01-01. The tempo, hits, HP, knockout tim
 The user then tested both changes, and accepted them.
 
 **Decided by the user on 2027-01-01:** with the back against the wall, a fighter cannot step back, so some retreat attacks hit a Paycheck who stands still, but only from very close. This stays.
+
+## Phone test of step 6, if you like
+
+The first full play test is after step 7. To try block and parry now, open `/?attacker=right&repeat=advance-punch&grades` at the **Network** address. The opponent punches on every second beat. It does not show its attack a beat ahead yet, so follow the beat.
+
+| # | Try this | Question |
+|---|---|---|
+| 1 | Hold back while it attacks | Is it clear that you block? From the third block in a row, you lose HP |
+| 2 | Stand still, and tap back on the beat of its attack | Is it clear that you parry, and that it is not a block? |
+| 3 | Punch on the beat after a parry | Does the free beat feel like a reward? |
+| 4 | Add `&on-beat=hit` | The picture freezes for up to 100 ms when a blow hits you and you stand still. Do you notice it, and does it disturb? |
+| 5 | Add `&parry=windup` | Is that better or worse than the beat? |
 
 ## Goal
 

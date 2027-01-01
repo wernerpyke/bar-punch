@@ -11,7 +11,7 @@ This installs the packages if needed, starts the game and prints two addresses. 
 ## Screens
 
 - **Select screen:** choose both fighters and the settings, then tap **Fight**. The bar at the top shows the fighters at the chosen tempo.
-- **Fight:** the pause button is in the middle, a little higher than the others. A fight starts with two beats in which nobody can act: the screen shows "Ready", then "Fight!". The opponent only stands still for now. A hit takes HP, and some attacks give HP back. At zero, the fighter is knocked out, and the select screen returns after three seconds. The stars below the bar show the grade of the last attack: three for perfect, two for good, none for a miss.
+- **Fight:** the pause button is in the middle, a little higher than the others. A fight starts with two beats in which nobody can act: the screen shows "Ready", then "Fight!". The opponent only stands still for now, unless the address says otherwise (see `attacker` below). A hit takes HP, and some attacks give HP back. At zero, the fighter is knocked out, and the select screen returns after three seconds. Hold back to block. Press back on the beat of an attack, while you stand still, to parry it: that gives HP and a free beat. From the third block in a row, a block costs HP. The stars below the bar show the grade of the last attack: three for perfect, two for good, none for a miss.
 - **Pause:** **Continue** gives two beats of lantern pulse, and then the fight goes on. **Exit** goes back to the select screen. The game also pauses when the browser goes to the background.
 
 ## Keyboard
@@ -40,6 +40,9 @@ The address follows the select screen, so you can set up a fight and bookmark it
 | `good` | 80 to 150 ms, in steps of 10 | 100 |
 | `punch-time` | Beats from the press to the hit: `0.25`, `0.5` or `0.75` | `0.5` |
 | `kick-time` | The same for a kick: `0.75`, `1`, `1.25` or `1.5` | `1` |
+| `parry` | `beat`: press back on the beat of the attack, within `perfect` and `good`. `windup`: press back soon after the windup starts | `beat` |
+| `windup-perfect` | Only for `parry=windup`: 150 to 450 ms after the windup starts, in steps of 50 | 350 |
+| `windup-good` | The same: 450 to 800 ms, in steps of 50 | 500 |
 
 These tools are only in the address. They are for tests and pictures. With `tick` or `repeat`, the game goes straight to the fight:
 
@@ -48,13 +51,14 @@ These tools are only in the address. They are for tests and pictures. With `tick
 | `tick` | Goes to this tick and stops there. One beat at 100 BPM is 36 ticks | `tick=60` |
 | `repeat` | Plays one move again and again. Attacks start on every second beat | `repeat=advance-punch` |
 | `result` | What the attack in `repeat` does to the other fighter: `hit`, `blocked`, `parry-and-counter` or `knockout`. A scene starts again about every two seconds | `result=knockout` |
-| `attacker` | The side that attacks in such a scene | `attacker=right` |
+| `attacker` | The side that does what `repeat` says, in a fight or in such a scene. With `right` you can test your own defence | `attacker=right&repeat=punch` |
+| `defence` | What the other side does against `repeat` in a fight: `block` or `parry` | `defence=parry` |
 | `place` | Where such a scene takes place: `left-wall`, `middle` or `right-wall` | `place=right-wall` |
 | `speed` | Slow motion | `speed=1/4` |
 | `deformation` | Stretch, squash, dents and smears | `deformation=off` |
 | `lantern` | The pulse of the lantern | `lantern=off` |
 | `boxes` | Shows the boxes of the fight rules. Blue: head and body. Light blue: legs. Red: the fist or foot, from the hit on. Yellow: how close the fighters can come | `boxes` |
-| `grades` | Shows your last attack: its grade, and how early or late it was | `grades` |
+| `grades` | Shows your last attack and your last parry: the grade, and how early or late it was | `grades` |
 | `measure` | Shows the sizes that the phone gives us | `measure` |
 
 ## Screenshots

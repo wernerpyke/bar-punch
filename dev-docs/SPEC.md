@@ -96,6 +96,15 @@ If the hit is on the beat, a good parry can come up to 100 ms after the hit. The
 - The free beat is the first beat after the hit would have landed. After a kick with "the press" on the beat, that is the beat after the one on which it lands (4.34).
 - To block or parry an attack that does not reach does nothing (4.34).
 
+Details that Claude filled in while building this **[check]**:
+
+- **Guard:** while an attack comes and back is held, the fighter stands still with the guard up, also if the attack will not reach. After a good press, the open hand is up until the blow, and back can be released.
+- **After a block** both fighters can act on the next beat. The blocker can attack at once, but walks only when the block has ended (0.4 s).
+- **After a good parry press** the fighter cannot walk or attack until the blow. Only an attack within 50 ms still turns it into a retreat attack.
+- **No new parry for one beat** counts from the missed press. Like an attack, the next one can come up to the good window early.
+- **An attack off the beat** is parried on the beat nearest to its start, or to its hit if the hit is on the beat. A blocked attack off the beat costs the same as any other block.
+- **The wait for a late parry** ends at once if the defender presses something else.
+
 ## 7. HP
 
 | Change to my own HP | Paycheck | Postal |
@@ -150,4 +159,5 @@ It walks towards the player until its punch can reach, and then stays near that 
 4. Timed against the windup, a parry is perfect up to 350 ms after the windup starts, and good up to 500 ms. People need about 250 ms to react to something they see.
 5. In practice mode, HP does not go below 5%.
 6. The computer's mix of normal, advance and retreat attacks, its parry grades, and how often it steps back.
-7. The pause button is smaller and higher than the others, the game pauses when the browser goes to the background, and "Continue" gives two beats before the fight goes on.
+7. The details of block and parry at the end of section 6.
+8. The pause button is smaller and higher than the others, the game pauses when the browser goes to the background, and "Continue" gives two beats before the fight goes on.

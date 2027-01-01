@@ -64,6 +64,12 @@ export const FIGHT_SETTINGS = {
     ['1.25', '1¼'],
     ['1.5', '1½'],
   ]),
+  parry: choice('Parry on', 'beat', [
+    ['beat', 'Beat'],
+    ['windup', 'Windup'],
+  ]),
+  'windup-perfect': range<number>('Windup perfect', 350, [150, 450, 50], 'ms'),
+  'windup-good': range<number>('Windup good', 500, [450, 800, 50], 'ms'),
 };
 export type FightSettings = Values<typeof FIGHT_SETTINGS>;
 
@@ -72,6 +78,7 @@ export const GROUPS: readonly (readonly [string, readonly (keyof FightSettings)[
   ['Fighters', ['left', 'right']],
   ['Tempo', ['tempo']],
   ['Timing', ['on-beat', 'perfect', 'good', 'punch-time', 'kick-time']],
+  ['Parry', ['parry', 'windup-perfect', 'windup-good']],
 ];
 
 /** The settings as the fight needs them. */
@@ -83,6 +90,11 @@ export const rulesOf = (settings: FightSettings): Rules => ({
   time: {
     punch: Number(settings['punch-time']) * BEAT,
     kick: Number(settings['kick-time']) * BEAT,
+  },
+  parry: {
+    against: settings.parry,
+    perfect: settings['windup-perfect'],
+    good: settings['windup-good'],
   },
 });
 
@@ -118,6 +130,11 @@ export const TOOLS = {
   attacker: choice('Attacker', 'left', [
     ['left', 'Left'],
     ['right', 'Right'],
+  ]),
+  defence: choice('Defence', 'nothing', [
+    ['nothing', 'Nothing'],
+    ['block', 'Block'],
+    ['parry', 'Parry'],
   ]),
   place: choice('Place', 'middle', [
     ['middle', 'Middle'],

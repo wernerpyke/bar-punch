@@ -51,5 +51,6 @@ it('gives the fight whole parts of a beat', () => {
     perfect: 50,
     good: 120,
     time: { punch: 2700, kick: 4500 },
+    parry: { against: 'beat', perfect: 350, good: 500 },
   });
 });

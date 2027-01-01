@@ -4,7 +4,8 @@ import type { Attack, Input } from '../fight/input';
 import { type Move, mixPose, type Pose, sampleMove, shifted } from './pose';
 
 /** What happens to a fighter in a fight. */
-export type Reaction = 'block' | 'parry' | 'hitHead' | 'hitBody' | 'knockoutHead' | 'knockoutBody';
+export type Reaction =
+  'guard' | 'block' | 'parry' | 'hitHead' | 'hitBody' | 'knockoutHead' | 'knockoutBody';
 export type MoveName =
   | 'idle'
   | 'walkForward'

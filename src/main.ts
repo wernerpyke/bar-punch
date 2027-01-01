@@ -12,7 +12,7 @@ import { HpBar } from './screens/hp-bar';
 import { selectScreen } from './screens/select';
 import { Stars } from './screens/stars';
 import { type FightSettings, fromAddress, rulesOf, type Tools, toAddress } from './settings';
-import { repeated } from './spike/repeat';
+import { defended, repeated } from './spike/repeat';
 import { SpikeShow } from './spike/spike-show';
 
 const SPEEDS: Readonly<Record<Tools['speed'], number>> = {
@@ -47,13 +47,22 @@ async function start(): Promise<void> {
     );
   };
   let show = newShow();
-  /** The input of the player, or of "repeat" in the address while the player does nothing. */
-  const inputOf = (input: Input): Input => {
-    if (flow.screen !== 'fight' || input.direction !== 0 || input.attack) return input;
-    const { bpm, onBeat, time } = rulesOf(settings);
+  /** The input of both fighters. "repeat" and "defence" in the address act for one who does nothing. */
+  const inputsOf = (input: Input): readonly [Input, Input] => {
+    if (flow.screen !== 'fight') return [input, STILL];
+    const { bpm, onBeat, time, parry } = rulesOf(settings);
     const early = onBeat === 'hit' ? time[tools.repeat.endsWith('kick') ? 'kick' : 'punch'] : 0;
     const now = show.beat + early / BEAT;
-    return repeated(tools.repeat, now, now + bpm / BEAT);
+    const attack = repeated(tools.repeat, now, now + bpm / BEAT);
+    const isLeft = tools.attacker === 'left';
+    const blow = show instanceof FightShow ? show.attackOf(isLeft ? 0 : 1) : null;
+    const defence = defended(tools.defence, {
+      next: 2 - (now % 2),
+      hit: blow && blow.hitAt - show.beat,
+      late: onBeat === 'hit' && parry.against === 'beat',
+    });
+    const [left, right] = isLeft ? [attack, defence] : [defence, attack];
+    return [input.direction !== 0 || input.attack ? input : left, right];
   };
   /** A picture of an exact tick stays as it is. */
   let frozen = false;
@@ -96,7 +105,7 @@ async function start(): Promise<void> {
 
   if (tools.tick !== null || tools.repeat !== 'nothing') {
     fight();
-    for (let i = 0; i < (tools.tick ?? 0); i++) show.tick(inputOf(STILL));
+    for (let i = 0; i < (tools.tick ?? 0); i++) show.tick(...inputsOf(STILL));
     frozen = tools.tick !== null;
   }
   update();
@@ -117,7 +126,7 @@ async function start(): Promise<void> {
     if (!frozen) pending += (milliseconds / 1000) * TICKS_PER_SECOND * SPEEDS[tools.speed];
     for (; pending >= 1; pending--) {
       const { screen } = flow;
-      if (flow.tick(settings.tempo)) show.tick(inputOf(controls.read()));
+      if (flow.tick(settings.tempo)) show.tick(...inputsOf(controls.read()));
       else controls.forgetAttack();
       if (show instanceof FightShow && show.over) {
         flow.finish();
@@ -143,16 +152,18 @@ async function start(): Promise<void> {
   element('#stage').dataset.ready = 'true';
 }
 
-/** Add ?grades to the address to show the last attack: its grade, and how early or late it was. */
+/** Add ?grades to the address to show your last attack and parry: the grade, and how early or late. */
 function showGrade(show: Show): void {
-  const press = show instanceof FightShow ? show.pressOf(0) : null;
-  let text = '';
-  if (press) {
-    const { attack, grade, milliseconds, count } = press;
+  if (!(show instanceof FightShow)) return;
+  const [press, parry] = [show.pressOf(0), show.parryOf(0)];
+  const line = (name: string, { grade, milliseconds, count }: NonNullable<typeof parry>) => {
     const off = `${Math.abs(Math.round(milliseconds))} ms ${milliseconds < 0 ? 'early' : 'late'}`;
-    text = `${count}. ${attack}: ${grade}, ${milliseconds === 0 ? 'exact' : off}`;
-  }
-  element('#grade').textContent = text;
+    return `${count}. ${name}: ${grade}, ${milliseconds === 0 ? 'exact' : off}`;
+  };
+  element('#grade').textContent = [
+    ...(press ? [line(press.attack, press)] : []),
+    ...(parry ? [line('parry', parry)] : []),
+  ].join('\n');
 }
 
 /** Add ?measure to the address to show how much room the phone gives us. */

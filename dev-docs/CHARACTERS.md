@@ -34,7 +34,7 @@ Date: 2026-12-28. The decision behind this method is `adr-t9`. Two characters fo
 8. **Swing.** Give each move a `swing` for the ornament. Keep it small in the idle (about 7 degrees each way), so that it does not compete with the bob.
 9. **Reactions.** Call `reactions()` with the guard. Give an own block if it shows who the character is: Postal holds up his bag as a shield, with `carry`.
 10. **Contact.** Give each attack its hit tick and its limb. Set the skeleton's `hand` (wrist to knuckles).
-11. **HP sheet.** Set what a hit takes and what an attack gives back, in `hp.ts`.
+11. **HP sheet.** Set what a hit and a block take, and what an attack and a parry give back, in `hp.ts`.
 12. **Boxes.** They follow from the poses. Add `boxes` to the address and check them.
 
 `input/Example_Character_Assembled` shows how a body moves. Copy the intent of a pose, not its joint positions.

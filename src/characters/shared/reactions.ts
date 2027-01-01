@@ -248,6 +248,8 @@ export function reactions(
   return {
     hitHead: { ...hit(hitHead, 34, dentedFace), effects: headEffects },
     hitBody: { ...hit(hitBody, 36, foldedBody), effects: bodyEffects },
+    // While he waits for the blow.
+    guard: { keys: [{ tick: 0, pose: block, ease: 'hold' }], length: 1, loop: true },
     block: {
       keys: [
         { tick: 0, pose: blockJolt, ease: 'linear' },

@@ -44,6 +44,7 @@ const common = {
   attacks,
   neck: 365,
   hits: { head: hit(-50), body: hit(-50) },
+  guards: { block: 25, parry: 10 },
   idle: [target()],
   walkForward: [target()],
   walkBack: [target()],
@@ -52,12 +53,12 @@ const reward = { normal: 0, advance: 50, retreat: 100 };
 const slow: FighterData = {
   ...common,
   walk: { forward: 130, back: 100 },
-  hp: { hitBy: { punch: 100, kick: 150 }, reward },
+  hp: { hitBy: { punch: 100, kick: 150 }, reward, parry: 200, block: 50 },
 };
 const fast: FighterData = {
   ...common,
   walk: { forward: 173, back: 146 },
-  hp: { hitBy: { punch: 150, kick: 200 }, reward },
+  hp: { hitBy: { punch: 150, kick: 200 }, reward, parry: 200, block: 50 },
 };
 const rules = (bpm: number, more: Partial<Rules> = {}): Rules => ({
   bpm,
@@ -65,6 +66,7 @@ const rules = (bpm: number, more: Partial<Rules> = {}): Rules => ({
   perfect: 50,
   good: 100,
   time: { punch: BEAT / 2, kick: BEAT },
+  parry: { against: 'beat', perfect: 350, good: 500 },
   ...more,
 });
 
@@ -358,6 +360,9 @@ describe('hits', () => {
     run(fight, 15);
     run(fight, 1, NORMAL);
     run(fight, 15);
+    // The blow waits 6 ticks for a late parry.
+    expect(fight.frozen).toBe(true);
+    run(fight, 6);
     // Hit on beat 5. A punch for beat 6 starts at beat 5.5.
     expect(fight.state.fighters[1].freeAt).toBe(5.5 * BEAT);
   });
@@ -416,6 +421,303 @@ describe('hits', () => {
     run(fight, 1, NORMAL);
     expect(fight.over).toBe(true);
     expect(fight.state.fighters[0].press?.count).toBe(1);
+  });
+});
+
+describe('block and parry', () => {
+  const PUNCH: Input = { direction: 0, attack: 'punch' };
+  const KICK: Input = { direction: 0, attack: 'kick' };
+  /**
+   * The right fighter attacks the left one, who holds back in some ticks. Tick 0 is beat 4, and a beat
+   * has 30 ticks. Returns the fight after the last tick.
+   */
+  const play = (
+    attacks: Readonly<Record<number, Input>>,
+    back: readonly (readonly [from: number, to: number])[],
+    last: number,
+    more: Partial<Rules> = {},
+    change: (state: FightState) => void = () => {},
+  ) => {
+    const fight = newFight(120, more);
+    run(fight, 100);
+    const state = fight.save();
+    state.fighters[0].x = 100 * UNIT;
+    state.fighters[1].x = 142 * UNIT;
+    change(state);
+    fight.restore(state);
+    for (let tick = -19; tick <= last; tick++) {
+      const held = back.some(([from, to]) => tick >= from && tick <= to);
+      fight.step([held ? BACK : STILL, attacks[tick] ?? STILL]);
+    }
+    return fight;
+  };
+  const me = (fight: Fight) => fight.state.fighters[0];
+  const other = (fight: Fight) => fight.state.fighters[1];
+
+  it('blocks when back is held at the moment of the hit, also if it is pressed just before', () => {
+    for (const from of [-8, 8, 15]) {
+      const fight = play({ 0: PUNCH }, [[from, 15]], 15);
+      expect(me(fight), `from ${from}`).toMatchObject({
+        hp: 600,
+        blocks: 1,
+        guard: { kind: 'block' },
+        hurt: null,
+      });
+    }
+    expect(me(play({ 0: PUNCH }, [[-8, 14]], 15))).toMatchObject({ hp: 500, blocks: 0 });
+  });
+
+  it('stands still to block, and walks on when the block has ended', () => {
+    const x = (last: number) => me(play({ 0: PUNCH }, [[-8, 99]], last)).x;
+    expect(x(0)).toBeLessThan(x(-1));
+    expect(x(1)).toBe(x(0));
+    expect(x(39)).toBe(x(0));
+    expect(x(40)).toBeLessThan(x(0));
+  });
+
+  it('gives no time to the attacker: both can act on the next beat', () => {
+    const fight = play({ 0: PUNCH }, [[8, 20]], 29);
+    fight.step([PUNCH, PUNCH]);
+    for (const { press } of fight.state.fighters) expect(press?.grade).toBe('perfect');
+  });
+
+  it('costs HP from the third block in a row, and can knock out', () => {
+    const attacks = { 0: PUNCH, 30: PUNCH, 60: PUNCH, 90: PUNCH };
+    const hp = [15, 45, 75, 105].map((last) => me(play(attacks, [[-8, 200]], last)).hp);
+    expect(hp).toEqual([600, 600, 550, 500]);
+    const weak = play(attacks, [[-8, 200]], 75, {}, (state) => {
+      state.fighters[0].hp = 50;
+    });
+    expect(me(weak)).toMatchObject({ hp: 0, hurt: { out: true } });
+    expect(weak.state.overAt).not.toBeNull();
+  });
+
+  it('ends a row of blocks with a hit, a parry or an attack, but not when back is released', () => {
+    const row = (state: FightState) => {
+      state.fighters[0].blocks = 2;
+    };
+    expect(me(play({ 0: PUNCH }, [[8, 15]], 15, {}, row)).blocks).toBe(3);
+    expect(me(play({ 0: PUNCH }, [], 15, {}, row)).blocks).toBe(0);
+    expect(me(play({ 0: PUNCH }, [[0, 1]], 15, {}, row)).blocks).toBe(0);
+    const fight = play({}, [], -1, {}, row);
+    fight.step([PUNCH, STILL]);
+    expect(me(fight).blocks).toBe(0);
+  });
+
+  it.each([
+    [-7, 500, 'miss'],
+    [-6, 700, 'good'],
+    [-3, 800, 'perfect'],
+    [0, 800, 'perfect'],
+    [3, 800, 'perfect'],
+    [6, 700, 'good'],
+    [7, 500, 'miss'],
+  ])('parries on the beat of the attack: a tap %s ticks late', (at, hp, grade) => {
+    const fight = play({ 0: PUNCH }, [[at, at]], 15);
+    expect(me(fight)).toMatchObject({ hp, parry: { grade, count: 1 } });
+    expect(me(fight).guard?.kind ?? null).toBe(grade === 'miss' ? null : 'parry');
+  });
+
+  it('grades against the beat, and not against an attack that is a little late', () => {
+    expect(me(play({ 5: PUNCH }, [[-5, -5]], 15)).parry).toMatchObject({ grade: 'good' });
+  });
+
+  it('blocks after a missed parry if back is still held', () => {
+    expect(me(play({ 0: PUNCH }, [[8, 15]], 15))).toMatchObject({ hp: 600, blocks: 1 });
+  });
+
+  it('gives no new parry for a beat after a missed one', () => {
+    const second = (at: number) =>
+      me(
+        play(
+          { 0: PUNCH },
+          [
+            [at, at],
+            [0, 0],
+          ],
+          15,
+        ),
+      ).hp;
+    expect(second(-15)).toBe(500);
+    expect(second(-19)).toBe(500);
+    // Back again on the beat after the missed one.
+    const fight = play(
+      { 60: PUNCH },
+      [
+        [30, 30],
+        [60, 60],
+      ],
+      75,
+    );
+    expect(me(fight).parry?.grade).toBe('perfect');
+  });
+
+  it('only parries from neutral', () => {
+    const fight = play({}, [], -5);
+    for (let tick = -4; tick <= 15; tick++) {
+      fight.step([tick < 0 ? FORWARD : BACK, tick === 0 ? PUNCH : STILL]);
+    }
+    expect(me(fight)).toMatchObject({ parry: null, blocks: 1 });
+  });
+
+  it('parries the same attack every time, without a wait after a parry', () => {
+    const taps = [0, 60, 120].map((tick) => [tick, tick] as const);
+    const fight = play({ 0: PUNCH, 60: PUNCH, 120: PUNCH }, taps, 135);
+    expect(me(fight)).toMatchObject({ hp: 1000, parry: { count: 3 } });
+  });
+
+  it('gives a free beat: a counterpunch always hits, and a counterkick can be blocked', () => {
+    for (const [counter, blocked] of [
+      [PUNCH, false],
+      [KICK, true],
+    ] as const) {
+      const fight = play({ 0: PUNCH }, [[0, 1]], 29);
+      // The attacker tries to act, and holds back.
+      fight.step([counter, PUNCH]);
+      expect(other(fight).press?.count).toBe(1);
+      for (let tick = 31; tick <= 60; tick++) fight.step([STILL, BACK]);
+      expect(other(fight).hp, counter.attack ?? '').toBe(blocked ? 600 : 450);
+    }
+  });
+
+  it('gives the beat after the one on which a kick lands', () => {
+    const fight = play({ 0: KICK }, [[0, 1]], 30);
+    expect(me(fight).guard?.kind).toBe('parry');
+    expect(other(fight).freeAt).toBe(7 * BEAT);
+  });
+
+  it('does nothing against an attack that does not reach', () => {
+    const far = (state: FightState) => {
+      state.fighters[1].x = 170 * UNIT;
+    };
+    for (const back of [
+      [0, 0],
+      [8, 15],
+    ] as const) {
+      const fight = play({ 0: PUNCH }, [back], 15, {}, far);
+      expect(me(fight)).toMatchObject({ hp: 600, blocks: 0, guard: null, parry: null });
+      expect(other(fight).freeAt).toBe(5 * BEAT);
+    }
+  });
+
+  it('can parry again at once after a good press against an attack that does not reach', () => {
+    // Late for the first attack and early for the second one: less than a beat apart.
+    const fight = play({ 0: PUNCH }, [[6, 6]], 20, {}, (state) => {
+      state.fighters[1].x = 170 * UNIT;
+    });
+    const state = fight.save();
+    state.fighters[1].x = state.fighters[0].x + 42 * UNIT;
+    fight.restore(state);
+    for (let tick = 21; tick <= 45; tick++) {
+      fight.step([tick === 24 ? BACK : STILL, tick === 30 ? PUNCH : STILL]);
+    }
+    expect(me(fight)).toMatchObject({ hp: 700, parry: { grade: 'good' } });
+  });
+
+  it('takes back and then an attack within 50 ms as a retreat attack', () => {
+    for (const [late, attacks] of [
+      [3, true],
+      [4, false],
+    ] as const) {
+      const fight = play({ 0: PUNCH }, [[0, late - 1]], late - 1);
+      fight.step([{ direction: -1, attack: 'punch' }, STILL]);
+      expect(me(fight).attack?.step ?? null, `${late} ticks`).toBe(attacks ? 'retreat' : null);
+    }
+  });
+
+  it('cannot block while an own attack is not over', () => {
+    const fight = play({}, [], -1);
+    fight.step([KICK, STILL]);
+    fight.step([BACK, PUNCH]);
+    for (let tick = 2; tick <= 16; tick++) fight.step([BACK, STILL]);
+    expect(me(fight)).toMatchObject({ hp: 500, blocks: 0 });
+  });
+
+  it.each([
+    [-1, 500, 'miss'],
+    [1, 800, 'perfect'],
+    [21, 800, 'perfect'],
+    [22, 700, 'good'],
+    [30, 700, 'good'],
+  ])('can time a parry against the windup: %s ticks after it starts', (at, hp, grade) => {
+    const parry = { against: 'windup', perfect: 350, good: 500 } as const;
+    const fight = play({ 0: KICK }, [[at, at]], 30, { parry });
+    expect(me(fight)).toMatchObject({ hp: grade === 'miss' ? 450 : hp, parry: { grade } });
+  });
+
+  it('gives the full reward against a long windup at a fast tempo', () => {
+    // 450 ms is more than a beat at 180 BPM.
+    const parry = { against: 'windup', perfect: 450, good: 500 } as const;
+    const fight = newFight(180, { parry, time: { punch: BEAT / 2, kick: 1.5 * BEAT } });
+    run(fight, 79);
+    const state = fight.save();
+    state.fighters[1].x = state.fighters[0].x + 42 * UNIT;
+    fight.restore(state);
+    run(fight, 1, STILL, KICK);
+    run(fight, 24);
+    run(fight, 1, BACK);
+    run(fight, 5);
+    expect(me(fight)).toMatchObject({ hp: 800, parry: { grade: 'perfect' } });
+  });
+
+  describe('with the hit on the beat', () => {
+    const more = { onBeat: 'hit' } as const;
+    /** Pressed at tick 15, so that it hits at tick 30. */
+    const late = (back: readonly (readonly [number, number])[], last: number) =>
+      play({ 15: PUNCH }, back, last, more);
+
+    it('grades against the beat of the hit', () => {
+      for (const [at, hp] of [
+        [24, 700],
+        [27, 800],
+        [30, 800],
+      ] as const) {
+        expect(me(late([[at, at]], 30)).hp, `tick ${at}`).toBe(hp);
+      }
+      expect(me(late([[23, 23]], 30)).hp).toBe(500);
+      // A kick starts a full beat before its hit.
+      expect(me(play({ 0: KICK }, [[30, 30]], 30, more)).hp).toBe(800);
+      expect(me(play({ 0: KICK }, [[0, 0]], 37, more)).hp).toBe(450);
+    });
+
+    it('waits for a late parry while the beat goes on', () => {
+      const wait = late([], 32);
+      expect(wait.frozen).toBe(true);
+      expect(wait.state.time).toBe((4 + 32 / 30) * BEAT);
+      expect(wait.progressOf(1)).toBe(12_000);
+      expect(me(wait).hp).toBe(600);
+      expect(me(late([[33, 33]], 33)).hp).toBe(800);
+      expect(me(late([[36, 36]], 36)).hp).toBe(700);
+      const hit = late([[37, 37]], 37);
+      expect(hit.frozen).toBe(false);
+      expect(me(hit).hp).toBe(500);
+    });
+
+    it('does not wait for somebody who cannot parry', () => {
+      expect(me(late([[20, 30]], 30))).toMatchObject({ hp: 600, blocks: 1 });
+      expect(me(late([[20, 20]], 30)).hp).toBe(500);
+    });
+
+    it('gives a free beat after a late parry too', () => {
+      const fight = late([[36, 36]], 44);
+      fight.step([PUNCH, STILL]);
+      for (let tick = 46; tick <= 60; tick++) fight.step([STILL, BACK]);
+      expect(other(fight).hp).toBe(450);
+    });
+
+    it('goes on without a jump when the recovery is short', () => {
+      const fight = newFight(180, { ...more, good: 150, time: { punch: 0.75 * BEAT, kick: BEAT } });
+      run(fight, 84);
+      const state = fight.save();
+      state.fighters[1].x = state.fighters[0].x + 43 * UNIT;
+      fight.restore(state);
+      run(fight, 1, STILL, PUNCH);
+      for (let i = 0; i < 40; i++) {
+        run(fight, 1);
+        expect(Number.isFinite(fight.progressOf(1))).toBe(true);
+      }
+      expect(me(fight).hp).toBe(500);
+    });
   });
 });
 

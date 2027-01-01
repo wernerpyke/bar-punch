@@ -7,6 +7,7 @@ const rules = (more: Partial<Rules> = {}): Rules => ({
   onBeat: 'press',
   perfect: 50,
   good: 100,
+  parry: { against: 'beat', perfect: 350, good: 500 },
   time: { punch: BEAT / 2, kick: BEAT },
   ...more,
 });

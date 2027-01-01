@@ -138,6 +138,7 @@ body {
   top: 6px;
   left: 8px;
   text-align: left;
+  white-space: pre;
   font-size: 14px;
 }
 

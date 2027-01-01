@@ -29,5 +29,6 @@ export interface Show {
   readonly beat: number;
   /** Where the last attack landed, relative to the fighter who was hit. */
   readonly blow: Point | null;
-  tick(input: Input): void;
+  /** The inputs of the left and the right fighter. */
+  tick(left: Input, right?: Input): void;
 }

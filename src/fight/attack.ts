@@ -16,6 +16,15 @@ export interface Rules {
   readonly good: number;
   /** From the press to the hit, in parts of a beat. */
   readonly time: Readonly<Record<Attack, number>>;
+  readonly parry: ParryRules;
+}
+
+export interface ParryRules {
+  /** The press belongs on the beat of the attack, or soon after the windup starts. */
+  readonly against: 'beat' | 'windup';
+  /** In milliseconds after the windup starts. The beat uses the windows of the attacks. */
+  readonly perfect: number;
+  readonly good: number;
 }
 
 /** How long an attack keeps the fighter busy, in beats. */
@@ -62,6 +71,21 @@ export function timingOf(attack: Attack, press: number, rules: Rules): Timing {
     hitAt: press + time[attack],
     freeAt: nextMoment(press, before) + cost,
   };
+}
+
+/** How well a press of back fits an attack. Below 0 is early. */
+export function parryTiming(
+  press: number,
+  { start, dueAt }: { readonly start: number; readonly dueAt: number },
+  { bpm, onBeat, perfect, good, parry }: Rules,
+): { readonly grade: Grade; readonly off: number } {
+  const windup = parry.against === 'windup';
+  const beat = Math.round((onBeat === 'hit' ? dueAt : start) / BEAT) * BEAT;
+  const off = press - (windup ? start : beat);
+  const windows = windup ? parry : { perfect, good };
+  if (windup && off < 0) return { grade: 'miss', off };
+  const fits = (milliseconds: number) => within(Math.abs(off), milliseconds, bpm);
+  return { grade: fits(windows.perfect) ? 'perfect' : fits(windows.good) ? 'good' : 'miss', off };
 }
 
 /** The shape of an attack, from the poses. Ticks are on the scale of the poses. */

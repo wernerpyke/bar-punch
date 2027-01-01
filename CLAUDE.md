@@ -16,7 +16,7 @@ Status (2026-12-30): the initial research and the **visual spike** are done. The
 
 The brief is complete for the first playable version, **v0.1**. The purpose of v0.1 is to play test the feel of the rhythm and timing, so the timing must be easy to change, and the game writes logs for Claude to analyse (2.5 to 2.7).
 
-**Next:** step 6 of `dev-docs/PLAN-first-playable.md`, block and parry. The user accepted the specification and the plan on 2026-12-31. The fight rules are in `src/fight/`. They have the beat, a start of two beats with "Ready" and "Fight!", walking, attacks with grades, hits, HP and the knockout. The opponent only stands still. `docs/README.md` has the commands. Update this section as the project moves on.
+**Next:** step 7 of `dev-docs/PLAN-first-playable.md`, practice mode and logs. The user accepted the specification and the plan on 2026-12-31. The fight rules are in `src/fight/`. They have the beat, a start of two beats with "Ready" and "Fight!", walking, attacks with grades, hits, HP, the knockout, block and parry. The opponent only stands still, unless the address says `attacker=right` and `repeat`. `docs/README.md` has the commands. Update this section as the project moves on.
 
 Read in this order:
 1. `dev-docs/SPEC.md`: the rules of v0.1. Where it differs from the research or this file, the specification wins.

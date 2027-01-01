@@ -49,8 +49,10 @@ function make(fighter: Fighter): FighterData {
     const { length, travel = 0 } = moves[name];
     return { length, travel: tenths(travel), body: body(name) };
   };
+  const { block, parry } = moves;
   return {
     hp,
+    guards: { block: block.length, parry: parry.length - (parry.contact?.tick ?? 0) },
     neck: Math.round(front.neck * 10),
     walk: { forward: speed('walkForward'), back: speed('walkBack') },
     attacks: { punch: attacks(ATTACK_MOVES.punch), kick: attacks(ATTACK_MOVES.kick) },

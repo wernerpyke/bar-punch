@@ -61,9 +61,25 @@ export class FightShow implements Show {
     return { ...press, milliseconds: toMilliseconds(press.off, this.fight.rules.bpm) };
   }
 
-  tick(input: Input): void {
+  /** The last try of a fighter to parry a blow. */
+  parryOf(side: 0 | 1): { grade: Grade; milliseconds: number; count: number } | null {
+    const { parry } = this.fight.state.fighters[side];
+    if (!parry) return null;
+    return { ...parry, milliseconds: toMilliseconds(parry.off, this.fight.rules.bpm) };
+  }
+
+  /** The attack of a fighter that has not landed yet. Its times are in beats. */
+  attackOf(side: 0 | 1): { hitAt: number } | null {
+    const { attack } = this.fight.state.fighters[side];
+    return attack?.landed === null ? { hitAt: attack.dueAt / BEAT } : null;
+  }
+
+  tick(left: Input, right: Input = STILL): void {
+    const wasFrozen = this.fight.frozen;
     const before = this.fight.state.fighters.map(({ x }) => x);
-    this.fight.step([input, STILL]);
+    this.fight.step([left, right]);
+    // The picture stands still while a blow waits for a late parry. Its first tick shows the blow.
+    if (wasFrozen && this.fight.frozen) return;
     const { tick } = this.fight.state;
     this.movers.forEach((mover, i) => {
       const side = i as 0 | 1;
@@ -80,10 +96,30 @@ export class FightShow implements Show {
         mover.show(HURT[hurt.where][hurt.out ? 1 : 0], tick - hurt.tick, hurt.tick, moved);
         return;
       }
+      if (this.showGuard(side, moved)) return;
       const name = walking === 0 ? 'idle' : walking === 1 ? 'walkForward' : 'walkBack';
       const { length } = mover.moves[name];
       mover.show(name, (this.beat * TICKS_PER_BEAT) % length, Number.NEGATIVE_INFINITY, moved);
     });
+  }
+
+  private showGuard(side: 0 | 1, moved: number): boolean {
+    const guard = this.fight.guardOf(side);
+    if (!guard) return false;
+    const mover = this.movers[side];
+    const loop = Number.NEGATIVE_INFINITY;
+    const contact = mover.moves.parry.contact?.tick ?? 0;
+    if (guard.kind !== 'ready') {
+      const isBlock = guard.kind === 'block';
+      const started = isBlock ? this.fight.state.tick - guard.age : loop;
+      mover.show(guard.kind, guard.age + (isBlock ? 0 : contact), started, moved);
+    } else if (guard.parries) {
+      // The open hand is up until just before the blow, and then meets it.
+      mover.show('parry', Math.max(0, contact - guard.left), loop, moved);
+    } else {
+      mover.show('guard', 0, loop, moved);
+    }
+    return true;
   }
 
   /** The boxes of the fight rules in this tick. A hitbox shows from the hit until the next move. */

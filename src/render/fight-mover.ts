@@ -21,6 +21,7 @@ export class FightMover implements Mover {
   }
 
   get priority(): number {
+    if (this.move === 'parry') return 2;
     return this.moves[this.move].contact ? 1 : 0;
   }
 
